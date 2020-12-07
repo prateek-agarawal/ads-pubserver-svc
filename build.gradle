@@ -1,0 +1,55 @@
+buildscript {
+    dependencies {
+        classpath 'com.king.gradle:gradle-java-plugins:9.+'
+        classpath 'com.king.buildtools:buildtools-gradle-plugin:10.+'
+    }
+}
+
+plugins {
+    id 'idea'
+}
+
+apply plugin: 'com.king.gradle.release'
+
+ext {
+    pFlightVersion = '14.9.1'
+    junitVersion = '5.6.0'
+    mockitoVersion = '3.2.4'
+}
+
+allprojects {
+    apply plugin: 'com.king.gradle.repos'
+
+    group = 'com.abm.beacon.server'
+
+    repositories {
+        kingRepo()
+        kingRelease()
+    }
+
+    plugins.withType(JavaPlugin) {
+        project.apply plugin: 'com.king.gradle.test-integration'
+
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+
+        dependencies {
+            implementation platform("com.king.pflight:pflight-bom:$pFlightVersion")
+
+            testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
+            testImplementation "org.mockito:mockito-core:$mockitoVersion"
+        }
+
+        tasks.withType(Test) {
+            useJUnitPlatform()
+        }
+
+        check.dependsOn integrationTest
+        integrationTest.mustRunAfter test
+    }
+}
+
+wrapper {
+    gradleVersion = '6.6'
+    distributionType = Wrapper.DistributionType.ALL
+}

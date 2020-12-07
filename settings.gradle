@@ -1,0 +1,13 @@
+pluginManagement {
+    repositories {
+        maven {
+            url "https://artifactory-edge.ess.midasplayer.com/artifactory/king-repo-release"
+        }
+    }
+}
+
+rootProject.name = 'ads-beacon-server'
+
+include 'application'
+
+rootProject.children.each { it.name = "${rootProject.name}-${it.name}" }
