@@ -1,2 +1,0 @@
-com/abm/beacon/AdsBeaconServerIntegrationTest.java
- com.abm.beacon.AdsBeaconServerIntegrationTest

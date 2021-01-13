@@ -1,7 +1,0 @@
-Manifest-Version: 1.0
-Implementation-Title: ads-beacon-server-application
-Implementation-Version: 1.0.0-SNAPSHOT
-Implementation-Owner: CHANGE ME
-Implementation-Repository: CHANGE ME
-Implementation-Documentation: n/a
-
