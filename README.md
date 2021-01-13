@@ -1,18 +1,9 @@
-# pFlight - REST
+# pFlight - Ads Beacon Server
 
 ### Description
-
-This is a complete example of a REST application built using pFlight that conforms to the UP and King Service standards.
-It includes all the necessary modules as dependencies and a sample API to get started with.
+Ads Beacon Server is the beacon tracking api. 
 
 ### Getting Started
-
-In order to get started you must execute these two steps:
-
-* `git init .` - initialise a local Git repository
-* `chmod +x gradlew` - allow executing the Gradle wrapper
-
-After this, you can open the project using your IDE of choice (eg: IntelliJ).
 
 
 ### Build
@@ -29,11 +20,6 @@ In order to start the project you can do:
 
 
 ### Usage
-
-The sample REST API is available at `localhost:8080/rest/sample` and is provided by the `SampleResource` class.
-By executing a `GET` request against it, you get a wonderful `hello world` back.
-
-You can also access the REST endpoints via Swagger at `localhost:8080/rest/docs`.
 
 The recipe also includes an integration test (in `src/integration/java`) that shows how easy it is to get started with more complete tests
 that require the framework to run.

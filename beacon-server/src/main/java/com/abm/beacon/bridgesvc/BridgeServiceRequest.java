@@ -1,0 +1,18 @@
+package com.abm.beacon.bridgesvc;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+public abstract class BridgeServiceRequest {
+    @JsonIgnore
+    private int counter;
+
+    public BridgeServiceRequest() { this.counter = 0; }
+
+    public abstract String toString();
+
+    public void incrCounter(){
+        this.counter++;
+    }
+
+    public int getCounter(){ return this.counter;}
+}

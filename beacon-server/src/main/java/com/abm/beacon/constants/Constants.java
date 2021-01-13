@@ -1,0 +1,16 @@
+package com.abm.beacon.constants;
+
+public final class Constants {
+
+    public static final String BID= "bid";
+    public static final String UID= "uid";
+    public static final String PLATFORM= "platform";
+    public static final String TIMESTAMP= "ts";
+    public static final String APP= "app";
+    public static final String PLACEMENT= "placement";
+
+    public static final String COMMA = ",";
+
+    public static final String GCS_PATH_PREFIX = "ads-beacon-server/data/";
+    public static final String CURRENT_BEACON_CONFIG_DIR = "current/";
+}

@@ -1,4 +1,10 @@
 buildscript {
+    repositories {
+        maven {
+            url "https://artifactory-edge.ess.midasplayer.com/artifactory/king-repo-release"
+        }
+    }
+
     dependencies {
         classpath 'com.king.gradle:gradle-java-plugins:9.+'
         classpath 'com.king.buildtools:buildtools-gradle-plugin:10.+'
@@ -7,18 +13,26 @@ buildscript {
 
 plugins {
     id 'idea'
+    id 'com.google.cloud.tools.jib' version '2.1.0' apply false
 }
 
 apply plugin: 'com.king.gradle.release'
+apply plugin: 'com.king.gradle.versioning'
+
+def allTestCoverageFile = "$buildDir/jacoco/allTestCoverage.exec"
 
 ext {
     pFlightVersion = '14.9.1'
     junitVersion = '5.6.0'
     mockitoVersion = '3.2.4'
+    lombokVersion = '1.18.2'
+    kingConstantsVersion = '10.1255.0'
 }
 
 allprojects {
     apply plugin: 'com.king.gradle.repos'
+    apply plugin: 'com.king.gradle.code-quality'
+    apply plugin: 'com.king.gradle.publish'
 
     group = 'com.abm.beacon.server'
 
@@ -36,6 +50,12 @@ allprojects {
         dependencies {
             implementation platform("com.king.pflight:pflight-bom:$pFlightVersion")
 
+            implementation "org.quartz-scheduler:quartz:2.3.2"
+
+            // Lombok
+            compileOnly "org.projectlombok:lombok:$lombokVersion"
+            annotationProcessor "org.projectlombok:lombok:$lombokVersion"
+
             testImplementation "org.junit.jupiter:junit-jupiter:$junitVersion"
             testImplementation "org.mockito:mockito-core:$mockitoVersion"
         }
@@ -46,8 +66,32 @@ allprojects {
 
         check.dependsOn integrationTest
         integrationTest.mustRunAfter test
+
+        sonarqube {
+            properties {
+                property "sonar.jacoco.reportPaths", allTestCoverageFile
+            }
+        }
     }
 }
+
+
+sonarqube {
+    properties {
+        property "sonar.host.url", "https://sonarqube-shared.ess.midasplayer.com"
+        property "sonar.login", "ac09098276f935507ce4ceddcbd99e0d9e983658"
+        property "sonar.jacoco.reportPaths", allTestCoverageFile
+        property "sonar.exclusions", "src/main/java/com/abm/beacon/model/*.java"
+    }
+}
+
+task jacocoMerge(type: JacocoMerge) {
+    destinationFile = file(allTestCoverageFile)
+    executionData = project.fileTree(dir: '.', include: '**/build/jacoco/test.exec')
+}
+
+project.tasks["sonarqube"].dependsOn "jacocoMerge"
+
 
 wrapper {
     gradleVersion = '6.6'

@@ -1,0 +1,21 @@
+package com.abm.beacon.bridgesvc;
+
+import com.king.constants.EventParameters;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+
+@AllArgsConstructor
+@NoArgsConstructor
+public class EventTrackingRequest extends BridgeServiceRequest {
+    public long eventType;
+    public EventParameters eventParams;
+
+    @Override
+    public String toString() {
+        StringBuilder builder = new StringBuilder()
+        .append("RequestType: EventTrackingRequest")
+        .append(" EventType: " + eventType)
+        .append(" EventParams: " + eventParams);
+        return builder.toString();
+    }
+}
