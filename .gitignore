@@ -17,7 +17,6 @@ out/
 build
 .idea
 *~
-.idea/
 .settings/
 out
 .DS_Store
@@ -29,5 +28,4 @@ local.properties
 beacon-server/build
 
 */.classpath
-
 
