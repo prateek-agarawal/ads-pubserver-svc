@@ -3,17 +3,17 @@ plugins {
     id 'com.king.gradle.application'
 }
 
-apply plugin: 'com.king.gradle.application'
 apply plugin: 'com.google.cloud.tools.jib'
 
 dependencies {
     implementation 'com.king.pflight:pflight-bootstrap'
     implementation 'com.king.pflight:pflight-config-api'
+    implementation 'com.king.pflight:pflight-http-server'
     implementation 'com.king.pflight:pflight-http-server-api'
     implementation 'com.king.pflight:pflight-http-rest-api'
+    implementation 'com.king.pflight:pflight-http-rest-security'
     implementation 'com.king.pflight:pflight-service-api'
     implementation 'com.king.pflight:pflight-cache-api'
-    implementation 'com.king.pflight:pflight-http-rest-security'
     implementation 'com.king.constants:king-constants'
     implementation 'com.abm.commons:abm-commons-pflight-module:1.0.5'
     implementation 'com.google.inject:guice'
