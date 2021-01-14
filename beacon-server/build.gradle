@@ -3,6 +3,7 @@ plugins {
     id 'com.king.gradle.application'
 }
 
+apply plugin: 'com.king.gradle.application'
 apply plugin: 'com.google.cloud.tools.jib'
 
 dependencies {
@@ -37,6 +38,8 @@ dependencies {
 
     integrationTestImplementation 'com.king.pflight:pflight-test-integration'
     integrationTestImplementation 'com.king.pflight:pflight-test-utils'
+
+    runtimeOnly files('src/dist/siteconfig/local')
 }
 
 application {

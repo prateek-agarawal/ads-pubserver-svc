@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.google.api.gax.paging.Page;
 import com.google.cloud.storage.Blob;
+import com.google.inject.name.Named;
 import com.king.pflight.core.config.StaticConfig;
 import lombok.extern.slf4j.Slf4j;
 
@@ -33,11 +34,11 @@ public class BeaconConfigDownloaderImpl implements BeaconConfigDownloader{
     private AtomicLong currentBeaconConfigFileCreated = new AtomicLong(0);
 
     @Inject
-    public BeaconConfigDownloaderImpl(StaticConfig config) throws Exception {
+    public BeaconConfigDownloaderImpl(StaticConfig config, @Named("GCSPathIdentifier") String pathIdentifier) throws Exception {
         GCSConfig sspGcsConfig = config.get("gcs.beacon", GCSConfig.class);
         this.gcsManager = new GCSManagerImpl(sspGcsConfig);
         this.bucketName = sspGcsConfig.getBucket();
-        this.pathPrefix = GCS_PATH_PREFIX + "local" + "/" + "nageswara.velaga" + "/";
+        this.pathPrefix = GCS_PATH_PREFIX + pathIdentifier + "/";
         MAPPER.registerModule(new Jdk8Module());
     }
 

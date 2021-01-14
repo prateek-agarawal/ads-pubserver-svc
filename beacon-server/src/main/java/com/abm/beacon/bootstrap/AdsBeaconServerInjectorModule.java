@@ -22,6 +22,7 @@ import com.abm.commons.pflight.ABMConfigLoader;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.google.inject.name.Names;
 import com.king.metrics.metering.MeterApiResolver;
 import com.king.pflight.bootstrap.application.ApplicationConfiguration;
 import com.king.pflight.core.config.StaticConfig;
@@ -47,13 +48,17 @@ public class AdsBeaconServerInjectorModule extends AbstractModule {
         bind(CacheManager.class).to(CacheManagerImpl.class).in(Singleton.class);
         bind(BeaconCache.class).in(Singleton.class);
 
-        //bind(BeaconResource.class).in(Singleton.class);
-
         bind(BeaconServerEventTracker.class).in(Singleton.class);
         bind(BridgeClientManager.class).to(BridgeClientManagerImpl.class).in(Singleton.class);
         bind(EventTrackingUtil.class).in(Singleton.class);
 
         bind(AsyncHttpFetcherProvider.class).to(KingHttpClientAsyncHttpFetcherProvider.class).in(Singleton.class);
+
+        bindConstant().annotatedWith(Names.named("GCSPathIdentifier")).to(getGCSPathIdentifier(AdsBeaconServerModule.adsBeaconServerConfig.getEnvironment()));
+    }
+
+    private String getGCSPathIdentifier(String environment) {
+        return "local".equalsIgnoreCase(environment) ? environment + "/" + System.getProperty("user.name") : environment;
     }
 
     @Provides
