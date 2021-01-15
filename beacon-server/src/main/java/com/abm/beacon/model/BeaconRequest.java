@@ -10,6 +10,7 @@ import java.util.Map;
 public class BeaconRequest {
 
     public int beaconDefinitionId;
+    public int publisherId;
     public String beaconType;
     Map<String,String> beaconParams;
 

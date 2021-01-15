@@ -2,8 +2,8 @@ package com.abm.beacon.resources;
 
 import com.abm.beacon.model.BeaconRequest;
 import com.abm.beacon.service.BeaconService;
-import com.google.inject.Inject;
 
+import javax.inject.Inject;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
 import javax.ws.rs.QueryParam;
@@ -29,9 +29,11 @@ public class BeaconResource {
                                @QueryParam(PLATFORM) String platform,
                                @QueryParam(TIMESTAMP) String clientTimeStamp,
                                @QueryParam(APP) String app,
-                               @QueryParam(PLACEMENT) String placement){
+                               @QueryParam(PLACEMENT) String placement,
+                               @QueryParam(PUBLISHERID) int publisherId){
         BeaconRequest request = new BeaconRequest();
         request.setBeaconDefinitionId(beaconId);
+        request.setPublisherId(publisherId);
 
         Map<String, String> params = new HashMap<>();
         params.put(UID, userId);

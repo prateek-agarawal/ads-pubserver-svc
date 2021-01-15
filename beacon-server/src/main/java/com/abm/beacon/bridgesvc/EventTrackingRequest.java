@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class EventTrackingRequest extends BridgeServiceRequest {
+    public Integer publisherAppId;
     public long eventType;
     public EventParameters eventParams;
 
@@ -14,6 +15,7 @@ public class EventTrackingRequest extends BridgeServiceRequest {
     public String toString() {
         StringBuilder builder = new StringBuilder()
         .append("RequestType: EventTrackingRequest")
+        .append(" PublisherAppId: " + publisherAppId)
         .append(" EventType: " + eventType)
         .append(" EventParams: " + eventParams);
         return builder.toString();

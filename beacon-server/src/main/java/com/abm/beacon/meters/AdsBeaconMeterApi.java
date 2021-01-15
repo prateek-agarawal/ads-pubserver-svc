@@ -9,6 +9,8 @@ import com.king.metrics.metering.Value;
 @MeterPath("service")
 public interface AdsBeaconMeterApi {
 
+    Counter invalidBeaconPixelsCount();
+
     /**
      *
      * Meters for Bridge Service call.

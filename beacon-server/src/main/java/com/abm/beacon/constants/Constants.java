@@ -8,6 +8,7 @@ public final class Constants {
     public static final String TIMESTAMP= "ts";
     public static final String APP= "app";
     public static final String PLACEMENT= "placement";
+    public static final String PUBLISHERID= "pubid";
 
     public static final String COMMA = ",";
 

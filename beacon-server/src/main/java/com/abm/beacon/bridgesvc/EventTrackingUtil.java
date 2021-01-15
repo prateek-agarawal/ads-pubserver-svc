@@ -47,6 +47,7 @@ public class EventTrackingUtil {
         TrackRequest bridgeTrackRequest = new TrackRequest();
         bridgeTrackRequest.eventType = request.eventType;
         int paramsSize = request.eventParams.getLegacyList().size();
+        bridgeTrackRequest.publisherAppId = request.publisherAppId;
         bridgeTrackRequest.eventParams = request.eventParams.getLegacyList().subList(1, paramsSize).stream().map(String::valueOf).toArray(String[]::new);
         jsonDecorator.addParameter(bridgeTrackRequest);
         return jsonDecorator;
