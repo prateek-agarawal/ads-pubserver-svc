@@ -8,7 +8,7 @@ Ads Beacon Server is the beacon tracking api.
 
 ### Build
 
-You can build the project by executing:
+You can build the project by executing below:
 
 - `./gradlew clean build`
 
