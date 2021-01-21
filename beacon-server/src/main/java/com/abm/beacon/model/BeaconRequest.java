@@ -13,5 +13,6 @@ public class BeaconRequest {
     public int publisherId;
     public String beaconType;
     Map<String,String> beaconParams;
+    public int testField;
 
 }
