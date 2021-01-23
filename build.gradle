@@ -48,7 +48,9 @@ allprojects {
         targetCompatibility = JavaVersion.VERSION_1_8
 
         dependencies {
-            implementation platform("com.king.pflight:pflight-bom:$pFlightVersion")
+            implementation platform("com.king.pflight:pflight-bom:$pFlightVersion"){
+                exclude group: 'com.king.shared.king-events', module: 'king-events-api'
+            }
 
             implementation "org.quartz-scheduler:quartz:2.3.2"
 
