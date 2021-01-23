@@ -16,7 +16,6 @@ import com.king.pflight.core.config.StaticConfig;
 import com.king.pflight.core.config.StaticConfigReader;
 import com.king.pflight.http.client.bootstrap.HttpClientModule;
 import com.king.pflight.http.client.bootstrap.HttpClientModuleConfiguration;
-import com.king.pflight.http.rest.security.bootstrap.HttpRestSecurityModule;
 import com.king.pflight.http.rest.bootstrap.HttpRestModule;
 import com.king.pflight.http.server.bootstrap.HttpServerModule;
 import com.king.pflight.config.bootstrap.LocalConfigModule;
@@ -32,7 +31,6 @@ import com.abm.beacon.AdsBeaconServer;
 
 @DependsOn({
     CacheModule.class,
-    HttpRestSecurityModule.class,
     HttpRestModule.class,
     HttpServerModule.class,
     LocalConfigModule.class,
