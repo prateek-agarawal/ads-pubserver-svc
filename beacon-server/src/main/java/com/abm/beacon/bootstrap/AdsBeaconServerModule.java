@@ -34,6 +34,7 @@ import com.abm.beacon.AdsBeaconServer;
     HttpRestModule.class,
     HttpServerModule.class,
     LocalConfigModule.class,
+    HttpClientModule.class,
     KingServiceModule.class,
     ABMConfigModule.class
 })
