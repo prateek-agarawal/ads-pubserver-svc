@@ -18,7 +18,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static com.abm.beacon.constants.Constants.CURRENT_BEACON_CONFIG_DIR;
-import static com.abm.beacon.constants.Constants.GCS_PATH_PREFIX;
+import static com.abm.beacon.constants.Constants.GCS_BEACON_PATH_PREFIX;
 
 @Slf4j
 public class BeaconConfigDownloaderImpl implements BeaconConfigDownloader{
@@ -38,7 +38,7 @@ public class BeaconConfigDownloaderImpl implements BeaconConfigDownloader{
         GCSConfig sspGcsConfig = config.get("gcs.beacon", GCSConfig.class);
         this.gcsManager = new GCSManagerImpl(sspGcsConfig);
         this.bucketName = sspGcsConfig.getBucket();
-        this.pathPrefix = GCS_PATH_PREFIX + pathIdentifier + "/";
+        this.pathPrefix = GCS_BEACON_PATH_PREFIX + pathIdentifier + "/";
         MAPPER.registerModule(new Jdk8Module());
     }
 
@@ -65,7 +65,7 @@ public class BeaconConfigDownloaderImpl implements BeaconConfigDownloader{
     }
 
     @Override
-    public Optional<BeaconConfigView> adminRefreshBeaconConfigViewView() {
+    public Optional<BeaconConfigView> adminRefreshBeaconConfigView() {
         return Optional.empty();
     }
 

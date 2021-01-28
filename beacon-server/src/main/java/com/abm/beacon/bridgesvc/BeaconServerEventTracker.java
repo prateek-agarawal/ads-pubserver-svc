@@ -1,6 +1,7 @@
 package com.abm.beacon.bridgesvc;
 
 
+import com.abm.beacon.constants.LogMessages;
 import com.abm.beacon.net.KingHttpResponse;
 import com.abm.beacon.config.TrackingConfig;
 import com.abm.beacon.meters.AdsBeaconMeterApi;
@@ -26,7 +27,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class BeaconServerEventTracker {
     // Constants
     private static final Gson GSON = new GsonBuilder().create();
-    private static final Logger log = LoggerFactory.getLogger(BeaconServerEventTracker.class);
+    private static final Logger logger = LoggerFactory.getLogger(BeaconServerEventTracker.class);
     private final Type ListOfJsonResponseType = new TypeToken<List<JsonRpcResponse>>() {
     }.getType();
     private static AtomicInteger taskId = new AtomicInteger();
@@ -69,11 +70,11 @@ public class BeaconServerEventTracker {
             while (!isShutdown) {
                 try {
                     if (backoffTime.get() > baseSleepTime) {
-                        log.info("in backoff mode, bridge svc calls delayed till {} ms", backoffTime.get());
+                        logger.info("in backoff mode, bridge svc calls delayed till {} ms", backoffTime.get());
                     }
                     Thread.sleep(backoffTime.get());
                 } catch (Exception e) {
-                    log.error("Event Tracker Thread was interrupted and failed to sleep." + e.getMessage());
+                    logger.error("Event Tracker Thread was interrupted and failed to sleep." + e.getMessage());
                 }
                 if (!eventQueue.isEmpty()) {
                     handleQueue(requests);
@@ -119,14 +120,14 @@ public class BeaconServerEventTracker {
                 });
             }
         } catch (Exception e) {
-           // log.error(LogMessages.ABMMEDSERVERTRACK02.getMessage(e.getMessage()));
+            logger.error(LogMessages.BEACONSERVERTRACK02.getMessage(e.getMessage()));
         }
     }
 
     private void queueRequest(BridgeServiceRequest request) {
         if (!eventQueue.put(request)) {
             updateMetersOnFailure(request);
-            //log.error(LogMessages.ABMMEDSERVERTRACK01.getMessage(request.toString()));
+            logger.error(LogMessages.BEACONSERVERTRACK03.getMessage(request.toString()));
         }
     }
 
@@ -143,7 +144,7 @@ public class BeaconServerEventTracker {
             requests.clear();
         }
         if (!this.eventQueue.isEmpty())
-            log.error("System is shutting down. {} items in the Event Queue will not be logged.", this.eventQueue.getSize());
+            logger.error("System is shutting down. {} items in the Event Queue will not be logged.", this.eventQueue.getSize());
     }
 
     public void sendBridgeRequest(BridgeServiceRequest request) {

@@ -18,7 +18,13 @@ public class AdsBeaconServerConfig {
 
     private String schedulerOn;
 
-    private String cronExpression;
+    private String beaconConfSchedulerOn;
+
+    private String beaconConfCronExpression;
+
+    private String medConfSchedulerOn;
+
+    private String medConfCronExpression;
 
     public int getExternalPort() {
         return externalPort;
@@ -32,12 +38,22 @@ public class AdsBeaconServerConfig {
         return environment;
     }
 
-    public boolean isSchedulerOn() {
-        return Boolean.parseBoolean(schedulerOn);
+    public boolean isSchedulerOn() {  return Boolean.parseBoolean(schedulerOn); }
+
+    public boolean isBeaconConfSchedulerOn() {
+        return Boolean.parseBoolean(beaconConfSchedulerOn);
     }
 
-    public String getCronExpression() {
-        return cronExpression;
+    public String getBeaconConfCronExpression() {
+        return beaconConfCronExpression;
+    }
+
+    public boolean isMedConfSchedulerOn() {
+        return Boolean.parseBoolean(medConfSchedulerOn);
+    }
+
+    public String getMedConfCronExpression() {
+        return medConfCronExpression;
     }
 
     public Environment getParsedEnvironment() {

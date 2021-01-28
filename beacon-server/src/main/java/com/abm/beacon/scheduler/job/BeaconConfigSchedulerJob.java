@@ -1,6 +1,7 @@
-package com.abm.beacon.scheduler;
+package com.abm.beacon.scheduler.job;
 
 
+import com.abm.beacon.scheduler.BeaconScheduler;
 import com.abm.beacon.scheduler.service.BeaconConfigRefreshService;
 import lombok.extern.slf4j.Slf4j;
 import org.quartz.Job;
@@ -9,14 +10,14 @@ import org.quartz.SchedulerContext;
 import org.quartz.SchedulerException;
 
 @Slf4j
-public class BeaconServerSchedulerJob implements Job {
+public class BeaconConfigSchedulerJob implements Job {
     @Override
     public void execute(JobExecutionContext context) {
         SchedulerContext schedulerContext = null;
         try {
             schedulerContext = context.getScheduler().getContext();
         } catch (SchedulerException e) {
-            log.error("Exception happens during getting scheduler context for {}. ", getClass(), e);
+            log.error("Exception during getting scheduler context for {}. ", getClass(), e);
             return;
         }
 
@@ -25,7 +26,7 @@ public class BeaconServerSchedulerJob implements Job {
             return;
         }
 
-        BeaconConfigRefreshService beaconDefinitionsRefreshService = (BeaconConfigRefreshService) schedulerContext.get(BeaconScheduler.BEACON_SERVER_REFRESH_SERVICE_KEY);
+        BeaconConfigRefreshService beaconDefinitionsRefreshService = (BeaconConfigRefreshService) schedulerContext.get(BeaconScheduler.BEACON_CONFIG_REFRESH_SERVICE_KEY);
 
         try {
             beaconDefinitionsRefreshService.refreshBeaconConfigView();

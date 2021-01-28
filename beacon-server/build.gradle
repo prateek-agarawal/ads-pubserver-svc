@@ -31,9 +31,10 @@ dependencies {
     runtimeOnly 'com.king.pflight:pflight-http-rest'
     runtimeOnly 'com.king.pflight:pflight-json-jackson'
     runtimeOnly 'com.king.pflight:pflight-service'
-    //runtimeOnly 'com.king.pflight:pflight-config'
 
     runtimeOnly 'ch.qos.logback:logback-classic:1.2.3'
+
+    compile group: 'com.datadoghq', name: 'java-dogstatsd-client', version: '2.1.1'
 
     integrationTestImplementation 'com.king.pflight:pflight-test-integration'
     integrationTestImplementation 'com.king.pflight:pflight-test-utils'

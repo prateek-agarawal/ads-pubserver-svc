@@ -48,14 +48,14 @@ public class AdsBeaconServerModule implements EmptyConfigurationModule {
     @Override
     public void configure(Application application) {
         application
-            .manage(AdsBeaconServerModuleLifeCycle.class)
             .configure(CoreModule.class, this::configureCoreModule)
             .configure(KingServiceModule.class, this::configureKingService)
             .configure(HttpServerModule.class, this::configureHttpServer)
             .configure(HttpServerModule.class, this::configureHttpServerForInternal)
             .configure(ABMConfigModule.class, this::configureABMConfigModule)
             .configure(HttpClientModule.class, this::configureHttpClientModule)
-            .configure(HttpRestModule.class, this::configureHttpRest);
+            .configure(HttpRestModule.class, this::configureHttpRest)
+            .manage(AdsBeaconServerModuleLifeCycle.class);
     }
 
     private void configureHttpClientModule(HttpClientModuleConfiguration httpClientModuleConfiguration) {

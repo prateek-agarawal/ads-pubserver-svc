@@ -7,5 +7,5 @@ import java.util.Optional;
 public interface BeaconConfigDownloader {
     Optional<BeaconConfigView> getLatestBeaconConfigView();
 
-    Optional<BeaconConfigView> adminRefreshBeaconConfigViewView();
+    Optional<BeaconConfigView> adminRefreshBeaconConfigView();
 }

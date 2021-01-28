@@ -34,7 +34,7 @@ public class BeaconConfigRefreshServiceImpl implements BeaconConfigRefreshServic
     @Override
     public boolean adminRefreshBeaconConfigCache() {
         log.info("Triggering beacon config cache refresh via admin api...");
-        BeaconConfigView beaconConfigView = beaconConfigDownloader.adminRefreshBeaconConfigViewView().orElse(null);
+        BeaconConfigView beaconConfigView = beaconConfigDownloader.adminRefreshBeaconConfigView().orElse(null);
 
         if (beaconConfigView != null) {
             Map<Integer, Beacon> beaconMap = beaconConfigView.getBeacons();
