@@ -45,7 +45,7 @@ public class BeaconService {
             }
         }else{
             invalidBeaconPixelEventsCount.incr();
-            log.debug(LogMessages.BEACONSERVER01.getMessage(beaconEvent.getBeaconDefinitionId()));
+            log.error(LogMessages.BEACONSERVER01.getMessage(beaconEvent.getBeaconDefinitionId()));
         }
     }
 

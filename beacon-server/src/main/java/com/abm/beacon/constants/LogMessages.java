@@ -3,11 +3,10 @@ package com.abm.beacon.constants;
 import java.text.MessageFormat;
 
 public enum LogMessages {
-    BEACONSERVER01("BEACON-SERVER-01", "Beacon Error Code: BEACON-SERVER-01 Invalid Beacon Definition {} in the Tracking Event"),
-    BEACONSERVER02("BEACON-SERVER-02", "Beacon Error Code: BEACON-SERVER-02 Invalid AppKey {} in the Tracking Event"),
+    BEACONSERVER01("BEACON-SERVER-01", "Beacon Error Code: BEACON-SERVER-01 Invalid Beacon Definition {0} In The Tracking Event"),
+    BEACONSERVER02("BEACON-SERVER-02", "Beacon Error Code: BEACON-SERVER-02 Invalid AppKey {0} In The Tracking Event"),
     BEACONSERVERTRACK02("BEACON-SERVER-TRACK-02", "Server Error Code: BEACON-SERVER-TRACK-02. Exception happened while retrieving the event from the queue! {0}"),
     BEACONSERVERTRACK03("BEACON-SERVER-TRACK-03", "Server Error Code: BEACON-SERVER-TRACK-03. Failed to Log event [{0}]. Retry counts for this event reached MAX_RETRIES.");
-
 
     private final String id;
     private final String message;
