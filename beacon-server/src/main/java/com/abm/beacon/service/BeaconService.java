@@ -11,6 +11,7 @@ import com.google.inject.Inject;
 import com.king.constants.EventParameters;
 import com.king.constants.EventType;
 import com.king.metrics.metering.Counter;
+import com.king.pflight.core.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import static com.abm.beacon.constants.Constants.COMMA;
@@ -61,8 +62,10 @@ public class BeaconService {
                     valuesList.append(v).append(COMMA);
                 }
             });
-            namesList.deleteCharAt(namesList.lastIndexOf(COMMA));
-            valuesList.deleteCharAt(valuesList.lastIndexOf(COMMA));
+            if (namesList.length() > 0) {
+                namesList.deleteCharAt(namesList.lastIndexOf(COMMA));
+                valuesList.deleteCharAt(valuesList.lastIndexOf(COMMA));
+            }
         }
 
         EventParameters eventParams = EventType.KnnAdBeaconEngagement(beaconEvent.getCoreUserId(),
@@ -89,8 +92,10 @@ public class BeaconService {
                     valuesList.append(v).append(COMMA);
                 }
             });
-            namesList.deleteCharAt(namesList.lastIndexOf(COMMA));
-            valuesList.deleteCharAt(valuesList.lastIndexOf(COMMA));
+            if (namesList.length() > 0) {
+                namesList.deleteCharAt(namesList.lastIndexOf(COMMA));
+                valuesList.deleteCharAt(valuesList.lastIndexOf(COMMA));
+            }
         }
 
         EventParameters eventParams = EventType.KnnAdBeaconSurvey(beaconEvent.getCoreUserId(),
