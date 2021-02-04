@@ -11,7 +11,6 @@ import com.google.inject.Inject;
 import com.king.constants.EventParameters;
 import com.king.constants.EventType;
 import com.king.metrics.metering.Counter;
-import com.king.pflight.core.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 
 import static com.abm.beacon.constants.Constants.COMMA;
