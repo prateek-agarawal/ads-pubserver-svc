@@ -25,6 +25,8 @@ dependencies {
     // Bridge Service
     implementation "com.abm.mediation.bridge:bridge-api:2.9.+"
 
+    implementation 'net.logstash.logback:logstash-logback-encoder:6.4'
+
     runtimeOnly 'com.king.pflight:pflight-core'
     runtimeOnly 'com.king.pflight:pflight-http-server-netty'
     runtimeOnly 'com.king.pflight:pflight-cache'
