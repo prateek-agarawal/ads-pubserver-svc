@@ -2,9 +2,12 @@ package com.abm.beacon.service;
 
 import com.abm.beacon.bridgesvc.EventTrackingRequest;
 import com.abm.beacon.bridgesvc.BeaconServerEventTracker;
+import com.abm.beacon.cache.AppSetupCache;
 import com.abm.beacon.cache.BeaconCache;
 import com.abm.beacon.constants.LogMessages;
+import com.abm.beacon.exception.EventValidationException;
 import com.abm.beacon.meters.AdsBeaconMeterApi;
+import com.abm.beacon.model.AppSetupResult;
 import com.abm.beacon.model.Beacon;
 import com.abm.beacon.model.BeaconEvent;
 import com.google.inject.Inject;
@@ -21,32 +24,65 @@ public class BeaconService {
 
     private final BeaconServerEventTracker beaconServerEventTracker;
     private BeaconCache beaconCache;
+    private final AppSetupCache appSetupCache;
     Counter invalidBeaconPixelEventsCount;
     Counter beaconPixelEventsCount;
 
     @Inject
-    public BeaconService(BeaconServerEventTracker beaconServerEventTracker, BeaconCache beaconCache, AdsBeaconMeterApi adsBeaconMeterApi) {
+    public BeaconService(BeaconServerEventTracker beaconServerEventTracker, BeaconCache beaconCache, AppSetupCache appSetupCache, AdsBeaconMeterApi adsBeaconMeterApi) {
         this.beaconServerEventTracker = beaconServerEventTracker;
         this.beaconCache= beaconCache;
+        this.appSetupCache =  appSetupCache;
         this.invalidBeaconPixelEventsCount = adsBeaconMeterApi.invalidBeaconPixelEventsCount();
         this.beaconPixelEventsCount = adsBeaconMeterApi.beaconPixelEventsCount();
     }
 
-    public void processBeaconEvent(BeaconEvent beaconEvent){
-
+    public void processBeaconEvent(BeaconEvent beaconEvent) {
+        boolean processBeacon =true;
         beaconPixelEventsCount.incr();
-
         Beacon beaconDef = beaconCache.get(beaconEvent.getBeaconDefinitionId());
-        if(beaconDef != null){
+
+        try{
+            populateAndValidateBeaconEvent(beaconEvent, beaconEvent.getApiKey(), beaconDef);
+        }catch(EventValidationException ex){
+            invalidBeaconPixelEventsCount.incr();
+            processBeacon = false;
+            log.error(ex.getMessage());
+        }
+
+        if(processBeacon){
             if(beaconDef.getEventType().equalsIgnoreCase(SURVEY)){
                 trackSurveyBeacon(beaconEvent, beaconDef);
             }else{
                 trackEngagementBeacon(beaconEvent, beaconDef);
             }
-        }else{
-            invalidBeaconPixelEventsCount.incr();
-            log.error(LogMessages.BEACONSERVER01.getMessage(beaconEvent.getBeaconDefinitionId()));
         }
+    }
+
+    /**
+     * Method to populate BeaconEvent with information based on apiKey from appSetup Cache and Validate the BeaconEvent
+     * @param beaconEvent
+     * @param apiKey
+     */
+    private void populateAndValidateBeaconEvent(BeaconEvent beaconEvent, String apiKey, Beacon beaconDef) throws EventValidationException {
+
+        if(null == apiKey){
+            throw new EventValidationException(LogMessages.BEACONSERVER03.getMessage());
+        }
+
+        AppSetupResult appSetupResult = appSetupCache.get(apiKey);
+        if(null != appSetupResult){
+            beaconEvent.setApp(appSetupResult.getAppName());
+            beaconEvent.setPlatform(appSetupResult.getPlatform());
+            beaconEvent.setPublisherAppId(appSetupResult.getKingAppId());
+        }else{
+            throw new EventValidationException(LogMessages.BEACONSERVER02.getMessage(apiKey));
+        }
+
+        if(null == beaconDef){
+            throw new EventValidationException(LogMessages.BEACONSERVER01.getMessage(beaconEvent.getBeaconDefinitionId()));
+        }
+
     }
 
     private void trackEngagementBeacon(BeaconEvent beaconEvent, Beacon beaconDef) {

@@ -1,8 +1,5 @@
 package com.abm.beacon.resources;
 
-import com.abm.beacon.cache.AppSetupCache;
-import com.abm.beacon.constants.LogMessages;
-import com.abm.beacon.model.AppSetupResult;
 import com.abm.beacon.model.BeaconEvent;
 import com.abm.beacon.service.BeaconService;
 import lombok.extern.slf4j.Slf4j;
@@ -31,12 +28,10 @@ import static com.abm.beacon.constants.Constants.PLACEMENT;
 public class BeaconResource {
 
     private final BeaconService beaconService;
-    private final AppSetupCache appSetupCache;
 
     @Inject
-    public BeaconResource(BeaconService beaconService, AppSetupCache appSetupCache) {
+    public BeaconResource(BeaconService beaconService) {
         this.beaconService = beaconService;
-        this.appSetupCache =  appSetupCache;
     }
 
     @GET
@@ -54,8 +49,7 @@ public class BeaconResource {
         request.setOrderId(orderId);
         request.setCreativeId(creativeId);
         request.setLineItemId(lineItemId);
-
-        populateBeaconEvent(request, apiKey);
+        request.setApiKey(apiKey);
 
         Map<String, Object> params = new HashMap<>();
         if(StringUtils.isNotEmpty(clientTimeStamp)){
@@ -70,20 +64,4 @@ public class BeaconResource {
         return Response.status(200).build();
     }
 
-    /**
-     * Method to populate beaconevent with information based on apiKey from appSetup Cache
-     * @param beaconEvent
-     * @param apiKey
-     */
-    private void populateBeaconEvent(BeaconEvent beaconEvent, String apiKey) {
-        AppSetupResult appSetupResult = appSetupCache.get(apiKey);
-        if(null != appSetupResult){
-            beaconEvent.setApp(appSetupResult.getAppName());
-            beaconEvent.setPlatform(appSetupResult.getPlatform());
-            beaconEvent.setPublisherAppId(appSetupResult.getKingAppId());
-        }else{
-            log.error(LogMessages.BEACONSERVER02.getMessage(apiKey));
-        }
-
-    }
 }

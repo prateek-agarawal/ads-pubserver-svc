@@ -16,6 +16,7 @@ public class BeaconEvent {
     public long orderId;
     public long creativeId;
     public long lineItemId;
+    public String apiKey;
     public String app;
     public String platform;
     Map<String,Object> beaconParams;
