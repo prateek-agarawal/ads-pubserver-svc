@@ -1,0 +1,24 @@
+<configuration scan="true" scanPeriod="60 seconds">
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <pattern>%d{yyyyMMdd HH:mm:ss:SSS} %5level %X{db} %X{path} %X{request} %msg %ex{full} [%class.%method\(\) @ %line]%n</pattern>
+            <includeCallerData>true</includeCallerData>
+            <fieldNames>
+                <version>[ignore]</version>
+                <thread>[ignore]</thread>
+                <levelValue>[ignore]</levelValue>
+                <level>severity</level>
+            </fieldNames>
+        </encoder>
+    </appender>
+
+    <logger name="org.apache" level="warn" />
+    <logger name="io.lettuce" level="error"/>
+    <logger name="io.netty" level="error"/>
+
+    <!-- root logger -->
+    <root level="ERROR">
+        <appender-ref ref="STDOUT" />
+    </root>
+</configuration>

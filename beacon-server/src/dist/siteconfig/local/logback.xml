@@ -1,0 +1,16 @@
+<configuration scan="true" scanPeriod="60 seconds">
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyyMMdd HH:mm:ss:SSS} %5level %X{db} %X{path} %X{request} %msg %ex{full} [%class.%method\(\) @ %line]%n</pattern>
+        </encoder>
+    </appender>
+
+    <logger name="org.apache" level="warn" />
+    <logger name="io.lettuce" level="error"/>
+    <logger name="io.netty" level="error"/>
+
+    <!-- root logger -->
+    <root level="DEBUG">
+        <appender-ref ref="STDOUT" />
+    </root>
+</configuration>
