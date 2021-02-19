@@ -6,8 +6,8 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'ads-beacon-server'
+rootProject.name = 'ads-pubserver-svc'
 
-include 'beacon-server'
+include 'pubserver-server'
 
 rootProject.children.each { it.name = "${rootProject.name}-${it.name}" }

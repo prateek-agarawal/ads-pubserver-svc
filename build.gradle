@@ -34,7 +34,7 @@ allprojects {
     apply plugin: 'com.king.gradle.code-quality'
     apply plugin: 'com.king.gradle.publish'
 
-    group = 'com.abm.beacon.server'
+    group = 'com.abm.pubserver.server'
 
     repositories {
         kingRepo()
@@ -83,7 +83,7 @@ sonarqube {
         property "sonar.host.url", "https://sonarqube-shared.ess.midasplayer.com"
         property "sonar.login", "ac09098276f935507ce4ceddcbd99e0d9e983658"
         property "sonar.jacoco.reportPaths", allTestCoverageFile
-        property "sonar.exclusions", "src/main/java/com/abm/beacon/model/*.java"
+        property "sonar.exclusions", "src/main/java/com/abm/pubserver/model/*.java"
     }
 }
 
