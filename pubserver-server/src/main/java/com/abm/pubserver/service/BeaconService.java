@@ -72,7 +72,6 @@ public class BeaconService {
 
         AppSetupResult appSetupResult = appSetupCache.get(apiKey);
         if(null != appSetupResult){
-            beaconEvent.setApp(appSetupResult.getAppName());
             beaconEvent.setPlatform(appSetupResult.getPlatform());
             beaconEvent.setPublisherAppId(appSetupResult.getKingAppId());
         }else{
@@ -103,16 +102,16 @@ public class BeaconService {
             }
         }
 
-        EventParameters eventParams = EventType.KnnAdBeaconEngagement(beaconEvent.getCoreUserId(),
+        EventParameters eventParams = EventType.KnnAdBeaconEngagement1(beaconEvent.getCoreUserId(),
                 beaconEvent.getBeaconDefinitionId(),
-                beaconEvent.getApp(),
+                beaconEvent.getApiKey(),
                 beaconEvent.getPlatform(),
                 beaconEvent.getOrderId(),
                 beaconEvent.getLineItemId(),
                 beaconEvent.getCreativeId(),
                 namesList.toString(),
                 valuesList.toString());
-        trackEvent(EventType.KnnAdBeaconEngagement, eventParams, beaconEvent.getPublisherAppId());
+        trackEvent(EventType.KnnAdBeaconEngagement1, eventParams, beaconEvent.getPublisherAppId());
     }
 
     private void trackSurveyBeacon(BeaconEvent beaconEvent, Beacon beaconDef) {
@@ -133,16 +132,16 @@ public class BeaconService {
             }
         }
 
-        EventParameters eventParams = EventType.KnnAdBeaconSurvey(beaconEvent.getCoreUserId(),
+        EventParameters eventParams = EventType.KnnAdBeaconSurvey1(beaconEvent.getCoreUserId(),
                 beaconEvent.getBeaconDefinitionId(),
-                beaconEvent.getApp(),
+                beaconEvent.getApiKey(),
                 beaconEvent.getPlatform(),
                 beaconEvent.getOrderId(),
                 beaconEvent.getLineItemId(),
                 beaconEvent.getCreativeId(),
                 namesList.toString(),
                 valuesList.toString());
-        trackEvent(EventType.KnnAdBeaconSurvey, eventParams, beaconEvent.getPublisherAppId());
+        trackEvent(EventType.KnnAdBeaconSurvey1, eventParams, beaconEvent.getPublisherAppId());
     }
 
     private void trackEvent(long eventType, EventParameters eventParams, int publisherAppId) {

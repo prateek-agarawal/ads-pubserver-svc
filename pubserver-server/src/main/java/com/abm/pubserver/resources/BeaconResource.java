@@ -2,6 +2,7 @@ package com.abm.pubserver.resources;
 
 import com.abm.pubserver.model.BeaconEvent;
 import com.abm.pubserver.service.BeaconService;
+import com.abm.pubserver.util.UserIdEncryptionUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -28,15 +29,17 @@ import static com.abm.pubserver.constants.Constants.PLACEMENT;
 public class BeaconResource {
 
     private final BeaconService beaconService;
+    private final UserIdEncryptionUtil userIdEncryptionUtil;
 
     @Inject
-    public BeaconResource(BeaconService beaconService) {
+    public BeaconResource(BeaconService beaconService, UserIdEncryptionUtil userIdEncryptionUtil) {
         this.beaconService = beaconService;
+        this.userIdEncryptionUtil = userIdEncryptionUtil;
     }
 
     @GET
     public Response saveBeacon(@QueryParam(BID) int beaconId,
-                               @QueryParam(UID) long coreUserId,
+                               @QueryParam(UID) String coreUserId,
                                @QueryParam(TIMESTAMP) String clientTimeStamp,
                                @QueryParam(ORDER_ID) long orderId,
                                @QueryParam(CREATIVE_ID) long creativeId,
@@ -46,7 +49,9 @@ public class BeaconResource {
                                @QueryParam(PLACEMENT) String placement){
         BeaconEvent request = new BeaconEvent();
         request.setBeaconDefinitionId(beaconId);
-        request.setCoreUserId(coreUserId);
+        if(StringUtils.isNotEmpty(coreUserId)){
+            request.setCoreUserId(userIdEncryptionUtil.decrypt(coreUserId));
+        }
         request.setOrderId(orderId);
         request.setCreativeId(creativeId);
         request.setLineItemId(lineItemId);

@@ -31,4 +31,5 @@ public class AppSetupResult {
     private Integer kingAppId;
     private Map<Long, Placement> placements;
     private Map<String, String> kv;
+    private Map<String, String> platformKv;
 }
