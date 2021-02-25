@@ -29,12 +29,10 @@ import static com.abm.pubserver.constants.Constants.PLACEMENT;
 public class BeaconResource {
 
     private final BeaconService beaconService;
-    private final UserIdEncryptionUtil userIdEncryptionUtil;
 
     @Inject
-    public BeaconResource(BeaconService beaconService, UserIdEncryptionUtil userIdEncryptionUtil) {
+    public BeaconResource(BeaconService beaconService) {
         this.beaconService = beaconService;
-        this.userIdEncryptionUtil = userIdEncryptionUtil;
     }
 
     @GET
@@ -50,7 +48,7 @@ public class BeaconResource {
         BeaconEvent request = new BeaconEvent();
         request.setBeaconDefinitionId(beaconId);
         if(StringUtils.isNotEmpty(coreUserId)){
-            request.setCoreUserId(userIdEncryptionUtil.decrypt(coreUserId));
+            request.setCoreUserId(UserIdEncryptionUtil.decrypt(coreUserId));
         }
         request.setOrderId(orderId);
         request.setCreativeId(creativeId);

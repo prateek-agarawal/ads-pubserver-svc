@@ -13,10 +13,10 @@ public class UserIdEncryptionUtil {
 
     private static final byte[] MY_KEY = "451cz68llhkvz145184dafl1".getBytes(); //24-byte
     private static final byte[] MY_IV = "693lc2pq".getBytes(); //8-byte
-    private final SecretKey key = new SecretKeySpec(MY_KEY, "DESede");
-    private final IvParameterSpec iv = new IvParameterSpec(MY_IV);
+    private static final SecretKey key = new SecretKeySpec(MY_KEY, "DESede");
+    private static final IvParameterSpec iv = new IvParameterSpec(MY_IV);
 
-    public long decrypt(String encryptedUserId) {
+    public static long decrypt(String encryptedUserId) {
         final Cipher cipher;
         long decryptedUserId = 0;
         try {
@@ -26,7 +26,7 @@ public class UserIdEncryptionUtil {
             byte[] encryptedValue = longToBytes(encryptedId);
             decryptedUserId = bytesToLong(cipher.doFinal(encryptedValue));
         } catch (Exception e) {
-            log.error("Exception while decrypting userId: "+ e);
+            log.error("Exception while decrypting userId: {} : ",encryptedUserId, e);
         }
         return decryptedUserId;
     }
