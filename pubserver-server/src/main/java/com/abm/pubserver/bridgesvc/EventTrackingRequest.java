@@ -11,13 +11,18 @@ public class EventTrackingRequest extends BridgeServiceRequest {
     public long eventType;
     public EventParameters eventParams;
 
+    public EventTrackingRequest(String env) {
+        this.customerEnv = env;
+    }
+
     @Override
     public String toString() {
         StringBuilder builder = new StringBuilder()
-        .append("RequestType: EventTrackingRequest")
-        .append(" PublisherAppId: " + publisherAppId)
-        .append(" EventType: " + eventType)
-        .append(" EventParams: " + eventParams);
+                .append("RequestType: EventTrackingRequest")
+                .append(" Customer Environment: " + customerEnv)
+                .append(" PublisherAppId: " + publisherAppId)
+                .append(" EventType: " + eventType)
+                .append(" EventParams: " + eventParams);
         return builder.toString();
     }
 }

@@ -1,9 +1,10 @@
 package com.abm.pubserver.scheduler.service;
 
 import com.abm.pubserver.cache.AppSetupCache;
+import com.abm.pubserver.cache.NetworkCache;
 import com.abm.pubserver.downloader.MediationConfigDownloader;
-import com.abm.pubserver.model.AppSetupResult;
-import com.abm.pubserver.model.AppSetupView;
+import com.abm.mediation.view.AppSetupResult;
+import com.abm.mediation.view.AppSetupView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +20,7 @@ public class MediationConfigRefreshServiceTest {
 
     private MediationConfigDownloader mediationConfigDownloader;
     private AppSetupCache appSetupCache;
+    private NetworkCache networkCache;
 
     private MediationConfigRefreshService mediationConfigRefreshService;
 
@@ -28,8 +30,9 @@ public class MediationConfigRefreshServiceTest {
     void setUp() {
         mediationConfigDownloader = mock(MediationConfigDownloader.class);
         appSetupCache = mock(AppSetupCache.class);
+        networkCache = mock(NetworkCache.class);
 
-        mediationConfigRefreshService = new MediationConfigRefreshServiceImpl(mediationConfigDownloader,appSetupCache);
+        mediationConfigRefreshService = new MediationConfigRefreshServiceImpl(mediationConfigDownloader,appSetupCache, networkCache);
 
         appSetupView = new AppSetupView();
     }

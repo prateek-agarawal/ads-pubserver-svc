@@ -23,7 +23,7 @@ def allTestCoverageFile = "$buildDir/jacoco/allTestCoverage.exec"
 
 ext {
     pFlightVersion = '14.21.0'
-    junitVersion = '5.6.0'
+    junitVersion = '5.4.2'
     mockitoVersion = '3.2.4'
     lombokVersion = '1.18.2'
     kingConstantsVersion = '10.1315.0'
@@ -68,7 +68,7 @@ allprojects {
 
         check.dependsOn integrationTest
         integrationTest.mustRunAfter test
-
+        
         sonarqube {
             properties {
                 property "sonar.jacoco.reportPaths", allTestCoverageFile
@@ -99,3 +99,4 @@ wrapper {
     gradleVersion = '6.6'
     distributionType = Wrapper.DistributionType.ALL
 }
+

@@ -2,7 +2,7 @@ package com.abm.pubserver.bridgesvc;
 
 import com.abm.pubserver.config.BridgeClientConfig;
 import com.abm.pubserver.config.DefaultHttpConfig;
-import com.abm.pubserver.meters.AdsBeaconMeterApi;
+import com.abm.pubserver.meters.PubServerMeterApi;
 import com.abm.pubserver.net.AsyncHttpFetcher;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.net.KingHttpResponse;
@@ -27,7 +27,7 @@ public class BridgeClientManagerImpl implements BridgeClientManager {
     Counter bridgeSvcCallFailedCnt;
 
     @Inject
-    public BridgeClientManagerImpl(StaticConfig staticConfig, AsyncHttpFetcherProvider provider, AdsBeaconMeterApi meterApi) {
+    public BridgeClientManagerImpl(StaticConfig staticConfig, AsyncHttpFetcherProvider provider, PubServerMeterApi meterApi) {
         this.staticConfig = staticConfig;
         this.provider = provider;
         this.bridgeClient = buildBridgeClient();

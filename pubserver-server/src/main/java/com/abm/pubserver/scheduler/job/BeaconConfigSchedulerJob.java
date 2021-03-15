@@ -1,7 +1,7 @@
 package com.abm.pubserver.scheduler.job;
 
 
-import com.abm.pubserver.scheduler.BeaconScheduler;
+import com.abm.pubserver.scheduler.PubServerScheduler;
 import com.abm.pubserver.scheduler.service.BeaconConfigRefreshService;
 import lombok.extern.slf4j.Slf4j;
 import org.quartz.Job;
@@ -26,7 +26,7 @@ public class BeaconConfigSchedulerJob implements Job {
             return;
         }
 
-        BeaconConfigRefreshService beaconDefinitionsRefreshService = (BeaconConfigRefreshService) schedulerContext.get(BeaconScheduler.BEACON_CONFIG_REFRESH_SERVICE_KEY);
+        BeaconConfigRefreshService beaconDefinitionsRefreshService = (BeaconConfigRefreshService) schedulerContext.get(PubServerScheduler.BEACON_CONFIG_REFRESH_SERVICE_KEY);
 
         try {
             beaconDefinitionsRefreshService.refreshBeaconConfigView();

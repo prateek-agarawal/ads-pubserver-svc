@@ -1,0 +1,14 @@
+{
+  "currentRedisShards": [
+    {
+      "host": "localhost",
+      "port": 6379
+    }
+  ],
+  "prevRedisShards": [
+    {
+      "host": "localhost",
+      "port": 6379
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 package com.abm.pubserver.bridgesvc;
 
 import com.abm.pubserver.config.TrackingConfig;
-import com.abm.pubserver.meters.AdsBeaconMeterApi;
+import com.abm.pubserver.meters.PubServerMeterApi;
 import com.google.inject.Inject;
 import com.king.metrics.metering.Value;
 
@@ -16,7 +16,7 @@ public class BridgeServiceQueue {
     private final Value currentEventQueueSize;
 
     @Inject
-    public BridgeServiceQueue(TrackingConfig config, AdsBeaconMeterApi meterApi) {
+    public BridgeServiceQueue(TrackingConfig config, PubServerMeterApi meterApi) {
         this.QUEUE_SIZE = config.getEventQueueSize();
         this.BATCH_SIZE = config.getBatchSize();
         this.RESERVED_SPACE = config.getReservedSpace();

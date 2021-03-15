@@ -1,6 +1,9 @@
 package com.abm.pubserver.cache;
 
-import com.abm.pubserver.model.AppSetupResult;
+import com.abm.mediation.cache.CacheManager;
+import com.abm.mediation.cache.LRUCache;
+import com.abm.mediation.cache.LRUCacheImpl;
+import com.abm.mediation.view.AppSetupResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.internal.util.reflection.FieldSetter;
@@ -8,6 +11,7 @@ import org.mockito.internal.util.reflection.FieldSetter;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
 
 public class AppSetupCacheTest {
 

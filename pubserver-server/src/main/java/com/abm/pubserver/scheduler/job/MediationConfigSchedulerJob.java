@@ -1,7 +1,7 @@
 package com.abm.pubserver.scheduler.job;
 
 
-import com.abm.pubserver.scheduler.BeaconScheduler;
+import com.abm.pubserver.scheduler.PubServerScheduler;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
 import lombok.extern.slf4j.Slf4j;
 import org.quartz.Job;
@@ -26,12 +26,13 @@ public class MediationConfigSchedulerJob implements Job {
             return;
         }
 
-        MediationConfigRefreshService mediationConfigRefreshService = (MediationConfigRefreshService) schedulerContext.get(BeaconScheduler.MEDCONF_REFRESH_SERVICE_KEY);
+        MediationConfigRefreshService mediationConfigRefreshService = (MediationConfigRefreshService) schedulerContext.get(PubServerScheduler.MEDCONF_REFRESH_SERVICE_KEY);
 
         try {
             mediationConfigRefreshService.refreshAppSetupView();
+            mediationConfigRefreshService.refreshNetworkView();
         } catch (Exception e) {
-            log.warn("Unable to refresh appSetup cache via scheduler: {}", e.getMessage());
+            log.warn("Unable to refresh app setup or network via scheduler: {}", e.getMessage());
         }
     }
 }
