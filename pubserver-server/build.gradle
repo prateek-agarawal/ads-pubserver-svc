@@ -34,9 +34,10 @@ dependencies {
     implementation 'com.king.pflight:pflight-cache-api'
     implementation 'com.king.constants:king-constants'
     implementation 'com.abm.commons:abm-commons-pflight-module:1.0.5'
-    implementation 'com.abm.ortb.common:commons-ssp-views:1.1.0-SNAPSHOT'
-    implementation 'com.abm.ortb.common:commons-ssp-cache:1.1.0-SNAPSHOT'
-    implementation 'com.abm.ortb.common:commons-ssp-proto:1.1.0-SNAPSHOT'
+    implementation 'com.abm.ortb.common:commons-ssp-views:1.1.0'
+    implementation 'com.abm.ortb.common:commons-ssp-cache:1.1.0'
+    implementation 'com.abm.ortb.common:commons-ssp-proto:1.1.0'
+
     implementation 'com.google.inject:guice'
     implementation 'com.king.pflight:pflight-http-json-rpc-api'
     implementation 'com.king.servero:servero-api'
@@ -64,7 +65,7 @@ dependencies {
 
     integrationTestImplementation 'com.king.pflight:pflight-test-integration'
     integrationTestImplementation 'com.king.pflight:pflight-test-utils'
-    
+
     runtimeOnly files('src/dist/siteconfig/local')
 }
 
