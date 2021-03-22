@@ -113,7 +113,7 @@ public class VastResource {
             String xml = constructEmptyVast();
             int status = VastRequestStatus.SUCCESS.code;
 
-            if (bid == null) {
+            if (bid == null || System.currentTimeMillis() > bid.getExpireTimestamp()) {
                 vastFailedResponseCount.getMeter(NO_BID_FOUND_KEY, () -> meterApi.vastFailedResponseCount(-1, -1, NO_BID_FOUND))
                         .incr();
                 return xml;
