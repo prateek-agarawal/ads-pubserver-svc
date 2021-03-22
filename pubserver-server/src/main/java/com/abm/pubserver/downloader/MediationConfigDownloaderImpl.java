@@ -5,6 +5,8 @@ import com.abm.pubserver.config.GCSConfig;
 import com.abm.mediation.view.AppSetupView;
 import com.abm.pubserver.storage.GCSManager;
 import com.abm.pubserver.storage.GCSManagerImpl;
+import com.abm.pubserver.util.ObjectMapperUtil;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.google.api.gax.paging.Page;
@@ -26,7 +28,7 @@ import static com.abm.pubserver.constants.Constants.GCS_MEDIATION_PATH_PREFIX;
 @Slf4j
 public class MediationConfigDownloaderImpl implements MediationConfigDownloader {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER= ObjectMapperUtil.getObjectMapper();
 
     private GCSManager gcsManager;
 
@@ -43,7 +45,6 @@ public class MediationConfigDownloaderImpl implements MediationConfigDownloader 
         this.gcsManager = new GCSManagerImpl(sspGcsConfig);
         this.bucketName = sspGcsConfig.getBucket();
         this.pathPrefix = GCS_MEDIATION_PATH_PREFIX + pathIdentifier + "/";
-        MAPPER.registerModule(new Jdk8Module());
     }
 
     @Override
