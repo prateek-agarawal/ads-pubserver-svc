@@ -3,9 +3,9 @@ package com.abm.pubserver.constants;
 import java.text.MessageFormat;
 
 public enum LogMessages {
-    BEACONSERVER01("BEACON-SERVER-01", "Beacon Error Code: BEACON-SERVER-01 Invalid Beacon Definition {0}"),
-    BEACONSERVER02("BEACON-SERVER-02", "Beacon Error Code: BEACON-SERVER-02 Invalid ApiKey {0}"),
-    BEACONSERVER03("BEACON-SERVER-03", "Beacon Error Code: BEACON-SERVER-03 No ApiKey In The Tracking Event"),
+    BEACONSERVER01("BEACON-SERVER-01", "Beacon Error Code: BEACON-SERVER-01 Invalid Beacon Definition {0} for lineItem {} and creative {}"),
+    BEACONSERVER02("BEACON-SERVER-02", "Beacon Error Code: BEACON-SERVER-02 Invalid ApiKey {0} for lineItem {} and creative {}"),
+    BEACONSERVER03("BEACON-SERVER-03", "Beacon Error Code: BEACON-SERVER-03 No ApiKey In The Tracking Event for lineItem {} and creative {}"),
     BEACONSERVERTRACK02("BEACON-SERVER-TRACK-02", "Server Error Code: BEACON-SERVER-TRACK-02. Exception happened while retrieving the event from the queue! {0}"),
     BEACONSERVERTRACK03("BEACON-SERVER-TRACK-03", "Server Error Code: BEACON-SERVER-TRACK-03. Failed to Log event [{0}]. Retry counts for this event reached MAX_RETRIES.");
 

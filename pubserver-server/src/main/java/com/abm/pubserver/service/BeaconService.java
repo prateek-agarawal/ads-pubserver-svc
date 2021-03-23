@@ -44,7 +44,7 @@ public class BeaconService {
         Beacon beaconDef = beaconCache.get(beaconEvent.getBeaconDefinitionId());
 
         try{
-            populateAndValidateBeaconEvent(beaconEvent, beaconEvent.getApiKey(), beaconDef);
+            populateAndValidateBeaconEvent(beaconEvent, beaconDef);
         }catch(EventValidationException ex){
             invalidBeaconPixelEventsCount.incr();
             processBeacon = false;
@@ -63,24 +63,24 @@ public class BeaconService {
     /**
      * Method to populate BeaconEvent with information based on apiKey from appSetup Cache and Validate the BeaconEvent
      * @param beaconEvent
-     * @param apiKey
+     * @param beaconDef
      */
-    private void populateAndValidateBeaconEvent(BeaconEvent beaconEvent, String apiKey, Beacon beaconDef) throws EventValidationException {
+    private void populateAndValidateBeaconEvent(BeaconEvent beaconEvent, Beacon beaconDef) throws EventValidationException {
 
-        if(StringUtils.isEmpty(apiKey)){
-            throw new EventValidationException(LogMessages.BEACONSERVER03.getMessage(apiKey));
+        if(StringUtils.isEmpty(beaconEvent.getApiKey())) {
+            throw new EventValidationException(LogMessages.BEACONSERVER03.getMessage(beaconEvent.getApiKey(), beaconEvent.getLineItemId(), beaconEvent.getCreativeId()));
         }
 
         if(null == beaconDef){
-            throw new EventValidationException(LogMessages.BEACONSERVER01.getMessage(beaconEvent.getBeaconDefinitionId()));
+            throw new EventValidationException(LogMessages.BEACONSERVER01.getMessage(beaconEvent.getBeaconDefinitionId(), beaconEvent.getLineItemId(), beaconEvent.getCreativeId()));
         }
 
-        AppSetupResult appSetupResult = appSetupCache.get(apiKey);
+        AppSetupResult appSetupResult = appSetupCache.get(beaconEvent.getApiKey());
         if(null != appSetupResult){
             beaconEvent.setPlatform(appSetupResult.getPlatform());
             beaconEvent.setPublisherAppId(appSetupResult.getKingAppId());
         }else{
-            throw new EventValidationException(LogMessages.BEACONSERVER02.getMessage(apiKey));
+            throw new EventValidationException(LogMessages.BEACONSERVER02.getMessage(beaconEvent.getApiKey(), beaconEvent.getLineItemId(), beaconEvent.getCreativeId()));
         }
 
     }
