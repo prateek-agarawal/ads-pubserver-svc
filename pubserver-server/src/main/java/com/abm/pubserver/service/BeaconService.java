@@ -15,6 +15,7 @@ import com.king.constants.EventParameters;
 import com.king.constants.EventType;
 import com.king.metrics.metering.Counter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import static com.abm.pubserver.constants.Constants.COMMA;
 import static com.abm.pubserver.constants.Constants.SURVEY;
@@ -66,8 +67,12 @@ public class BeaconService {
      */
     private void populateAndValidateBeaconEvent(BeaconEvent beaconEvent, String apiKey, Beacon beaconDef) throws EventValidationException {
 
-        if(null == apiKey){
-            throw new EventValidationException(LogMessages.BEACONSERVER03.getMessage());
+        if(StringUtils.isEmpty(apiKey)){
+            throw new EventValidationException(LogMessages.BEACONSERVER03.getMessage(apiKey));
+        }
+
+        if(null == beaconDef){
+            throw new EventValidationException(LogMessages.BEACONSERVER01.getMessage(beaconEvent.getBeaconDefinitionId()));
         }
 
         AppSetupResult appSetupResult = appSetupCache.get(apiKey);
@@ -76,10 +81,6 @@ public class BeaconService {
             beaconEvent.setPublisherAppId(appSetupResult.getKingAppId());
         }else{
             throw new EventValidationException(LogMessages.BEACONSERVER02.getMessage(apiKey));
-        }
-
-        if(null == beaconDef){
-            throw new EventValidationException(LogMessages.BEACONSERVER01.getMessage(beaconEvent.getBeaconDefinitionId()));
         }
 
     }
@@ -132,16 +133,21 @@ public class BeaconService {
             }
         }
 
-        EventParameters eventParams = EventType.KnnAdBeaconSurvey1(beaconEvent.getCoreUserId(),
+        EventParameters eventParams = EventType.KnnAdBeaconSurvey2(beaconEvent.getCoreUserId(),
                 beaconEvent.getBeaconDefinitionId(),
                 beaconEvent.getApiKey(),
                 beaconEvent.getPlatform(),
                 beaconEvent.getOrderId(),
                 beaconEvent.getLineItemId(),
                 beaconEvent.getCreativeId(),
+                beaconEvent.getQuestion1(),
+                beaconEvent.getQuestion2(),
+                beaconEvent.getQuestion3(),
+                beaconEvent.getQuestion4(),
+                beaconEvent.getQuestion5(),
                 namesList.toString(),
                 valuesList.toString());
-        trackEvent(EventType.KnnAdBeaconSurvey1, eventParams, beaconEvent.getPublisherAppId());
+        trackEvent(EventType.KnnAdBeaconSurvey2, eventParams, beaconEvent.getPublisherAppId());
     }
 
     private void trackEvent(long eventType, EventParameters eventParams, int publisherAppId) {
