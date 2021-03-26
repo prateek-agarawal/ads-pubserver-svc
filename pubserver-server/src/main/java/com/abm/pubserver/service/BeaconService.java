@@ -68,7 +68,7 @@ public class BeaconService {
     private void populateAndValidateBeaconEvent(BeaconEvent beaconEvent, Beacon beaconDef) throws EventValidationException {
 
         if(StringUtils.isEmpty(beaconEvent.getApiKey())) {
-            throw new EventValidationException(LogMessages.BEACONSERVER03.getMessage(beaconEvent.getApiKey(), beaconEvent.getLineItemId(), beaconEvent.getCreativeId()));
+            throw new EventValidationException(LogMessages.BEACONSERVER03.getMessage(beaconEvent.getLineItemId(), beaconEvent.getCreativeId()));
         }
 
         if(null == beaconDef){
