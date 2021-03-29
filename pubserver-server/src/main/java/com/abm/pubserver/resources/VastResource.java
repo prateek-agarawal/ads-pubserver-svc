@@ -2,6 +2,7 @@ package com.abm.pubserver.resources;
 
 
 import com.abm.mediation.cache.BidCache;
+import com.abm.mediation.model.BidCacheKey;
 import com.abm.mediation.view.NetworkResult;
 import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.exception.ValidationException;
@@ -11,7 +12,6 @@ import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.meters.GenericMeterCache;
 import com.abm.pubserver.meters.NetworkAndApp;
 import com.abm.mediation.model.Bid;
-import com.abm.mediation.model.BidCacheKey;
 import com.abm.mediation.model.BidExtValue;
 import com.abm.pubserver.bridgesvc.EventTrackingRequest;
 import com.abm.pubserver.model.vast.Ad;
@@ -52,6 +52,7 @@ import static com.abm.pubserver.constants.Constants.ADM;
 import static com.abm.pubserver.constants.Constants.INTERNAL_MARSHALLING_ERROR;
 import static com.abm.pubserver.constants.Constants.INTERNAL_RUNTIME_ERROR;
 import static com.abm.pubserver.constants.Constants.INTERNAL_RUNTIME_ERROR_OTHER;
+import static com.abm.pubserver.constants.Constants.NETWORK_VAST_NOT_APPLICABLE;
 import static com.abm.pubserver.constants.Constants.NO_ADM_FOUND;
 import static com.abm.pubserver.constants.Constants.NO_BID_FOUND;
 import static com.abm.pubserver.constants.Constants.TAG_ADM_HAS_VAST;
@@ -131,6 +132,14 @@ public class VastResource {
 
             try {
                 NetworkResult network = cacheFacade.getNetworkById(networkId);
+
+                if (!isNetworkVastApplicable(network.getName())) { // !(amazon,verizon)
+                    LOGGER.error("For abmUserId={}, networkId={}, Vast requested for Invalid network ", abmUserId, networkId);
+                    vastFailedResponseCount.getMeter(new NetworkAndApp(networkId, publisherAppId), () -> meterApi.vastFailedResponseCount(networkId, publisherAppId, NETWORK_VAST_NOT_APPLICABLE))
+                            .incr();
+                    return xml;
+                }
+
                 if (admHasVast) { //Verizon: if adm key has VAST, return VAST as it is
                     String adm = null;
                     if (bid.getExt().get(ADM) != null) {
@@ -308,5 +317,9 @@ public class VastResource {
                 LOGGER.debug("For abmUserId={}, networkId={}, extracting bid ext in <keys-values> form ={} from bid={}", bid.getAbmUserId(), bid.getNetworkId(), bidExtKeysValuesBuilder.toString(), bid);
             }
         }
+    }
+
+    private boolean isNetworkVastApplicable(String networkName) {
+        return "Amazon".equalsIgnoreCase(networkName) || "Verizon".equalsIgnoreCase(networkName);
     }
 }

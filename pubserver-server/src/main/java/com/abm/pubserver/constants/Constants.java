@@ -38,6 +38,7 @@ public final class Constants {
     public static final String MINIMUM_PRICE = "mp";
     public static final String NO_BID_FOUND = "N_B_F";
     public static final String NO_ADM_FOUND = "N_A_F";
+    public static final String NETWORK_VAST_NOT_APPLICABLE = "N_V_N_A";
     public static final String INTERNAL_RUNTIME_ERROR = "I_R_E";
     public static final String INTERNAL_RUNTIME_ERROR_OTHER = "I_R_E_O";
     public static final String INTERNAL_MARSHALLING_ERROR = "I_M_E";
