@@ -14,15 +14,7 @@ import javax.ws.rs.core.Response;
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.abm.pubserver.constants.Constants.BID;
-import static com.abm.pubserver.constants.Constants.UID;
-import static com.abm.pubserver.constants.Constants.TIMESTAMP;
-import static com.abm.pubserver.constants.Constants.ORDER_ID;
-import static com.abm.pubserver.constants.Constants.CREATIVE_ID;
-import static com.abm.pubserver.constants.Constants.LINE_ITEM_ID;
-import static com.abm.pubserver.constants.Constants.API_KEY;
-import static com.abm.pubserver.constants.Constants.IDFA;
-import static com.abm.pubserver.constants.Constants.PLACEMENT;
+import static com.abm.pubserver.constants.Constants.*;
 
 @Path("/beacon")
 @Slf4j
@@ -43,17 +35,27 @@ public class BeaconResource {
                                @QueryParam(CREATIVE_ID) long creativeId,
                                @QueryParam(LINE_ITEM_ID) long lineItemId,
                                @QueryParam(API_KEY) String apiKey,
-                               @QueryParam(IDFA) String idfa,
-                               @QueryParam(PLACEMENT) String placement){
-        BeaconEvent request = new BeaconEvent();
-        request.setBeaconDefinitionId(beaconId);
+                               @QueryParam(PLACEMENT) String placement,
+                               @QueryParam(QUESTION_1) String question1,
+                               @QueryParam(QUESTION_2) String question2,
+                               @QueryParam(QUESTION_3) String question3,
+                               @QueryParam(QUESTION_4) String question4,
+                               @QueryParam(QUESTION_5) String question5){
+        BeaconEvent beaconEvent = new BeaconEvent();
+        beaconEvent.setBeaconDefinitionId(beaconId);
         if(StringUtils.isNotEmpty(coreUserId)){
-            request.setCoreUserId(UserIdEncryptionUtil.decrypt(coreUserId));
+            beaconEvent.setCoreUserId(UserIdEncryptionUtil.decrypt(coreUserId));
         }
-        request.setOrderId(orderId);
-        request.setCreativeId(creativeId);
-        request.setLineItemId(lineItemId);
-        request.setApiKey(apiKey);
+        beaconEvent.setOrderId(orderId);
+        beaconEvent.setCreativeId(creativeId);
+        beaconEvent.setLineItemId(lineItemId);
+        beaconEvent.setApiKey(apiKey);
+
+        beaconEvent.setQuestion1(question1);
+        beaconEvent.setQuestion2(question2);
+        beaconEvent.setQuestion3(question3);
+        beaconEvent.setQuestion4(question4);
+        beaconEvent.setQuestion5(question5);
 
         Map<String, Object> params = new HashMap<>();
         if(StringUtils.isNotEmpty(clientTimeStamp)){
@@ -62,13 +64,11 @@ public class BeaconResource {
         if(StringUtils.isNotEmpty(placement)){
             params.put(PLACEMENT, placement);
         }
-        if(StringUtils.isNotEmpty(idfa)){
-            params.put(IDFA, idfa);
-        }
-        request.setBeaconParams(params);
 
-        beaconService.processBeaconEvent(request);
-        return Response.status(200).build();
+        beaconEvent.setBeaconParams(params);
+
+        beaconService.processBeaconEvent(beaconEvent);
+        return Response.status(Response.Status.OK).build();
     }
 
 }

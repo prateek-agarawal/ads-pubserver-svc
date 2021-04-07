@@ -15,6 +15,7 @@ import com.king.constants.EventParameters;
 import com.king.constants.EventType;
 import com.king.metrics.metering.Counter;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import static com.abm.pubserver.constants.Constants.COMMA;
 import static com.abm.pubserver.constants.Constants.SURVEY;
@@ -43,7 +44,7 @@ public class BeaconService {
         Beacon beaconDef = beaconCache.get(beaconEvent.getBeaconDefinitionId());
 
         try{
-            populateAndValidateBeaconEvent(beaconEvent, beaconEvent.getApiKey(), beaconDef);
+            populateAndValidateBeaconEvent(beaconEvent, beaconDef);
         }catch(EventValidationException ex){
             invalidBeaconPixelEventsCount.incr();
             processBeacon = false;
@@ -62,24 +63,24 @@ public class BeaconService {
     /**
      * Method to populate BeaconEvent with information based on apiKey from appSetup Cache and Validate the BeaconEvent
      * @param beaconEvent
-     * @param apiKey
+     * @param beaconDef
      */
-    private void populateAndValidateBeaconEvent(BeaconEvent beaconEvent, String apiKey, Beacon beaconDef) throws EventValidationException {
+    private void populateAndValidateBeaconEvent(BeaconEvent beaconEvent, Beacon beaconDef) throws EventValidationException {
 
-        if(null == apiKey){
-            throw new EventValidationException(LogMessages.BEACONSERVER03.getMessage());
+        if(StringUtils.isEmpty(beaconEvent.getApiKey())) {
+            throw new EventValidationException(LogMessages.BEACONSERVER03.getMessage(beaconEvent.getLineItemId(), beaconEvent.getCreativeId()));
         }
 
-        AppSetupResult appSetupResult = appSetupCache.get(apiKey);
+        if(null == beaconDef){
+            throw new EventValidationException(LogMessages.BEACONSERVER01.getMessage(beaconEvent.getBeaconDefinitionId(), beaconEvent.getLineItemId(), beaconEvent.getCreativeId()));
+        }
+
+        AppSetupResult appSetupResult = appSetupCache.get(beaconEvent.getApiKey());
         if(null != appSetupResult){
             beaconEvent.setPlatform(appSetupResult.getPlatform());
             beaconEvent.setPublisherAppId(appSetupResult.getKingAppId());
         }else{
-            throw new EventValidationException(LogMessages.BEACONSERVER02.getMessage(apiKey));
-        }
-
-        if(null == beaconDef){
-            throw new EventValidationException(LogMessages.BEACONSERVER01.getMessage(beaconEvent.getBeaconDefinitionId()));
+            throw new EventValidationException(LogMessages.BEACONSERVER02.getMessage(beaconEvent.getApiKey(), beaconEvent.getLineItemId(), beaconEvent.getCreativeId()));
         }
 
     }
@@ -132,16 +133,21 @@ public class BeaconService {
             }
         }
 
-        EventParameters eventParams = EventType.KnnAdBeaconSurvey1(beaconEvent.getCoreUserId(),
+        EventParameters eventParams = EventType.KnnAdBeaconSurvey2(beaconEvent.getCoreUserId(),
                 beaconEvent.getBeaconDefinitionId(),
                 beaconEvent.getApiKey(),
                 beaconEvent.getPlatform(),
                 beaconEvent.getOrderId(),
                 beaconEvent.getLineItemId(),
                 beaconEvent.getCreativeId(),
+                beaconEvent.getQuestion1(),
+                beaconEvent.getQuestion2(),
+                beaconEvent.getQuestion3(),
+                beaconEvent.getQuestion4(),
+                beaconEvent.getQuestion5(),
                 namesList.toString(),
                 valuesList.toString());
-        trackEvent(EventType.KnnAdBeaconSurvey1, eventParams, beaconEvent.getPublisherAppId());
+        trackEvent(EventType.KnnAdBeaconSurvey2, eventParams, beaconEvent.getPublisherAppId());
     }
 
     private void trackEvent(long eventType, EventParameters eventParams, int publisherAppId) {
