@@ -1,7 +1,8 @@
 package com.abm.pubserver.downloader;
 
+import com.abm.mediation.view.NetworkView;
 import com.abm.pubserver.config.GCSConfig;
-import com.abm.pubserver.model.AppSetupView;
+import com.abm.mediation.view.AppSetupView;
 import com.abm.pubserver.storage.GCSManager;
 import com.abm.pubserver.storage.GCSManagerImpl;
 import com.abm.pubserver.util.ObjectMapperUtil;
@@ -20,11 +21,12 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static com.abm.pubserver.constants.Constants.CURRENT_APP_SETUP_VIEW_DIR;
+import static com.abm.pubserver.constants.Constants.CURRENT_NETWORK_DIR;
 import static com.abm.pubserver.constants.Constants.GCS_MEDIATION_PATH_PREFIX;
 
 
 @Slf4j
-public class MediationConfigDownloaderImpl implements MediationConfigDownloader{
+public class MediationConfigDownloaderImpl implements MediationConfigDownloader {
 
     private static final ObjectMapper MAPPER= ObjectMapperUtil.getObjectMapper();
 
@@ -35,6 +37,7 @@ public class MediationConfigDownloaderImpl implements MediationConfigDownloader{
     private String pathPrefix;
 
     private AtomicLong currentAppSetupFileCreated = new AtomicLong(0);
+    private AtomicLong currentNetworkFileCreated = new AtomicLong(0);
 
     @Inject
     public MediationConfigDownloaderImpl(StaticConfig config, @Named("GCSPathIdentifier") String pathIdentifier) throws Exception {
@@ -69,6 +72,34 @@ public class MediationConfigDownloaderImpl implements MediationConfigDownloader{
                     }
                     return appSetupView;
                 });
+    }
+
+    @Override
+    public Optional<NetworkView> getLatestNetworkView() {
+        Blob nextNetworkViewBlob = getLatestView(currentNetworkFileCreated, pathPrefix + CURRENT_NETWORK_DIR);
+        if (nextNetworkViewBlob == null)
+            return Optional.empty();
+
+        return getNetworkView(nextNetworkViewBlob);
+    }
+
+    private Optional<NetworkView> getNetworkView(Blob networkViewBlob) {
+        return Optional.ofNullable(networkViewBlob.getContent())
+                .map(content -> {
+                    NetworkView networkView = null;
+                    try {
+                        networkView = MAPPER.readValue(content, NetworkView.class);
+                    } catch (IOException e) {
+                        log.error("Failed to deserialize networkView with name [{}]: \n", networkViewBlob.getName(), e);
+                    }
+                    return networkView;
+                });
+    }
+
+    @Override
+    public Optional<NetworkView> adminRefreshNetworkView() {
+        currentNetworkFileCreated = new AtomicLong(0);
+        return getLatestNetworkView();
     }
 
     private Blob getLatestView(AtomicLong currentCreated, String dirPath) {

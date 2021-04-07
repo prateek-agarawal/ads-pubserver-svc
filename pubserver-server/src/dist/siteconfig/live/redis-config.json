@@ -1,0 +1,30 @@
+{
+  "currentRedisShards": [
+    {
+      "host": "redis.live-shard1.cloud.abminfra.net",
+      "port": 6379
+    },
+    {
+      "host": "redis.live-shard2.cloud.abminfra.net",
+      "port": 6379
+    },
+    {
+      "host": "redis.live-shard3.cloud.abminfra.net",
+      "port": 6379
+    },
+    {
+      "host": "redis.live-shard4.cloud.abminfra.net",
+      "port": 6379
+    },
+    {
+      "host": "redis.live-shard5.cloud.abminfra.net",
+      "port": 6379
+    }
+  ],
+  "prevRedisShards": [
+    {
+      "host": "redis.prod.cloud.abminfra.net",
+      "port": 6379
+    }
+  ]
+}

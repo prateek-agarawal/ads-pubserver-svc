@@ -1,7 +1,7 @@
 package com.abm.pubserver.bridgesvc;
 
 import com.abm.pubserver.net.KingHttpResponse;
-import com.abm.pubserver.meters.AdsBeaconMeterApi;
+import com.abm.pubserver.meters.PubServerMeterApi;
 import com.abm.mediation.bridge.api.TrackRequest;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -24,7 +24,7 @@ public class EventTrackingUtil {
     private final Counter eventLogRequestCnt;
 
     @Inject
-    public EventTrackingUtil(BridgeClientManager bridgeClientManager, AdsBeaconMeterApi meterApi) {
+    public EventTrackingUtil(BridgeClientManager bridgeClientManager, PubServerMeterApi meterApi) {
         this.bridgeClientManager = bridgeClientManager;
         this.eventLogRequestCnt = meterApi.bridgeSvcRequestCount();
     }

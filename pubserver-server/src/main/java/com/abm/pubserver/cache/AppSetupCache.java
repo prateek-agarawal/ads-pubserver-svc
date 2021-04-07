@@ -1,11 +1,14 @@
 package com.abm.pubserver.cache;
 
-import com.abm.pubserver.model.AppSetupResult;
+import com.abm.mediation.cache.CacheManager;
+import com.abm.mediation.cache.LRUCache;
+import com.abm.mediation.view.AppSetupResult;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.Map;
+
 
 @Slf4j
 @Singleton

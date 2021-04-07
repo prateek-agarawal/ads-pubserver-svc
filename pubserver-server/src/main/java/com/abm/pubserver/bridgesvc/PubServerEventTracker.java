@@ -4,7 +4,7 @@ package com.abm.pubserver.bridgesvc;
 import com.abm.pubserver.constants.LogMessages;
 import com.abm.pubserver.net.KingHttpResponse;
 import com.abm.pubserver.config.TrackingConfig;
-import com.abm.pubserver.meters.AdsBeaconMeterApi;
+import com.abm.pubserver.meters.PubServerMeterApi;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
@@ -24,10 +24,10 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class BeaconServerEventTracker {
+public class PubServerEventTracker {
     // Constants
     private static final Gson GSON = new GsonBuilder().create();
-    private static final Logger logger = LoggerFactory.getLogger(BeaconServerEventTracker.class);
+    private static final Logger logger = LoggerFactory.getLogger(PubServerEventTracker.class);
     private final Type ListOfJsonResponseType = new TypeToken<List<JsonRpcResponse>>() {
     }.getType();
     private static AtomicInteger taskId = new AtomicInteger();
@@ -45,8 +45,8 @@ public class BeaconServerEventTracker {
     private final Counter bridgeSvcSuccessCallCnt;
 
     @Inject
-    public BeaconServerEventTracker(StaticConfig staticConfig, ExecutorManager executorManager,
-                                    EventTrackingUtil eventTrackingUtil, AdsBeaconMeterApi meterApi) {
+    public PubServerEventTracker(StaticConfig staticConfig, ExecutorManager executorManager,
+                                 EventTrackingUtil eventTrackingUtil, PubServerMeterApi meterApi) {
         TrackingConfig trackingConfig = staticConfig.get("tracking", TrackingConfig.class);
         this.baseSleepTime = trackingConfig.getBaseSleepTime();
         this.backoffTime = new AtomicInteger(baseSleepTime);
@@ -147,7 +147,7 @@ public class BeaconServerEventTracker {
             logger.error("System is shutting down. {} items in the Event Queue will not be logged.", this.eventQueue.getSize());
     }
 
-    public void sendBridgeRequest(BridgeServiceRequest request) {
+    public void submitTrackingRequest(BridgeServiceRequest request) {
         queueRequest(request);
     }
 

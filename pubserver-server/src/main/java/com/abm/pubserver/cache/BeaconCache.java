@@ -1,11 +1,15 @@
 package com.abm.pubserver.cache;
 
+import com.abm.mediation.cache.CacheManager;
 import com.abm.pubserver.model.Beacon;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.Map;
+
+import com.abm.mediation.cache.LRUCache;
+
 
 @Slf4j
 @Singleton

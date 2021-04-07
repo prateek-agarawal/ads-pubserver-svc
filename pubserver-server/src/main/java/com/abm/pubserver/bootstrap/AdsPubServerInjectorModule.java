@@ -1,14 +1,25 @@
 package com.abm.pubserver.bootstrap;
 
-import com.abm.pubserver.bridgesvc.BeaconServerEventTracker;
+import com.abm.mediation.cache.BidCache;
+import com.abm.mediation.cache.BidCacheImpl;
+import com.abm.mediation.cache.CacheManager;
+import com.abm.mediation.cache.CacheManagerImpl;
+import com.abm.mediation.cache.CacheMeterApi;
+import com.abm.mediation.config.RedisClusterConfiguration;
+import com.abm.mediation.config.ConfigurationFactory;
+import com.abm.mediation.redis.RedisClientFactory;
+import com.abm.mediation.redis.RedisClientFactoryImpl;
+import com.abm.mediation.redis.RedisManager;
+import com.abm.mediation.redis.RedisManagerImpl;
+import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.cache.AppSetupCache;
 import com.abm.pubserver.cache.BeaconCache;
-import com.abm.pubserver.cache.CacheManager;
-import com.abm.pubserver.cache.CacheManagerImpl;
+import com.abm.pubserver.cache.NetworkCache;
+import com.abm.pubserver.cache.CacheFacade;
+import com.abm.pubserver.cache.CacheFacadeImpl;
 import com.abm.pubserver.config.DatadogConfig;
 import com.abm.pubserver.downloader.MediationConfigDownloader;
 import com.abm.pubserver.downloader.MediationConfigDownloaderImpl;
-import com.abm.pubserver.meters.CacheMeterApi;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.bridgesvc.BridgeClientManager;
 import com.abm.pubserver.bridgesvc.BridgeClientManagerImpl;
@@ -18,8 +29,8 @@ import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.downloader.BeaconConfigDownloader;
 import com.abm.pubserver.downloader.BeaconConfigDownloaderImpl;
 import com.abm.pubserver.bridgesvc.EventTrackingUtil;
-import com.abm.pubserver.meters.AdsBeaconMeterApi;
-import com.abm.pubserver.scheduler.BeaconScheduler;
+import com.abm.pubserver.meters.PubServerMeterApi;
+import com.abm.pubserver.scheduler.PubServerScheduler;
 import com.abm.pubserver.scheduler.service.BeaconConfigRefreshService;
 import com.abm.pubserver.scheduler.service.BeaconConfigRefreshServiceImpl;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
@@ -37,6 +48,7 @@ import com.timgroup.statsd.NonBlockingStatsDClient;
 import com.timgroup.statsd.StatsDClient;
 import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
 import java.util.Map;
 
 @Slf4j
@@ -58,19 +70,25 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         bind(BeaconConfigDownloader.class).to(BeaconConfigDownloaderImpl.class).in(Singleton.class);
         bind(MediationConfigRefreshService.class).to(MediationConfigRefreshServiceImpl.class).in(Singleton.class);
         bind(MediationConfigDownloader.class).to(MediationConfigDownloaderImpl.class).in(Singleton.class);
-        bind(BeaconScheduler.class).in(Singleton.class);
+        bind(PubServerScheduler.class).in(Singleton.class);
 
-        bind(CacheManager.class).to(CacheManagerImpl.class).in(Singleton.class);
+        bind(BidCache.class).to(BidCacheImpl.class).in(Singleton.class);
         bind(BeaconCache.class).in(Singleton.class);
         bind(AppSetupCache.class).in(Singleton.class);
+        bind(NetworkCache.class).in(Singleton.class);
+        bind(CacheFacade.class).to(CacheFacadeImpl.class).in(Singleton.class);
 
-        bind(BeaconServerEventTracker.class).in(Singleton.class);
+        bind(PubServerEventTracker.class).in(Singleton.class);
         bind(BridgeClientManager.class).to(BridgeClientManagerImpl.class).in(Singleton.class);
         bind(EventTrackingUtil.class).in(Singleton.class);
 
         bind(AsyncHttpFetcherProvider.class).to(KingHttpClientAsyncHttpFetcherProvider.class).in(Singleton.class);
 
         bindConstant().annotatedWith(Names.named("GCSPathIdentifier")).to(getGCSPathIdentifier(AdsPubServerModule.ADS_PUB_SERVER_CONFIG.getEnvironment()));
+
+        bind(RedisManager.class).to(RedisManagerImpl.class).in(Singleton.class);
+        bind(RedisClientFactory.class).to(RedisClientFactoryImpl.class).in(Singleton.class);
+        bind(CacheManager.class).to(CacheManagerImpl.class).in(Singleton.class);
     }
 
     private String getGCSPathIdentifier(String environment) {
@@ -90,8 +108,8 @@ public class AdsPubServerInjectorModule extends AbstractModule {
 
     @Provides
     @Singleton
-    public AdsBeaconMeterApi getAdsBeaconMeterApi(MeterApiResolver resolver) {
-        return resolver.meterApi(AdsBeaconMeterApi.class);
+    public PubServerMeterApi getAdsBeaconMeterApi(MeterApiResolver resolver) {
+        return resolver.meterApi(PubServerMeterApi.class);
     }
 
     @Provides
@@ -99,6 +117,7 @@ public class AdsPubServerInjectorModule extends AbstractModule {
     public CacheMeterApi getCacheMeterApi(MeterApiResolver resolver) {
         return resolver.meterApi(CacheMeterApi.class);
     }
+
 
     @Provides
     @Singleton
@@ -115,5 +134,18 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         log.debug("statsd hostname {}", hostName);
         return new NonBlockingStatsDClient(datadogConfig.getPrefix(), hostName, datadogConfig.getPort(),
                 datadogConfig.getConstantTags(), datadogConfig.getErrorHandler());
+    }
+
+    @Provides
+    @Singleton
+    public RedisClusterConfiguration getRedisClusterConfiguration() {
+        String configName = "redis-config";
+        RedisClusterConfiguration redisClusterConfiguration = null;
+        try {
+            redisClusterConfiguration = ConfigurationFactory.getConfiguration(configName, RedisClusterConfiguration.class);
+        } catch (IOException exception) {
+            log.error("Failed to create redis cluster configuration");
+        }
+        return redisClusterConfiguration;
     }
 }

@@ -1,9 +1,28 @@
+buildscript {
+    repositories {
+        maven {
+            url "https://artifactory-edge.ess.midasplayer.com/artifactory/king-repo-release"
+
+        }
+    }
+
+    dependencies {
+        classpath 'com.king.gradle:gradle-java-plugins:9.+'
+        classpath 'com.king.buildtools:buildtools-gradle-plugin:10.+'
+    }
+}
 plugins {
     id 'java-library'
     id 'com.king.gradle.application'
 }
 
 apply plugin: 'com.google.cloud.tools.jib'
+
+compileJava {
+    options.fork = true
+    options.forkOptions.executable = 'javac'
+    options.compilerArgs << "-XDignore.symbol.file=true"
+}
 
 dependencies {
     implementation 'com.king.pflight:pflight-bootstrap'
@@ -15,9 +34,15 @@ dependencies {
     implementation 'com.king.pflight:pflight-cache-api'
     implementation 'com.king.constants:king-constants'
     implementation 'com.abm.commons:abm-commons-pflight-module:1.0.5'
+    implementation 'com.abm.ssp.common:commons-ssp-views:0.2.0'
+    implementation 'com.abm.ssp.common:commons-ssp-cache:0.2.0'
+    implementation 'com.abm.ssp.common:commons-ssp-proto:0.2.0'
+
     implementation 'com.google.inject:guice'
     implementation 'com.king.pflight:pflight-http-json-rpc-api'
+    implementation 'com.king.servero:servero-api'
 
+    compile group: 'io.lettuce', name: 'lettuce-core', version: '5.3.3.RELEASE'
     // King Constants
     implementation "com.king.constants:king-constants:$kingConstantsVersion"
     implementation "com.king.constants:events:$kingConstantsVersion"
@@ -68,3 +93,4 @@ jib.container.jvmFlags = ['-XX:+UnlockDiagnosticVMOptions', '-Xss256k', '-XX:Nat
 jib.from.image = 'gcr.io/google-appengine/openjdk:8-2020-10-13_00_46'
 
 jib.extraDirectories.paths = ['src/dist']
+

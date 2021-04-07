@@ -4,5 +4,7 @@ public interface MediationConfigRefreshService {
 
     void refreshAppSetupView() throws Exception;
 
+    void refreshNetworkView() throws Exception;
+
     boolean adminRefreshAppSetupCache();
 }

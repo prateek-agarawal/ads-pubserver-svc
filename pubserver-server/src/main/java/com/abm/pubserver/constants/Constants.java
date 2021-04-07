@@ -9,6 +9,7 @@ public final class Constants {
     public static final String CREATIVE_ID= "cid";
     public static final String LINE_ITEM_ID= "lid";
     public static final String API_KEY= "apiKey";
+    public static final String IDFA = "idfa";
     public static final String PLACEMENT= "placement";
     public static final String SURVEY= "survey";
     public static final String QUESTION_1= "q1";
@@ -17,7 +18,6 @@ public final class Constants {
     public static final String QUESTION_4= "q4";
     public static final String QUESTION_5= "q5";
 
-
     public static final String COMMA = ",";
 
     public static final String GCS_BEACON_PATH_PREFIX = "ads-beacon-server/data/";
@@ -25,4 +25,28 @@ public final class Constants {
 
     public static final String GCS_MEDIATION_PATH_PREFIX = "ads-mediation-svc/data/";
     public static final String CURRENT_APP_SETUP_VIEW_DIR = "mediation/app_setup/current/";
+
+    public static final String CURRENT_NETWORK_DIR = "mediation/network/current/";
+    public static final String PREV_NETWORK_DIR = "mediation/network/prev/";
+
+    // vast related
+    public static final String TAG_ABM_REGION = "abmregion";
+    public static final String TAG_ABM_DEMAND = "abmd";
+    public static final String TAG_ABM_SLOT = "abms";
+    public static final String TAG_ADM_HAS_VAST = "adm_has_vast";
+    public static final String ABM_PRICE = "abmp";
+    public static final String ABM_USER_ID = "abm_user_id";
+    public static final String PUBLISHER_APP_ID = "publisher_app_id";
+    public static final String VAST_API_METER_NAME = "vast_api";
+    public static final String VAST_TAG_URI = "vast_tag_uri";
+    public static final String AD_TAG_URI_ID = "adtagurid";
+    public static final String MINIMUM_PRICE = "mp";
+    public static final String NO_BID_FOUND = "N_B_F";
+    public static final String NO_ADM_FOUND = "N_A_F";
+    public static final String NETWORK_VAST_NOT_APPLICABLE = "N_V_N_A";
+    public static final String INTERNAL_RUNTIME_ERROR = "I_R_E";
+    public static final String INTERNAL_RUNTIME_ERROR_OTHER = "I_R_E_O";
+    public static final String INTERNAL_MARSHALLING_ERROR = "I_M_E";
+
+    public static final String ADM = "adm";
 }

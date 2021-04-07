@@ -7,7 +7,9 @@ public enum LogMessages {
     BEACONSERVER02("BEACON-SERVER-02", "Beacon Error Code: BEACON-SERVER-02 Invalid ApiKey {0} for lineItem {1} and creative {2}"),
     BEACONSERVER03("BEACON-SERVER-03", "Beacon Error Code: BEACON-SERVER-03 No ApiKey In The Tracking Event for lineItem {0} and creative {1}"),
     BEACONSERVERTRACK02("BEACON-SERVER-TRACK-02", "Server Error Code: BEACON-SERVER-TRACK-02. Exception happened while retrieving the event from the queue! {0}"),
-    BEACONSERVERTRACK03("BEACON-SERVER-TRACK-03", "Server Error Code: BEACON-SERVER-TRACK-03. Failed to Log event [{0}]. Retry counts for this event reached MAX_RETRIES.");
+    BEACONSERVERTRACK03("BEACON-SERVER-TRACK-03", "Server Error Code: BEACON-SERVER-TRACK-03. Failed to Log event [{0}]. Retry counts for this event reached MAX_RETRIES."),
+
+    ABMPUBSERV01("ABM-PUBSERV-01", "Invalid request"); //"No vast tag uri from network ext"
 
     private final String id;
     private final String message;
@@ -17,6 +19,10 @@ public enum LogMessages {
         this.id = id;
         this.message = message;
         this.messageFormat = new MessageFormat(message);
+    }
+
+    public String getId() {
+        return id;
     }
 
     public String getMessage(Object... args) {

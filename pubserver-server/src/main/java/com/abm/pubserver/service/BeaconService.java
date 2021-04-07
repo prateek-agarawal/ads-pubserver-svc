@@ -1,13 +1,13 @@
 package com.abm.pubserver.service;
 
+import com.abm.mediation.view.AppSetupResult;
 import com.abm.pubserver.bridgesvc.EventTrackingRequest;
-import com.abm.pubserver.bridgesvc.BeaconServerEventTracker;
+import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.cache.AppSetupCache;
 import com.abm.pubserver.cache.BeaconCache;
 import com.abm.pubserver.constants.LogMessages;
 import com.abm.pubserver.exception.EventValidationException;
-import com.abm.pubserver.meters.AdsBeaconMeterApi;
-import com.abm.pubserver.model.AppSetupResult;
+import com.abm.pubserver.meters.PubServerMeterApi;
 import com.abm.pubserver.model.Beacon;
 import com.abm.pubserver.model.BeaconEvent;
 import com.google.inject.Inject;
@@ -23,14 +23,14 @@ import static com.abm.pubserver.constants.Constants.SURVEY;
 @Slf4j
 public class BeaconService {
 
-    private final BeaconServerEventTracker beaconServerEventTracker;
+    private final PubServerEventTracker beaconServerEventTracker;
     private BeaconCache beaconCache;
     private final AppSetupCache appSetupCache;
     Counter invalidBeaconPixelEventsCount;
     Counter beaconPixelEventsCount;
 
     @Inject
-    public BeaconService(BeaconServerEventTracker beaconServerEventTracker, BeaconCache beaconCache, AppSetupCache appSetupCache, AdsBeaconMeterApi adsBeaconMeterApi) {
+    public BeaconService(PubServerEventTracker beaconServerEventTracker, BeaconCache beaconCache, AppSetupCache appSetupCache, PubServerMeterApi adsBeaconMeterApi) {
         this.beaconServerEventTracker = beaconServerEventTracker;
         this.beaconCache= beaconCache;
         this.appSetupCache =  appSetupCache;
@@ -155,6 +155,6 @@ public class BeaconService {
         request.publisherAppId = publisherAppId;
         request.eventType = eventType;
         request.eventParams = eventParams;
-        beaconServerEventTracker.sendBridgeRequest(request);
+        beaconServerEventTracker.submitTrackingRequest(request);
     }
 }

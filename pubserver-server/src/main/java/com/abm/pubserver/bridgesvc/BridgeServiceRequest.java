@@ -6,13 +6,20 @@ public abstract class BridgeServiceRequest {
     @JsonIgnore
     private int counter;
 
-    public BridgeServiceRequest() { this.counter = 0; }
+    @JsonIgnore
+    public String customerEnv;
+
+    public BridgeServiceRequest() {
+        this.counter = 0;
+    }
 
     public abstract String toString();
 
-    public void incrCounter(){
+    public void incrCounter() {
         this.counter++;
     }
 
-    public int getCounter(){ return this.counter;}
+    public int getCounter() {
+        return this.counter;
+    }
 }
