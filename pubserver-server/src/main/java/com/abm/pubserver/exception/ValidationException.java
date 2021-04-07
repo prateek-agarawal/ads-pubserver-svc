@@ -1,12 +1,12 @@
 package com.abm.pubserver.exception;
 
-import com.abm.pubserver.constants.ResponseMessages;
+import com.abm.pubserver.constants.LogMessages;
 
 public class ValidationException extends RuntimeException {
     private String code;
 
-    public ValidationException(ResponseMessages responseMessage) {
-        this(responseMessage.getId(), responseMessage.getMessage());
+    public ValidationException(LogMessages logMessage) {
+        this(logMessage.getId(), logMessage.getMessage());
     }
 
     public ValidationException(String code, String message) {

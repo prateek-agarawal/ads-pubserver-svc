@@ -5,8 +5,8 @@ import com.abm.mediation.cache.BidCache;
 import com.abm.mediation.model.BidCacheKey;
 import com.abm.mediation.view.NetworkResult;
 import com.abm.pubserver.bridgesvc.PubServerEventTracker;
+import com.abm.pubserver.constants.LogMessages;
 import com.abm.pubserver.exception.ValidationException;
-import com.abm.pubserver.constants.ResponseMessages;
 import com.abm.pubserver.meters.PubServerMeterApi;
 import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.meters.GenericMeterCache;
@@ -257,7 +257,7 @@ public class VastResource {
 
         String adTagUri = Optional.ofNullable(networkExt)
                 .map(extMap -> extMap.get(VAST_TAG_URI))
-                .orElseThrow(() -> new ValidationException(ResponseMessages.ABMPUBSERV01));
+                .orElseThrow(() -> new ValidationException(LogMessages.ABMPUBSERV01));
 
         try {
             //debugging
