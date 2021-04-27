@@ -1,6 +1,5 @@
 package com.abm.pubserver.resources;
 
-
 import com.abm.mediation.cache.BidCache;
 import com.abm.mediation.model.BidCacheKey;
 import com.abm.mediation.view.NetworkResult;
@@ -35,6 +34,7 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import javax.xml.bind.JAXBContext;
+import javax.xml.bind.JAXBException;
 import javax.xml.bind.Marshaller;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
@@ -83,6 +83,16 @@ public class VastResource {
             "<VAST version=\"4.2\" xsi:schemaLocation=\"vast.xsd\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n" +
             "     <Error></Error>\n" +
             "</VAST>";
+
+    private static JAXBContext jaxbContext;
+
+    static {
+        try {
+            jaxbContext = JAXBContext.newInstance(VAST.class);
+        } catch (JAXBException e) {
+            LOGGER.error("Error creating JAXBContext");
+        }
+    }
 
     @Inject
     public VastResource(BidCache bidCache, CacheFacade cacheFacade,
@@ -200,6 +210,7 @@ public class VastResource {
     }
 
     private VAST buildVast(String adTagUrid, Bid bid, Map<String, String> networkExt) {
+        long startBuild = System.currentTimeMillis();
         VAST vast = new VAST();
         vast.setVersion("4.2");
 
@@ -221,23 +232,22 @@ public class VastResource {
         vast.setAd(adsList);
 
         LOGGER.info("A call to VAST with id {} generated an AdTagUri {} ", adTagUrid, adTagUri);
+        debug("VastResource.buildVast() consumed {} ", (System.currentTimeMillis() - startBuild));
         return vast;
     }
 
-    public String marshal(Object obj, Integer publisherAppId, Integer networkId) {
+    public String marshal(VAST vast, Integer publisherAppId, Integer networkId) {
+        long startMarshalling = System.currentTimeMillis();
         String output = "";
         StringWriter stringWriter = new StringWriter();
-        JAXBContext jaxbContext;
-        Marshaller jaxbMarshaller;
         try {
-            jaxbContext = JAXBContext.newInstance(obj.getClass());
-            jaxbMarshaller = jaxbContext.createMarshaller();
+            Marshaller jaxbMarshaller = jaxbContext.createMarshaller();
             jaxbMarshaller.setProperty("com.sun.xml.internal.bind.characterEscapeHandler",
                     (CharacterEscapeHandler) (ch, start, length, isAttVal, writer) -> writer.write(ch, start, length));
             jaxbMarshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
             jaxbMarshaller.setProperty(Marshaller.JAXB_SCHEMA_LOCATION, "vast.xsd");
             jaxbMarshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
-            jaxbMarshaller.marshal(obj, stringWriter);
+            jaxbMarshaller.marshal(vast, stringWriter);
             output = stringWriter.toString();
             vastSuccessResponseCount.getMeter(new NetworkAndApp(networkId, publisherAppId),
                     () -> meterApi.vastSuccessResponseCount(networkId, publisherAppId))
@@ -248,11 +258,12 @@ public class VastResource {
                     .incr();
             LOGGER.error("Error Occured while marshalling VAST {}", e.getMessage());
         }
+        debug("VastResource.marshal() consumed " + (System.currentTimeMillis() - startMarshalling));
         return output;
     }
 
     private String mapToProviderUri(Bid bid, Map<String, String> networkExt) {
-
+        long start = System.currentTimeMillis();
         debug("For abmUserId={}, networkId={}, bidRequestId={}, networkExt={} ", bid.getAbmUserId(), bid.getNetworkId(), bid.getBidRequestId(), networkExt);
 
         String adTagUri = Optional.ofNullable(networkExt)
@@ -261,7 +272,8 @@ public class VastResource {
 
         try {
             //debugging
-            expandBidExtDebugLogging(adTagUri, bid.getExt(), bid);
+            if (LOGGER.isDebugEnabled())
+                expandBidExtDebugLogging(adTagUri, bid.getExt(), bid);
 
             Matcher matcher = PATTERN.matcher(adTagUri);
 
@@ -284,6 +296,7 @@ public class VastResource {
         } catch (Exception e) {
             LOGGER.error("Internal processing error to mapToProviderURi(), {} ", e.getMessage());
         }
+        debug("VastResource.mapToProviderUri() consumed " + (System.currentTimeMillis() - start));
         return adTagUri;
     }
 
@@ -307,15 +320,13 @@ public class VastResource {
     }
 
     private void expandBidExtDebugLogging(String adTagUri, Map<String, BidExtValue> bidExt, Bid bid) {
-        if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug("dsKey VAST_TAG_URI String extracted {} from bidExt {}, ", adTagUri, bidExt);
-            if (bidExt != null) {
-                StringBuilder bidExtKeysValuesBuilder = new StringBuilder();
-                for (Map.Entry<String, BidExtValue> entry : bidExt.entrySet()) {
-                    bidExtKeysValuesBuilder.append("<").append(entry.getKey()).append("-").append(entry.getValue()).append(">");
-                }
-                LOGGER.debug("For abmUserId={}, networkId={}, extracting bid ext in <keys-values> form ={} from bid={}", bid.getAbmUserId(), bid.getNetworkId(), bidExtKeysValuesBuilder.toString(), bid);
+        LOGGER.debug("dsKey VAST_TAG_URI String extracted {} from bidExt {}, ", adTagUri, bidExt);
+        if (bidExt != null) {
+            StringBuilder bidExtKeysValuesBuilder = new StringBuilder();
+            for (Map.Entry<String, BidExtValue> entry : bidExt.entrySet()) {
+                bidExtKeysValuesBuilder.append("<").append(entry.getKey()).append("-").append(entry.getValue()).append(">");
             }
+            LOGGER.debug("For abmUserId={}, networkId={}, extracting bid ext in <keys-values> form ={} from bid={}", bid.getAbmUserId(), bid.getNetworkId(), bidExtKeysValuesBuilder.toString(), bid);
         }
     }
 
