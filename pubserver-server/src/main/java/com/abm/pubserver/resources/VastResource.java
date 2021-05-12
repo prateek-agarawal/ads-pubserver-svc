@@ -58,6 +58,7 @@ import static com.abm.pubserver.constants.Constants.NO_BID_FOUND;
 import static com.abm.pubserver.constants.Constants.TAG_ADM_HAS_VAST;
 import static com.abm.pubserver.constants.Constants.VAST_API_METER_NAME;
 import static com.abm.pubserver.constants.Constants.VAST_TAG_URI;
+import static com.abm.pubserver.constants.Constants.INTERNAL_TIMEOUT_ERROR;
 
 @Path("/v1/vast")
 @Produces(MediaType.APPLICATION_XML)
@@ -74,6 +75,7 @@ public class VastResource {
     private Counter apiRequestCount;
     private GenericMeterCache<NetworkAndApp, Counter> vastSuccessResponseCount;
     private GenericMeterCache<NetworkAndApp, Counter> vastFailedResponseCount;
+    private GenericMeterCache<NetworkAndApp, Counter> vastProcessingTimeoutOutliers;
     private Sampler vastCallProcessingTime;
     private PubServerMeterApi meterApi;
     private static final NetworkAndApp NO_BID_FOUND_KEY = new NetworkAndApp(-1, -1);
@@ -85,6 +87,8 @@ public class VastResource {
             "</VAST>";
 
     private static JAXBContext jaxbContext;
+
+    private static final long  vastProcessingOutlierTimeout = 3000; // Vast processiong timeout (in ms) for outlier counting. TODO move as config
 
     static {
         try {
@@ -106,6 +110,7 @@ public class VastResource {
         this.apiRequestCount = pubServerMeterApi.apiRequestCount(VAST_API_METER_NAME);
         this.vastSuccessResponseCount = new GenericMeterCache<>();
         this.vastFailedResponseCount = new GenericMeterCache<>();
+        this.vastProcessingTimeoutOutliers = new GenericMeterCache<>();
         this.vastCallProcessingTime = pubServerMeterApi.vastCallProcessingTime();
     }
 
@@ -183,7 +188,13 @@ public class VastResource {
                     }
                 }
                 vastCallProcessingTime.sample(timeProvider.getCurrentTimeNanos() - vastCallStart);
-
+                long vastCallEnd = timeProvider.getCurrentTimeNanos() - vastCallStart;
+                vastCallProcessingTime.sample(vastCallEnd);
+                if (vastCallEnd > vastProcessingOutlierTimeout) {
+                    vastProcessingTimeoutOutliers.getMeter(new NetworkAndApp(networkId, publisherAppId),
+                            () -> meterApi.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR))
+                            .incr();
+                }
             } catch (Exception e) {
                 LOGGER.error("For abmUserId=" + abmUserId + ", networkId=" + networkId + String.format(" -- Error building a valid Vast: %s", e), e);
                 vastFailedResponseCount.getMeter(new NetworkAndApp(networkId, publisherAppId),

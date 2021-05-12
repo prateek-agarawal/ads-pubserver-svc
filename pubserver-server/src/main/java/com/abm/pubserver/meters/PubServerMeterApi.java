@@ -49,5 +49,7 @@ public interface PubServerMeterApi {
 
     Counter vastFailedResponseCount(@Name("networkId") Integer networkId, @Name("appId") Integer appId, @Name("cause") String cause);
 
+    Counter vastProcessingTimeoutOutliers(@Name("networkId") Integer networkId, @Name("appId") Integer appId, @Name("cause") String cause);
+
     Sampler vastCallProcessingTime();
 }
