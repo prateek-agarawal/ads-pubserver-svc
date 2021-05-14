@@ -12,11 +12,8 @@ public final class Constants {
     public static final String IDFA = "idfa";
     public static final String PLACEMENT= "placement";
     public static final String SURVEY= "survey";
-    public static final String QUESTION_1= "q1";
-    public static final String QUESTION_2= "q2";
-    public static final String QUESTION_3= "q3";
-    public static final String QUESTION_4= "q4";
-    public static final String QUESTION_5= "q5";
+    public static final String QUESTION= "q";
+    public static final String RESPONSE= "resp";
 
     public static final String COMMA = ",";
 

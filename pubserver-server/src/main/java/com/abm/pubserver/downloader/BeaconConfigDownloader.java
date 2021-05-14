@@ -1,6 +1,6 @@
 package com.abm.pubserver.downloader;
 
-import com.abm.pubserver.model.BeaconConfigView;
+import com.abm.mediation.view.BeaconConfigView;
 
 import java.util.Optional;
 

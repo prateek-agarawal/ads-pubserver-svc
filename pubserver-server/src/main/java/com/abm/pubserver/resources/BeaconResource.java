@@ -14,7 +14,16 @@ import javax.ws.rs.core.Response;
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.abm.pubserver.constants.Constants.*;
+import static com.abm.pubserver.constants.Constants.BID;
+import static com.abm.pubserver.constants.Constants.UID;
+import static com.abm.pubserver.constants.Constants.TIMESTAMP;
+import static com.abm.pubserver.constants.Constants.ORDER_ID;
+import static com.abm.pubserver.constants.Constants.CREATIVE_ID;
+import static com.abm.pubserver.constants.Constants.LINE_ITEM_ID;
+import static com.abm.pubserver.constants.Constants.API_KEY;
+import static com.abm.pubserver.constants.Constants.PLACEMENT;
+import static com.abm.pubserver.constants.Constants.QUESTION;
+import static com.abm.pubserver.constants.Constants.RESPONSE;
 
 @Path("/beacon")
 @Slf4j
@@ -36,11 +45,8 @@ public class BeaconResource {
                                @QueryParam(LINE_ITEM_ID) long lineItemId,
                                @QueryParam(API_KEY) String apiKey,
                                @QueryParam(PLACEMENT) String placement,
-                               @QueryParam(QUESTION_1) String question1,
-                               @QueryParam(QUESTION_2) String question2,
-                               @QueryParam(QUESTION_3) String question3,
-                               @QueryParam(QUESTION_4) String question4,
-                               @QueryParam(QUESTION_5) String question5){
+                               @QueryParam(QUESTION) String question,
+                               @QueryParam(RESPONSE) String response){
         BeaconEvent beaconEvent = new BeaconEvent();
         beaconEvent.setBeaconDefinitionId(beaconId);
         if(StringUtils.isNotEmpty(coreUserId)){
@@ -51,11 +57,8 @@ public class BeaconResource {
         beaconEvent.setLineItemId(lineItemId);
         beaconEvent.setApiKey(apiKey);
 
-        beaconEvent.setQuestion1(question1);
-        beaconEvent.setQuestion2(question2);
-        beaconEvent.setQuestion3(question3);
-        beaconEvent.setQuestion4(question4);
-        beaconEvent.setQuestion5(question5);
+        beaconEvent.setQuestion(question);
+        beaconEvent.setResponse(response);
 
         Map<String, Object> params = new HashMap<>();
         if(StringUtils.isNotEmpty(clientTimeStamp)){

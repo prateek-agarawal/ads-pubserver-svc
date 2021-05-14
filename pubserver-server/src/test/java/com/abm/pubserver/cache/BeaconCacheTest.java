@@ -1,16 +1,15 @@
 package com.abm.pubserver.cache;
 
 import com.abm.mediation.cache.CacheManager;
+import com.abm.mediation.cache.LRUCache;
 import com.abm.mediation.cache.LRUCacheImpl;
-import com.abm.pubserver.model.Beacon;
+import com.abm.mediation.view.Beacon;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 import org.mockito.internal.util.reflection.FieldSetter;
-
-import com.abm.mediation.cache.LRUCache;
 
 public class BeaconCacheTest {
 

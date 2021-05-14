@@ -1,7 +1,7 @@
 package com.abm.pubserver.cache;
 
 import com.abm.mediation.cache.CacheManager;
-import com.abm.pubserver.model.Beacon;
+import com.abm.mediation.view.Beacon;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;

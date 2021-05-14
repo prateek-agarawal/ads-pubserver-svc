@@ -1,6 +1,7 @@
 package com.abm.pubserver.service;
 
 import com.abm.mediation.view.AppSetupResult;
+import com.abm.mediation.view.Beacon;
 import com.abm.pubserver.bridgesvc.EventTrackingRequest;
 import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.cache.AppSetupCache;
@@ -8,7 +9,6 @@ import com.abm.pubserver.cache.BeaconCache;
 import com.abm.pubserver.constants.LogMessages;
 import com.abm.pubserver.exception.EventValidationException;
 import com.abm.pubserver.meters.PubServerMeterApi;
-import com.abm.pubserver.model.Beacon;
 import com.abm.pubserver.model.BeaconEvent;
 import com.google.inject.Inject;
 import com.king.constants.EventParameters;
@@ -103,10 +103,11 @@ public class BeaconService {
             }
         }
 
-        EventParameters eventParams = EventType.KnnAdBeaconEngagement1(beaconEvent.getCoreUserId(),
+        EventParameters eventParams = EventType.KnnAdBeaconEngagement2(beaconEvent.getCoreUserId(),
                 beaconEvent.getBeaconDefinitionId(),
                 beaconEvent.getApiKey(),
                 beaconEvent.getPlatform(),
+                beaconDef.getTemplate(),
                 beaconEvent.getOrderId(),
                 beaconEvent.getLineItemId(),
                 beaconEvent.getCreativeId(),
@@ -133,18 +134,16 @@ public class BeaconService {
             }
         }
 
-        EventParameters eventParams = EventType.KnnAdBeaconSurvey2(beaconEvent.getCoreUserId(),
+        EventParameters eventParams = EventType.KnnAdBeaconSurvey4(beaconEvent.getCoreUserId(),
                 beaconEvent.getBeaconDefinitionId(),
                 beaconEvent.getApiKey(),
                 beaconEvent.getPlatform(),
+                beaconDef.getTemplate(),
                 beaconEvent.getOrderId(),
                 beaconEvent.getLineItemId(),
                 beaconEvent.getCreativeId(),
-                beaconEvent.getQuestion1(),
-                beaconEvent.getQuestion2(),
-                beaconEvent.getQuestion3(),
-                beaconEvent.getQuestion4(),
-                beaconEvent.getQuestion5(),
+                beaconEvent.getQuestion(),
+                beaconEvent.getResponse(),
                 namesList.toString(),
                 valuesList.toString());
         trackEvent(EventType.KnnAdBeaconSurvey2, eventParams, beaconEvent.getPublisherAppId());

@@ -1,9 +1,9 @@
 package com.abm.pubserver.scheduler.service;
 
+import com.abm.mediation.view.Beacon;
+import com.abm.mediation.view.BeaconConfigView;
 import com.abm.pubserver.cache.BeaconCache;
 import com.abm.pubserver.downloader.BeaconConfigDownloader;
-import com.abm.pubserver.model.Beacon;
-import com.abm.pubserver.model.BeaconConfigView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

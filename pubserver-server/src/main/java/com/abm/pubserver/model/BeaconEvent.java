@@ -18,11 +18,9 @@ public class BeaconEvent {
     public long lineItemId;
     public String apiKey;
     public String platform;
-    public String question1;
-    public String question2;
-    public String question3;
-    public String question4;
-    public String question5;
+    public String question;
+    public String response;
     Map<String,Object> beaconParams;
+
 
 }
