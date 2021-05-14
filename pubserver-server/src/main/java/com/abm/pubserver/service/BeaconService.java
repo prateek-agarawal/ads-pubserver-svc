@@ -113,7 +113,7 @@ public class BeaconService {
                 beaconEvent.getCreativeId(),
                 namesList.toString(),
                 valuesList.toString());
-        trackEvent(EventType.KnnAdBeaconEngagement1, eventParams, beaconEvent.getPublisherAppId());
+        trackEvent(EventType.KnnAdBeaconEngagement2, eventParams, beaconEvent.getPublisherAppId());
     }
 
     private void trackSurveyBeacon(BeaconEvent beaconEvent, Beacon beaconDef) {
@@ -146,7 +146,7 @@ public class BeaconService {
                 beaconEvent.getResponse(),
                 namesList.toString(),
                 valuesList.toString());
-        trackEvent(EventType.KnnAdBeaconSurvey2, eventParams, beaconEvent.getPublisherAppId());
+        trackEvent(EventType.KnnAdBeaconSurvey4, eventParams, beaconEvent.getPublisherAppId());
     }
 
     private void trackEvent(long eventType, EventParameters eventParams, int publisherAppId) {
