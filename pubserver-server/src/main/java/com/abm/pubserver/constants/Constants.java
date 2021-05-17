@@ -44,6 +44,7 @@ public final class Constants {
     public static final String INTERNAL_RUNTIME_ERROR = "I_R_E";
     public static final String INTERNAL_RUNTIME_ERROR_OTHER = "I_R_E_O";
     public static final String INTERNAL_MARSHALLING_ERROR = "I_M_E";
+    public static final String INTERNAL_TIMEOUT_ERROR = "I_T_E";
 
     public static final String ADM = "adm";
 }
