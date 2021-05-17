@@ -188,7 +188,7 @@ public class VastResource {
                     }
                 }
                 vastCallProcessingTime.sample(timeProvider.getCurrentTimeNanos() - vastCallStart);
-                long vastCallEnd = timeProvider.getCurrentTimeNanos() - vastCallStart;
+                long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millsecs
                 vastCallProcessingTime.sample(vastCallEnd);
                 if (vastCallEnd > vastProcessingOutlierTimeout) {
                     vastProcessingTimeoutOutliers.getMeter(new NetworkAndApp(networkId, publisherAppId),
