@@ -1,29 +1,26 @@
 package com.abm.pubserver.resources;
 
 import com.abm.mediation.cache.BidCache;
+import com.abm.mediation.model.Bid;
 import com.abm.mediation.model.BidCacheKey;
+import com.abm.mediation.model.BidExtValue;
 import com.abm.mediation.view.NetworkResult;
+import com.abm.pubserver.bridgesvc.EventTrackingRequest;
 import com.abm.pubserver.bridgesvc.PubServerEventTracker;
-import com.abm.pubserver.constants.LogMessages;
-import com.abm.pubserver.exception.ValidationException;
-import com.abm.pubserver.meters.PubServerMeterApi;
 import com.abm.pubserver.cache.CacheFacade;
+import com.abm.pubserver.config.AdsPubServerConfig;
+import com.abm.pubserver.config.DefaultHttpConfig;
 import com.abm.pubserver.meters.GenericMeterCache;
 import com.abm.pubserver.meters.NetworkAndApp;
-import com.abm.mediation.model.Bid;
-import com.abm.mediation.model.BidExtValue;
-import com.abm.pubserver.bridgesvc.EventTrackingRequest;
-import com.abm.pubserver.model.vast.Ad;
-import com.abm.pubserver.model.vast.VAST;
-import com.abm.pubserver.model.vast.Wrapper;
-import com.abm.pubserver.model.vast.enums.AdSystemType;
+import com.abm.pubserver.meters.PubServerMeterApi;
 import com.abm.pubserver.model.vast.enums.VastRequestStatus;
+import com.abm.pubserver.net.AsyncHttpFetcherProvider;
+import com.abm.pubserver.util.VastFetcher;
 import com.king.constants.EventType;
 import com.king.metrics.metering.Counter;
 import com.king.metrics.metering.Sampler;
+import com.king.pflight.core.config.StaticConfig;
 import com.king.pflight.core.util.TimeProvider;
-import com.sun.xml.internal.bind.marshaller.CharacterEscapeHandler;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,23 +30,12 @@ import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
-import javax.xml.bind.JAXBContext;
-import javax.xml.bind.JAXBException;
-import javax.xml.bind.Marshaller;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
-import java.io.StringWriter;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static com.abm.pubserver.constants.Constants.ADM;
-import static com.abm.pubserver.constants.Constants.INTERNAL_MARSHALLING_ERROR;
 import static com.abm.pubserver.constants.Constants.INTERNAL_RUNTIME_ERROR;
 import static com.abm.pubserver.constants.Constants.INTERNAL_RUNTIME_ERROR_OTHER;
 import static com.abm.pubserver.constants.Constants.NETWORK_VAST_NOT_APPLICABLE;
@@ -57,8 +43,8 @@ import static com.abm.pubserver.constants.Constants.NO_ADM_FOUND;
 import static com.abm.pubserver.constants.Constants.NO_BID_FOUND;
 import static com.abm.pubserver.constants.Constants.TAG_ADM_HAS_VAST;
 import static com.abm.pubserver.constants.Constants.VAST_API_METER_NAME;
-import static com.abm.pubserver.constants.Constants.VAST_TAG_URI;
 import static com.abm.pubserver.constants.Constants.INTERNAL_TIMEOUT_ERROR;
+import static com.abm.pubserver.constants.Constants.IAB_EMPTY_VAST_RESPONSE;
 
 @Path("/v1/vast")
 @Produces(MediaType.APPLICATION_XML)
@@ -66,11 +52,13 @@ import static com.abm.pubserver.constants.Constants.INTERNAL_TIMEOUT_ERROR;
 public class VastResource {
     private static final Logger LOGGER = LoggerFactory.getLogger(VastResource.class);
 
-    private static final Pattern PATTERN = Pattern.compile("(\\$\\{(.*?)\\})");
     private BidCache bidCache;
     private CacheFacade cacheFacade;
     private PubServerEventTracker trackingManager;
     private TimeProvider timeProvider;
+    private final AsyncHttpFetcherProvider provider;
+    private DefaultHttpConfig httpConfig;
+    private AdsPubServerConfig adsPubServerConfig;
 
     private Counter apiRequestCount;
     private GenericMeterCache<NetworkAndApp, Counter> vastSuccessResponseCount;
@@ -81,27 +69,12 @@ public class VastResource {
     private static final NetworkAndApp NO_BID_FOUND_KEY = new NetworkAndApp(-1, -1);
     private static final NetworkAndApp INTERNAL_RUNTIME_ERROR_OTHER_KEY = new NetworkAndApp(-2, -2);
 
-    private static final String iAbEmptyVastResponse = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
-            "<VAST version=\"4.2\" xsi:schemaLocation=\"vast.xsd\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n" +
-            "     <Error></Error>\n" +
-            "</VAST>";
-
-    private static JAXBContext jaxbContext;
-
-    private static final long  vastProcessingOutlierTimeout = 3000; // Vast processiong timeout (in ms) for outlier counting. TODO move as config
-
-    static {
-        try {
-            jaxbContext = JAXBContext.newInstance(VAST.class);
-        } catch (JAXBException e) {
-            LOGGER.error("Error creating JAXBContext");
-        }
-    }
-
     @Inject
     public VastResource(BidCache bidCache, CacheFacade cacheFacade,
                         PubServerMeterApi pubServerMeterApi, TimeProvider timeProvider,
-                        PubServerEventTracker trackingManager) {
+                        PubServerEventTracker trackingManager,
+                        AsyncHttpFetcherProvider provider,
+                        StaticConfig staticConfig) {
         this.meterApi = pubServerMeterApi;
         this.bidCache = bidCache;
         this.cacheFacade = cacheFacade;
@@ -112,6 +85,10 @@ public class VastResource {
         this.vastFailedResponseCount = new GenericMeterCache<>();
         this.vastProcessingTimeoutOutliers = new GenericMeterCache<>();
         this.vastCallProcessingTime = pubServerMeterApi.vastCallProcessingTime();
+        this.provider = provider;
+        this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);
+        this.httpConfig = staticConfig.get("httpconfig.amazon", DefaultHttpConfig.class);
+        httpConfig.setName("amazon");
     }
 
     @GET
@@ -155,7 +132,7 @@ public class VastResource {
                     return xml;
                 }
 
-                if (admHasVast) { //Verizon: if adm key has VAST, return VAST as it is
+                if (admHasVast) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
                     String adm = null;
                     if (bid.getExt().get(ADM) != null) {
                         adm = bid.getExt().get(ADM).getValue();
@@ -173,24 +150,22 @@ public class VastResource {
                                 () -> meterApi.vastSuccessResponseCount(networkId, publisherAppId))
                                 .incr();
                     }
-                } else { // amazon
-                    //NetworkResult network = unifiedCache.getNetworkById(networkId);
-                    VAST vast = buildVast(vastAdTagUrid, bid, network.getExt());
+                } else { // amazon or other demand source , where we need to fetch Vast using url
+                    xml = VastFetcher.getVast(provider, httpConfig,bid,  network,
+                            vastAdTagUrid, adsPubServerConfig);
 
-                    xml = marshal(vast, publisherAppId, networkId);
-
-                    if (xml.length() == 0) {
+                    if (xml == null || xml.length() == 0) {
                         status = VastRequestStatus.FAIL.code;
                         xml = constructEmptyVast();
                     }
                     if (LOGGER.isDebugEnabled()) {
-                        LOGGER.debug("For abmUserId={}, adTagUrid={}, networkId={}, call returned Vast={}, ", abmUserId, vastAdTagUrid, networkId, vast);
+                        LOGGER.debug("For abmUserId={}, adTagUrid={}, networkId={}, call returned Vast={}, ", abmUserId, vastAdTagUrid, networkId, xml);
                     }
                 }
                 vastCallProcessingTime.sample(timeProvider.getCurrentTimeNanos() - vastCallStart);
                 long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millsecs
                 vastCallProcessingTime.sample(vastCallEnd);
-                if (vastCallEnd > vastProcessingOutlierTimeout) {
+                if (vastCallEnd > adsPubServerConfig.getVastProcessingOutlierTimeout()) {
                     vastProcessingTimeoutOutliers.getMeter(new NetworkAndApp(networkId, publisherAppId),
                             () -> meterApi.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR))
                             .incr();
@@ -217,99 +192,9 @@ public class VastResource {
     }
 
     private String constructEmptyVast() {
-        return iAbEmptyVastResponse;
+        return IAB_EMPTY_VAST_RESPONSE;
     }
 
-    private VAST buildVast(String adTagUrid, Bid bid, Map<String, String> networkExt) {
-        long startBuild = System.currentTimeMillis();
-        VAST vast = new VAST();
-        vast.setVersion("4.2");
-
-        List<Ad> adsList = new ArrayList<>();
-        Ad ad = new Ad();
-        ad.setId(adTagUrid);
-
-        Wrapper wrapper = new Wrapper();
-        AdSystemType adSystemType = new AdSystemType();
-        adSystemType.setValue("<![CDATA[AMS/ABM]]>");
-        wrapper.setAdSystem(adSystemType);
-
-        String adTagUri = mapToProviderUri(bid, networkExt);
-        String cdataAdTagURI = "<![CDATA[" + adTagUri + "]]>";
-        wrapper.setVastAdTagURI(cdataAdTagURI);
-        wrapper.setImpression(Collections.singletonList(""));
-        ad.setWrapper(wrapper);
-        adsList.add(ad);
-        vast.setAd(adsList);
-
-        LOGGER.info("A call to VAST with id {} generated an AdTagUri {} ", adTagUrid, adTagUri);
-        debug("VastResource.buildVast() consumed {} ", (System.currentTimeMillis() - startBuild));
-        return vast;
-    }
-
-    public String marshal(VAST vast, Integer publisherAppId, Integer networkId) {
-        long startMarshalling = System.currentTimeMillis();
-        String output = "";
-        StringWriter stringWriter = new StringWriter();
-        try {
-            Marshaller jaxbMarshaller = jaxbContext.createMarshaller();
-            jaxbMarshaller.setProperty("com.sun.xml.internal.bind.characterEscapeHandler",
-                    (CharacterEscapeHandler) (ch, start, length, isAttVal, writer) -> writer.write(ch, start, length));
-            jaxbMarshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
-            jaxbMarshaller.setProperty(Marshaller.JAXB_SCHEMA_LOCATION, "vast.xsd");
-            jaxbMarshaller.setProperty(Marshaller.JAXB_ENCODING, "UTF-8");
-            jaxbMarshaller.marshal(vast, stringWriter);
-            output = stringWriter.toString();
-            vastSuccessResponseCount.getMeter(new NetworkAndApp(networkId, publisherAppId),
-                    () -> meterApi.vastSuccessResponseCount(networkId, publisherAppId))
-                    .incr();
-        } catch (Exception e) {
-            vastFailedResponseCount.getMeter(new NetworkAndApp(networkId, publisherAppId),
-                    () -> meterApi.vastFailedResponseCount(networkId, publisherAppId, INTERNAL_MARSHALLING_ERROR))
-                    .incr();
-            LOGGER.error("Error Occured while marshalling VAST {}", e.getMessage());
-        }
-        debug("VastResource.marshal() consumed " + (System.currentTimeMillis() - startMarshalling));
-        return output;
-    }
-
-    private String mapToProviderUri(Bid bid, Map<String, String> networkExt) {
-        long start = System.currentTimeMillis();
-        debug("For abmUserId={}, networkId={}, bidRequestId={}, networkExt={} ", bid.getAbmUserId(), bid.getNetworkId(), bid.getBidRequestId(), networkExt);
-
-        String adTagUri = Optional.ofNullable(networkExt)
-                .map(extMap -> extMap.get(VAST_TAG_URI))
-                .orElseThrow(() -> new ValidationException(LogMessages.ABMPUBSERV01));
-
-        try {
-            //debugging
-            if (LOGGER.isDebugEnabled())
-                expandBidExtDebugLogging(adTagUri, bid.getExt(), bid);
-
-            Matcher matcher = PATTERN.matcher(adTagUri);
-
-            if (StringUtils.isNotEmpty(adTagUri)) {
-                while (matcher.find()) {
-                    String matchedKey = matcher.group(2);
-                    BidExtValue extValue = bid.getExt().get(matchedKey);
-                    if (matchedKey.length() > 0 && extValue != null) {
-                        adTagUri = adTagUri.replace("${" + matchedKey + "}", extValue.getValue());
-                    } else {
-                        LOGGER.warn("For abmUserId={}, adTagUri={}, networkId={}, No extValue found {} for key {} in bid {}. returning EMPTY AdTagUri ", bid.getAbmUserId(), adTagUri, bid.getNetworkId(), extValue, matchedKey, bid);
-                        adTagUri = "";
-                        break;
-                    }
-                }
-                debug("Finalized mapped adTagUri {} ", adTagUri);
-            } else {
-                LOGGER.warn("Empty adTagUri to mapToProviderURi()", bid);
-            }
-        } catch (Exception e) {
-            LOGGER.error("Internal processing error to mapToProviderURi(), {} ", e.getMessage());
-        }
-        debug("VastResource.mapToProviderUri() consumed " + (System.currentTimeMillis() - start));
-        return adTagUri;
-    }
 
     private void sendVastRequestEvent(Long userId, String adTagUriId, Integer publisherAppId, int status, String customerEnv) {
         EventTrackingRequest trackRequest = new EventTrackingRequest(customerEnv);
@@ -330,18 +215,8 @@ public class VastResource {
         }
     }
 
-    private void expandBidExtDebugLogging(String adTagUri, Map<String, BidExtValue> bidExt, Bid bid) {
-        LOGGER.debug("dsKey VAST_TAG_URI String extracted {} from bidExt {}, ", adTagUri, bidExt);
-        if (bidExt != null) {
-            StringBuilder bidExtKeysValuesBuilder = new StringBuilder();
-            for (Map.Entry<String, BidExtValue> entry : bidExt.entrySet()) {
-                bidExtKeysValuesBuilder.append("<").append(entry.getKey()).append("-").append(entry.getValue()).append(">");
-            }
-            LOGGER.debug("For abmUserId={}, networkId={}, extracting bid ext in <keys-values> form ={} from bid={}", bid.getAbmUserId(), bid.getNetworkId(), bidExtKeysValuesBuilder.toString(), bid);
-        }
-    }
-
     private boolean isNetworkVastApplicable(String networkName) {
         return "Amazon".equalsIgnoreCase(networkName) || "Verizon".equalsIgnoreCase(networkName);
     }
+
 }

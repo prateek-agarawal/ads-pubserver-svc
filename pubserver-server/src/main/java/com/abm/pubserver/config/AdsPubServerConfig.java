@@ -24,6 +24,13 @@ public class AdsPubServerConfig {
 
     private String medConfCronExpression;
 
+    private int vastProcessingOutlierTimeout;
+
+    private String vastUsingUrlOn; //Should vast be fetched using url or generate vast wrapper
+
+    private String vastFromMockServerOn; //Should vast be fetched from mock server or external server
+
+
     public int getExternalPort() {
         return externalPort;
     }
@@ -37,6 +44,10 @@ public class AdsPubServerConfig {
     }
 
     public boolean isSchedulerOn() {  return Boolean.parseBoolean(schedulerOn); }
+
+    public boolean isVastUsingUrlOn() {  return Boolean.parseBoolean(vastUsingUrlOn); }
+
+    public boolean isVastFromMockServerOn() {  return Boolean.parseBoolean(vastFromMockServerOn); }
 
     public boolean isBeaconConfSchedulerOn() {
         return Boolean.parseBoolean(beaconConfSchedulerOn);
@@ -52,6 +63,10 @@ public class AdsPubServerConfig {
 
     public String getMedConfCronExpression() {
         return medConfCronExpression;
+    }
+
+    public int getVastProcessingOutlierTimeout() {
+        return vastProcessingOutlierTimeout;
     }
 
     public Environment getParsedEnvironment() {

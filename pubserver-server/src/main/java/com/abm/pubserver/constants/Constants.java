@@ -36,6 +36,7 @@ public final class Constants {
     public static final String PUBLISHER_APP_ID = "publisher_app_id";
     public static final String VAST_API_METER_NAME = "vast_api";
     public static final String VAST_TAG_URI = "vast_tag_uri";
+    public static final String MOCK_VAST_TAG_URI = "mock_vast_tag_uri";
     public static final String AD_TAG_URI_ID = "adtagurid";
     public static final String MINIMUM_PRICE = "mp";
     public static final String NO_BID_FOUND = "N_B_F";
@@ -47,4 +48,9 @@ public final class Constants {
     public static final String INTERNAL_TIMEOUT_ERROR = "I_T_E";
 
     public static final String ADM = "adm";
+
+    public static final String IAB_EMPTY_VAST_RESPONSE  = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
+            "<VAST version=\"4.2\" xsi:schemaLocation=\"vast.xsd\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n" +
+            "     <Error></Error>\n" +
+            "</VAST>";
 }
