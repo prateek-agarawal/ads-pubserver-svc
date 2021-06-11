@@ -10,15 +10,11 @@ import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.DefaultHttpConfig;
-import com.abm.pubserver.meters.GenericMeterCache;
-import com.abm.pubserver.meters.NetworkAndApp;
-import com.abm.pubserver.meters.PubServerMeterApi;
+import com.abm.pubserver.meters.CacheableMetrics;
 import com.abm.pubserver.model.vast.enums.VastRequestStatus;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.util.VastFetcher;
 import com.king.constants.EventType;
-import com.king.metrics.metering.Counter;
-import com.king.metrics.metering.Sampler;
 import com.king.pflight.core.config.StaticConfig;
 import com.king.pflight.core.util.TimeProvider;
 import org.slf4j.Logger;
@@ -35,16 +31,7 @@ import javax.xml.bind.annotation.XmlAccessorType;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
-import static com.abm.pubserver.constants.Constants.ADM;
-import static com.abm.pubserver.constants.Constants.INTERNAL_RUNTIME_ERROR;
-import static com.abm.pubserver.constants.Constants.INTERNAL_RUNTIME_ERROR_OTHER;
-import static com.abm.pubserver.constants.Constants.NETWORK_VAST_NOT_APPLICABLE;
-import static com.abm.pubserver.constants.Constants.NO_ADM_FOUND;
-import static com.abm.pubserver.constants.Constants.NO_BID_FOUND;
-import static com.abm.pubserver.constants.Constants.TAG_ADM_HAS_VAST;
-import static com.abm.pubserver.constants.Constants.VAST_API_METER_NAME;
-import static com.abm.pubserver.constants.Constants.INTERNAL_TIMEOUT_ERROR;
-import static com.abm.pubserver.constants.Constants.IAB_EMPTY_VAST_RESPONSE;
+import static com.abm.pubserver.constants.Constants.*;
 
 @Path("/v1/vast")
 @Produces(MediaType.APPLICATION_XML)
@@ -59,32 +46,19 @@ public class VastResource {
     private final AsyncHttpFetcherProvider provider;
     private DefaultHttpConfig httpConfig;
     private AdsPubServerConfig adsPubServerConfig;
-
-    private Counter apiRequestCount;
-    private GenericMeterCache<NetworkAndApp, Counter> vastSuccessResponseCount;
-    private GenericMeterCache<NetworkAndApp, Counter> vastFailedResponseCount;
-    private GenericMeterCache<NetworkAndApp, Counter> vastProcessingTimeoutOutliers;
-    private Sampler vastCallProcessingTime;
-    private PubServerMeterApi meterApi;
-    private static final NetworkAndApp NO_BID_FOUND_KEY = new NetworkAndApp(-1, -1);
-    private static final NetworkAndApp INTERNAL_RUNTIME_ERROR_OTHER_KEY = new NetworkAndApp(-2, -2);
+    private final CacheableMetrics metrics;
 
     @Inject
     public VastResource(BidCache bidCache, CacheFacade cacheFacade,
-                        PubServerMeterApi pubServerMeterApi, TimeProvider timeProvider,
+                        CacheableMetrics metrics, TimeProvider timeProvider,
                         PubServerEventTracker trackingManager,
                         AsyncHttpFetcherProvider provider,
                         StaticConfig staticConfig) {
-        this.meterApi = pubServerMeterApi;
+        this.metrics = metrics;
         this.bidCache = bidCache;
         this.cacheFacade = cacheFacade;
         this.trackingManager = trackingManager;
         this.timeProvider = timeProvider;
-        this.apiRequestCount = pubServerMeterApi.apiRequestCount(VAST_API_METER_NAME);
-        this.vastSuccessResponseCount = new GenericMeterCache<>();
-        this.vastFailedResponseCount = new GenericMeterCache<>();
-        this.vastProcessingTimeoutOutliers = new GenericMeterCache<>();
-        this.vastCallProcessingTime = pubServerMeterApi.vastCallProcessingTime();
         this.provider = provider;
         this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);
         this.httpConfig = staticConfig.get("httpconfig.amazon", DefaultHttpConfig.class);
@@ -94,7 +68,7 @@ public class VastResource {
     @GET
     public CompletableFuture<String> getVast(@QueryParam("adtagurid") String vastAdTagUrid) {
 
-        apiRequestCount.incr();
+        metrics.apiRequestCount(VAST_API_METER_NAME).incr();
 
         long vastCallStart = timeProvider.getCurrentTimeNanos();
 
@@ -107,8 +81,7 @@ public class VastResource {
             int status = VastRequestStatus.SUCCESS.code;
 
             if (bid == null || System.currentTimeMillis() > bid.getExpireTimestamp()) {
-                vastFailedResponseCount.getMeter(NO_BID_FOUND_KEY, () -> meterApi.vastFailedResponseCount(-1, -1, NO_BID_FOUND))
-                        .incr();
+                metrics.vastFailedResponseCount(-1, -1, NO_BID_FOUND).incr();
                 return xml;
             }
             debug("For adTagUrid {}, received bid {}, ", vastAdTagUrid, bid);
@@ -127,8 +100,7 @@ public class VastResource {
 
                 if (!isNetworkVastApplicable(network.getName())) { // !(amazon,verizon)
                     LOGGER.error("For abmUserId={}, networkId={}, Vast requested for Invalid network ", abmUserId, networkId);
-                    vastFailedResponseCount.getMeter(new NetworkAndApp(networkId, publisherAppId), () -> meterApi.vastFailedResponseCount(networkId, publisherAppId, NETWORK_VAST_NOT_APPLICABLE))
-                            .incr();
+                    metrics.vastFailedResponseCount(networkId, publisherAppId, NETWORK_VAST_NOT_APPLICABLE).incr();
                     return xml;
                 }
 
@@ -140,41 +112,35 @@ public class VastResource {
                     }
                     if (adm == null || adm.length() == 0) {
                         LOGGER.warn("No ADM due to developer error");
-                        vastFailedResponseCount.getMeter(new NetworkAndApp(networkId, publisherAppId),
-                                () -> meterApi.vastFailedResponseCount(networkId, publisherAppId, NO_ADM_FOUND))
-                                .incr();
+                        metrics.vastFailedResponseCount(networkId, publisherAppId, NO_ADM_FOUND).incr();
                         status = VastRequestStatus.FAIL.code;
                     } else {
                         xml = adm;
-                        vastSuccessResponseCount.getMeter(new NetworkAndApp(networkId, publisherAppId),
-                                () -> meterApi.vastSuccessResponseCount(networkId, publisherAppId))
-                                .incr();
+                        metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
                     }
                 } else { // amazon or other demand source , where we need to fetch Vast using url
                     xml = VastFetcher.getVast(provider, httpConfig,bid,  network,
                             vastAdTagUrid, adsPubServerConfig);
 
                     if (xml == null || xml.length() == 0) {
+                        metrics.vastFailedResponseCount(networkId, publisherAppId, INTERNAL_MARSHALLING_ERROR).incr();
                         status = VastRequestStatus.FAIL.code;
                         xml = constructEmptyVast();
+                    } else {
+                        metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
                     }
                     if (LOGGER.isDebugEnabled()) {
                         LOGGER.debug("For abmUserId={}, adTagUrid={}, networkId={}, call returned Vast={}, ", abmUserId, vastAdTagUrid, networkId, xml);
                     }
                 }
-                vastCallProcessingTime.sample(timeProvider.getCurrentTimeNanos() - vastCallStart);
                 long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millsecs
-                vastCallProcessingTime.sample(vastCallEnd);
+                metrics.vastCallProcessingTime().sample(vastCallEnd);
                 if (vastCallEnd > adsPubServerConfig.getVastProcessingOutlierTimeout()) {
-                    vastProcessingTimeoutOutliers.getMeter(new NetworkAndApp(networkId, publisherAppId),
-                            () -> meterApi.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR))
-                            .incr();
+                    metrics.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR).incr();
                 }
             } catch (Exception e) {
                 LOGGER.error("For abmUserId=" + abmUserId + ", networkId=" + networkId + String.format(" -- Error building a valid Vast: %s", e), e);
-                vastFailedResponseCount.getMeter(new NetworkAndApp(networkId, publisherAppId),
-                        () -> meterApi.vastFailedResponseCount(networkId, publisherAppId, INTERNAL_RUNTIME_ERROR))
-                        .incr();
+                metrics.vastFailedResponseCount(networkId, publisherAppId, INTERNAL_RUNTIME_ERROR).incr();
                 status = VastRequestStatus.FAIL.code;
                 xml = constructEmptyVast();
             }
@@ -184,9 +150,7 @@ public class VastResource {
             return xml;
 
         }).exceptionally(ex -> {
-            vastFailedResponseCount.getMeter(INTERNAL_RUNTIME_ERROR_OTHER_KEY,
-                    () -> meterApi.vastFailedResponseCount(-2, -2, INTERNAL_RUNTIME_ERROR_OTHER))
-                    .incr();
+            metrics.vastFailedResponseCount(-2, -2, INTERNAL_RUNTIME_ERROR_OTHER).incr();
             return constructEmptyVast();
         });
     }

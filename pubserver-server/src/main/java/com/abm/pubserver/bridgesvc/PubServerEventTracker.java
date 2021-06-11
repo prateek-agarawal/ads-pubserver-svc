@@ -2,14 +2,13 @@ package com.abm.pubserver.bridgesvc;
 
 
 import com.abm.pubserver.constants.LogMessages;
+import com.abm.pubserver.meters.CacheableMetrics;
 import com.abm.pubserver.net.KingHttpResponse;
 import com.abm.pubserver.config.TrackingConfig;
-import com.abm.pubserver.meters.PubServerMeterApi;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.google.inject.Inject;
-import com.king.metrics.metering.Counter;
 import com.king.pflight.core.config.StaticConfig;
 import com.king.pflight.core.executor.ExecutorManager;
 import com.king.pflight.core.executor.TaskExecutor;
@@ -38,30 +37,22 @@ public class PubServerEventTracker {
     private final BridgeServiceQueue eventQueue;
     private final EventTrackingUtil trackingUtil;
     private final TaskExecutor taskExecutor;
-    // Meters
-    private final Counter eventLogSuccessCnt;
-    private final Counter eventLogFailureCnt;
-    private final Counter bridgeSvcFailedCallCnt;
-    private final Counter bridgeSvcSuccessCallCnt;
+    private final CacheableMetrics metrics;
 
     @Inject
     public PubServerEventTracker(StaticConfig staticConfig, ExecutorManager executorManager,
-                                 EventTrackingUtil eventTrackingUtil, PubServerMeterApi meterApi) {
+                                 EventTrackingUtil eventTrackingUtil, CacheableMetrics metrics) {
         TrackingConfig trackingConfig = staticConfig.get("tracking", TrackingConfig.class);
         this.baseSleepTime = trackingConfig.getBaseSleepTime();
         this.backoffTime = new AtomicInteger(baseSleepTime);
         this.trackingUtil = eventTrackingUtil;
         this.isShutdown = false;
+        this.metrics = metrics;
         // Event Queue
-        this.eventQueue = new BridgeServiceQueue(trackingConfig, meterApi);
+        this.eventQueue = new BridgeServiceQueue(trackingConfig, metrics);
         // Task Executor
         String executorId = "eventtracker-longrunning-" + taskId.getAndIncrement();
         this.taskExecutor = executorManager.createTaskExecutor(executorId).poolSize(trackingConfig.getTrackerPoolSize()).build();
-        // Meters
-        this.eventLogSuccessCnt = meterApi.bridgeSvcSuccessResponseCount();
-        this.eventLogFailureCnt = meterApi.bridgeSvcFailedResponseCount();
-        this.bridgeSvcFailedCallCnt = meterApi.bridgeSvcCallFailedCount();
-        this.bridgeSvcSuccessCallCnt = meterApi.bridgeSvcSuccessCount();
     }
 
     public void startQueueProcessor() {
@@ -91,7 +82,7 @@ public class PubServerEventTracker {
                 CompletableFuture<KingHttpResponse> futureResponse = trackingUtil.sendRequest(requests);
                 futureResponse.thenAccept(response -> {
                     if (response == null || response.getStatus() != 200) {
-                        bridgeSvcFailedCallCnt.incr();
+                        metrics.bridgeSvcCallFailedCount().incr();
                         for (BridgeServiceRequest request : requests) {
                             queueRequest(request);
                         }
@@ -104,7 +95,7 @@ public class PubServerEventTracker {
                         if (backoffTime.get() > baseSleepTime) {
                             backoffTime.set(baseSleepTime);
                         }
-                        bridgeSvcSuccessCallCnt.incr();
+                        metrics.bridgeSvcSuccessCount().incr();
                         List<JsonRpcResponse> jsonResponses = GSON.fromJson(response.getBody(), ListOfJsonResponseType);
                         Iterator<JsonRpcResponse> responseIterator = jsonResponses.iterator();
                         Iterator<BridgeServiceRequest> requestIterator = requests.iterator();
@@ -152,10 +143,10 @@ public class PubServerEventTracker {
     }
 
     private void updateMetersOnSuccess(BridgeServiceRequest request) {
-        eventLogSuccessCnt.incr();
+        metrics.bridgeSvcSuccessResponseCount().incr();
     }
 
     private void updateMetersOnFailure(BridgeServiceRequest request) {
-        eventLogFailureCnt.incr();
+        metrics.bridgeSvcFailedResponseCount().incr();
     }
 }

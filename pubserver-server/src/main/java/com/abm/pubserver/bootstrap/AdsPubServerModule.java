@@ -1,5 +1,6 @@
 package com.abm.pubserver.bootstrap;
 
+import com.abm.mediation.config.ConfigLoader;
 import com.abm.pubserver.config.ABMBootConfig;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.CoreHttpClientConfig;
@@ -13,7 +14,6 @@ import com.king.pflight.core.bootstrap.CoreModule;
 import com.king.pflight.cache.bootstrap.CacheModule;
 import com.king.pflight.core.bootstrap.CoreModuleConfiguration;
 import com.king.pflight.core.config.StaticConfig;
-import com.king.pflight.core.config.StaticConfigReader;
 import com.king.pflight.http.client.bootstrap.HttpClientModule;
 import com.king.pflight.http.client.bootstrap.HttpClientModuleConfiguration;
 import com.king.pflight.http.rest.bootstrap.HttpRestModule;
@@ -40,7 +40,7 @@ import com.abm.pubserver.AdsPubServer;
 })
 public class AdsPubServerModule implements EmptyConfigurationModule {
 
-    private static final StaticConfig staticConfig = StaticConfigReader.load();
+    private static final StaticConfig staticConfig = ConfigLoader.getStaticConfig();
     static final AdsPubServerConfig ADS_PUB_SERVER_CONFIG = staticConfig.get("adspubserver", AdsPubServerConfig.class);
     static final ABMBootConfig abmBootConfig = staticConfig.get("abmBootConfig", ABMBootConfig.class);
     static final CoreHttpClientConfig coreHttpClientConfig = staticConfig.get("core.httpclient", CoreHttpClientConfig.class);

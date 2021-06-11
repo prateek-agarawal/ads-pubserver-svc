@@ -1,13 +1,12 @@
 package com.abm.pubserver.bridgesvc;
 
+import com.abm.pubserver.meters.CacheableMetrics;
 import com.abm.pubserver.net.KingHttpResponse;
-import com.abm.pubserver.meters.PubServerMeterApi;
 import com.abm.mediation.bridge.api.TrackRequest;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.king.metrics.metering.Counter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,12 +20,12 @@ public class EventTrackingUtil {
     private static final Logger log = LoggerFactory.getLogger(EventTrackingUtil.class);
     private static final Gson GSON = new GsonBuilder().create();
     private final BridgeClientManager bridgeClientManager;
-    private final Counter eventLogRequestCnt;
+    private final CacheableMetrics metrics;
 
     @Inject
-    public EventTrackingUtil(BridgeClientManager bridgeClientManager, PubServerMeterApi meterApi) {
+    public EventTrackingUtil(BridgeClientManager bridgeClientManager, CacheableMetrics metrics) {
         this.bridgeClientManager = bridgeClientManager;
-        this.eventLogRequestCnt = meterApi.bridgeSvcRequestCount();
+        this.metrics = metrics;
     }
 
     public CompletableFuture<KingHttpResponse> sendRequest(List<BridgeServiceRequest> trackingRequests) {
@@ -42,7 +41,7 @@ public class EventTrackingUtil {
     }
 
     private BridgeJsonDecorator decorateMediationEvent(EventTrackingRequest request) {
-        eventLogRequestCnt.incr();
+        metrics.bridgeSvcRequestCount().incr();
         BridgeJsonDecorator jsonDecorator = new BridgeJsonDecorator("TrackingApi.trackEvent");
         TrackRequest bridgeTrackRequest = new TrackRequest();
         bridgeTrackRequest.eventType = request.eventType;

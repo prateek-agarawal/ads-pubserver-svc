@@ -8,12 +8,11 @@ import com.abm.pubserver.cache.AppSetupCache;
 import com.abm.pubserver.cache.BeaconCache;
 import com.abm.pubserver.constants.LogMessages;
 import com.abm.pubserver.exception.EventValidationException;
-import com.abm.pubserver.meters.PubServerMeterApi;
+import com.abm.pubserver.meters.CacheableMetrics;
 import com.abm.pubserver.model.BeaconEvent;
 import com.google.inject.Inject;
 import com.king.constants.EventParameters;
 import com.king.constants.EventType;
-import com.king.metrics.metering.Counter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
@@ -26,27 +25,25 @@ public class BeaconService {
     private final PubServerEventTracker beaconServerEventTracker;
     private BeaconCache beaconCache;
     private final AppSetupCache appSetupCache;
-    Counter invalidBeaconPixelEventsCount;
-    Counter beaconPixelEventsCount;
+    private final CacheableMetrics metrics;
 
     @Inject
-    public BeaconService(PubServerEventTracker beaconServerEventTracker, BeaconCache beaconCache, AppSetupCache appSetupCache, PubServerMeterApi adsBeaconMeterApi) {
+    public BeaconService(PubServerEventTracker beaconServerEventTracker, BeaconCache beaconCache, AppSetupCache appSetupCache, CacheableMetrics metrics) {
         this.beaconServerEventTracker = beaconServerEventTracker;
         this.beaconCache= beaconCache;
         this.appSetupCache =  appSetupCache;
-        this.invalidBeaconPixelEventsCount = adsBeaconMeterApi.invalidBeaconPixelEventsCount();
-        this.beaconPixelEventsCount = adsBeaconMeterApi.beaconPixelEventsCount();
+        this.metrics = metrics;
     }
 
     public void processBeaconEvent(BeaconEvent beaconEvent) {
         boolean processBeacon =true;
-        beaconPixelEventsCount.incr();
+        metrics.beaconPixelEventsCount().incr();
         Beacon beaconDef = beaconCache.get(beaconEvent.getBeaconDefinitionId());
 
         try{
             populateAndValidateBeaconEvent(beaconEvent, beaconDef);
         }catch(EventValidationException ex){
-            invalidBeaconPixelEventsCount.incr();
+            metrics.invalidBeaconPixelEventsCount().incr();
             processBeacon = false;
             log.error(ex.getMessage());
         }

@@ -37,6 +37,7 @@ dependencies {
     implementation 'com.abm.ssp.common:mediation-manager-views:0.2.1'
     implementation 'com.abm.ssp.common:commons-ssp-cache:0.2.0'
     implementation 'com.abm.ssp.common:commons-ssp-proto:0.2.0'
+    implementation 'com.abm.ssp.common:commons-ssp:0.6.0'
 
     implementation 'com.google.inject:guice'
     implementation 'com.king.pflight:pflight-http-json-rpc-api'

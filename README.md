@@ -18,6 +18,9 @@ In order to start the project you can do:
 
 - `./gradlew run`
 
+### Build Jenkins
+
+https://jenkins-sfo.ess.midasplayer.com/job/Ads/job/Ads%20PubServer%20Service/
 
 ### Usage
 

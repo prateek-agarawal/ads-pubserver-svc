@@ -1,9 +1,8 @@
 package com.abm.pubserver.bridgesvc;
 
 import com.abm.pubserver.config.TrackingConfig;
-import com.abm.pubserver.meters.PubServerMeterApi;
+import com.abm.pubserver.meters.CacheableMetrics;
 import com.google.inject.Inject;
-import com.king.metrics.metering.Value;
 
 import java.util.List;
 import java.util.concurrent.LinkedBlockingDeque;
@@ -13,15 +12,15 @@ public class BridgeServiceQueue {
     private final int QUEUE_SIZE;
     private final int BATCH_SIZE;
     private final int RESERVED_SPACE;
-    private final Value currentEventQueueSize;
+    private final CacheableMetrics metrics;
 
     @Inject
-    public BridgeServiceQueue(TrackingConfig config, PubServerMeterApi meterApi) {
+    public BridgeServiceQueue(TrackingConfig config, CacheableMetrics metrics) {
         this.QUEUE_SIZE = config.getEventQueueSize();
         this.BATCH_SIZE = config.getBatchSize();
         this.RESERVED_SPACE = config.getReservedSpace();
         this.eventQueue = new LinkedBlockingDeque<>(QUEUE_SIZE);
-        this.currentEventQueueSize = meterApi.eventQueueValue();
+        this.metrics = metrics;
     }
 
     public boolean isEmpty() {
@@ -37,14 +36,14 @@ public class BridgeServiceQueue {
         } else
             isQueued = false;
         if (isQueued)
-            currentEventQueueSize.set(this.eventQueue.size());
+            metrics.eventQueueValue().set(this.eventQueue.size());
         return isQueued;
     }
 
     public BridgeServiceRequest poll() {
         BridgeServiceRequest request = this.eventQueue.poll();
         if (request != null) {
-            currentEventQueueSize.set(this.eventQueue.size());
+            metrics.eventQueueValue().set(this.eventQueue.size());
         }
         return request;
     }
@@ -52,7 +51,7 @@ public class BridgeServiceQueue {
     public void pollMultiple(List<BridgeServiceRequest> requestList) {
         this.eventQueue.drainTo(requestList, BATCH_SIZE);
         if (!requestList.isEmpty()) {
-            currentEventQueueSize.set(this.eventQueue.size());
+            metrics.eventQueueValue().set(this.eventQueue.size());
         }
     }
 

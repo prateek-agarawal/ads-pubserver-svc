@@ -5,6 +5,7 @@ import com.abm.mediation.cache.BidCacheImpl;
 import com.abm.mediation.cache.CacheManager;
 import com.abm.mediation.cache.CacheManagerImpl;
 import com.abm.mediation.cache.CacheMeterApi;
+import com.abm.mediation.config.ConfigLoader;
 import com.abm.mediation.config.RedisClusterConfiguration;
 import com.abm.mediation.config.ConfigurationFactory;
 import com.abm.mediation.redis.RedisClientFactory;
@@ -20,6 +21,7 @@ import com.abm.pubserver.cache.CacheFacadeImpl;
 import com.abm.pubserver.config.DatadogConfig;
 import com.abm.pubserver.downloader.MediationConfigDownloader;
 import com.abm.pubserver.downloader.MediationConfigDownloaderImpl;
+import com.abm.pubserver.meters.CacheableMetrics;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.bridgesvc.BridgeClientManager;
 import com.abm.pubserver.bridgesvc.BridgeClientManagerImpl;
@@ -43,7 +45,6 @@ import com.google.inject.name.Names;
 import com.king.metrics.metering.MeterApiResolver;
 import com.king.pflight.bootstrap.application.ApplicationConfiguration;
 import com.king.pflight.core.config.StaticConfig;
-import com.king.pflight.core.config.StaticConfigReader;
 import com.timgroup.statsd.NonBlockingStatsDClient;
 import com.timgroup.statsd.StatsDClient;
 import lombok.extern.slf4j.Slf4j;
@@ -55,7 +56,7 @@ import java.util.Map;
 @ApplicationConfiguration(module = AdsPubServerModule.class)
 public class AdsPubServerInjectorModule extends AbstractModule {
 
-    private static final StaticConfig localConfig = StaticConfigReader.load();
+    private static final StaticConfig localConfig = ConfigLoader.getStaticConfig();
 
     private static final AdsPubServerConfig adsPubServerConfig = localConfig.get("adspubserver", AdsPubServerConfig.class);
 
@@ -71,6 +72,7 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         bind(MediationConfigRefreshService.class).to(MediationConfigRefreshServiceImpl.class).in(Singleton.class);
         bind(MediationConfigDownloader.class).to(MediationConfigDownloaderImpl.class).in(Singleton.class);
         bind(PubServerScheduler.class).in(Singleton.class);
+        bind(CacheableMetrics.class).in(Singleton.class);
 
         bind(BidCache.class).to(BidCacheImpl.class).in(Singleton.class);
         bind(BeaconCache.class).in(Singleton.class);
