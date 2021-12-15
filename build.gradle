@@ -13,7 +13,7 @@ buildscript {
 
 plugins {
     id 'idea'
-    id 'com.google.cloud.tools.jib' version '2.1.0' apply false
+    id 'com.google.cloud.tools.jib' version '3.1.4' apply false
 }
 
 apply plugin: 'com.king.gradle.release'
@@ -73,6 +73,12 @@ allprojects {
             properties {
                 property "sonar.jacoco.reportPaths", allTestCoverageFile
             }
+        }
+
+        configurations.all{
+            //exclude log4j to avoid 0-day exploit
+            exclude module: 'log4j'
+            exclude group: 'org.slf4j', module: 'log4j-over-slf4j'
         }
     }
 }
