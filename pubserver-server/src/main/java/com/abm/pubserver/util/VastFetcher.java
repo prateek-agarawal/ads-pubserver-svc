@@ -14,7 +14,7 @@ import com.abm.pubserver.model.vast.enums.AdSystemType;
 import com.abm.pubserver.net.AsyncHttpFetcher;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.net.KingHttpResponse;
-import com.sun.xml.internal.bind.marshaller.CharacterEscapeHandler;
+import com.sun.xml.bind.marshaller.CharacterEscapeHandler;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -110,7 +110,7 @@ public class VastFetcher {
         StringWriter stringWriter = new StringWriter();
         try {
             Marshaller jaxbMarshaller = jaxbContext.createMarshaller();
-            jaxbMarshaller.setProperty("com.sun.xml.internal.bind.characterEscapeHandler",
+            jaxbMarshaller.setProperty("com.sun.xml.bind.characterEscapeHandler",
                     (CharacterEscapeHandler) (ch, start, length, isAttVal, writer) -> writer.write(ch, start, length));
             jaxbMarshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
             jaxbMarshaller.setProperty(Marshaller.JAXB_SCHEMA_LOCATION, "vast.xsd");
