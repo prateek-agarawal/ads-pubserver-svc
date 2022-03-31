@@ -5,7 +5,7 @@ def scmVars
 pipeline{
     agent {
         node {
-            label 'linux'
+            label 'gcp-u20-sod-16-n2'
         }
     }
 

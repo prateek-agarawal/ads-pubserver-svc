@@ -52,6 +52,7 @@ dependencies {
     implementation "com.abm.mediation.bridge:bridge-api:2.9.+"
 
     implementation 'net.logstash.logback:logstash-logback-encoder:6.4'
+    implementation 'com.sun.xml.bind:jaxb-impl:2.3.6'
 
     runtimeOnly 'com.king.pflight:pflight-core'
     runtimeOnly 'com.king.pflight:pflight-http-server-netty'
@@ -91,7 +92,7 @@ if (gradle.startParameter.taskNames.contains("jib")) {
 jib.container.mainClass = 'com.abm.pubserver.AdsPubServer'
 jib.container.jvmFlags = ['-XX:+UnlockDiagnosticVMOptions', '-Xss256k', '-XX:NativeMemoryTracking=detail']
 
-jib.from.image = 'gcr.io/google-appengine/openjdk:8-2020-10-13_00_46'
+jib.from.image = 'gcr.io/abm-build-prod/java/adoptopenjdk@sha256:e8cbf63789cadfebaf426be9802e07bd28f69d7ddf2e7df296c03455225e3214'
 
 jib.extraDirectories.paths = ['src/dist']
 
