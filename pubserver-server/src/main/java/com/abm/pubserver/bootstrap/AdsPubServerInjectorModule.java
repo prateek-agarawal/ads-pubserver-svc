@@ -19,6 +19,7 @@ import com.abm.pubserver.cache.NetworkCache;
 import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.cache.CacheFacadeImpl;
 import com.abm.pubserver.config.DatadogConfig;
+import com.abm.pubserver.config.RedisClusterConfig;
 import com.abm.pubserver.downloader.MediationConfigDownloader;
 import com.abm.pubserver.downloader.MediationConfigDownloaderImpl;
 import com.abm.pubserver.meters.CacheableMetrics;
@@ -63,6 +64,8 @@ public class AdsPubServerInjectorModule extends AbstractModule {
     private static final ABMBootConfig abmBootConfig = localConfig.get("abmBootConfig", ABMBootConfig.class);
 
     private static final DatadogConfig datadogConfig = localConfig.get("datadog", DatadogConfig.class);
+
+    private static final RedisClusterConfig redisClusterConfig = localConfig.get("redisConfig", RedisClusterConfig.class);
 
     @Override
     protected void configure() {
@@ -140,14 +143,7 @@ public class AdsPubServerInjectorModule extends AbstractModule {
 
     @Provides
     @Singleton
-    public RedisClusterConfiguration getRedisClusterConfiguration() {
-        String configName = "redis-config";
-        RedisClusterConfiguration redisClusterConfiguration = null;
-        try {
-            redisClusterConfiguration = ConfigurationFactory.getConfiguration(configName, RedisClusterConfiguration.class);
-        } catch (IOException exception) {
-            log.error("Failed to create redis cluster configuration");
-        }
-        return redisClusterConfiguration;
+    public RedisClusterConfiguration getRedisClusterConfiguration() throws Exception {
+        return redisClusterConfig.getRedisConfiguration();
     }
 }
