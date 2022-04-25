@@ -1,5 +1,17 @@
 package com.abm.pubserver.resources;
 
+import static com.abm.pubserver.constants.Constants.ADM;
+import static com.abm.pubserver.constants.Constants.IAB_EMPTY_VAST_RESPONSE;
+import static com.abm.pubserver.constants.Constants.INTERNAL_MARSHALLING_ERROR;
+import static com.abm.pubserver.constants.Constants.INTERNAL_RUNTIME_ERROR;
+import static com.abm.pubserver.constants.Constants.INTERNAL_RUNTIME_ERROR_OTHER;
+import static com.abm.pubserver.constants.Constants.INTERNAL_TIMEOUT_ERROR;
+import static com.abm.pubserver.constants.Constants.NETWORK_VAST_NOT_APPLICABLE;
+import static com.abm.pubserver.constants.Constants.NO_ADM_FOUND;
+import static com.abm.pubserver.constants.Constants.NO_BID_FOUND;
+import static com.abm.pubserver.constants.Constants.TAG_ADM_HAS_VAST;
+import static com.abm.pubserver.constants.Constants.VAST_API_METER_NAME;
+
 import com.abm.mediation.cache.BidCache;
 import com.abm.mediation.model.Bid;
 import com.abm.mediation.model.BidCacheKey;
@@ -14,12 +26,15 @@ import com.abm.pubserver.meters.CacheableMetrics;
 import com.abm.pubserver.model.vast.enums.VastRequestStatus;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.util.VastFetcher;
+import com.abm.ssp.common.data.bigtable.SspBigtableDataClient;
+import com.google.cloud.bigtable.data.v2.models.Row;
+import com.google.cloud.bigtable.data.v2.models.RowCell;
 import com.king.constants.EventType;
 import com.king.pflight.core.config.StaticConfig;
 import com.king.pflight.core.util.TimeProvider;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import javax.inject.Inject;
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
@@ -28,10 +43,8 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-
-import static com.abm.pubserver.constants.Constants.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Path("/v1/vast")
 @Produces(MediaType.APPLICATION_XML)
@@ -47,12 +60,14 @@ public class VastResource {
     private DefaultHttpConfig httpConfig;
     private AdsPubServerConfig adsPubServerConfig;
     private final CacheableMetrics metrics;
+    private final SspBigtableDataClient sspBigtableDataClient;
 
     @Inject
     public VastResource(BidCache bidCache, CacheFacade cacheFacade,
                         CacheableMetrics metrics, TimeProvider timeProvider,
                         PubServerEventTracker trackingManager,
                         AsyncHttpFetcherProvider provider,
+                        SspBigtableDataClient sspBigtableDataClient,
                         StaticConfig staticConfig) {
         this.metrics = metrics;
         this.bidCache = bidCache;
@@ -60,6 +75,7 @@ public class VastResource {
         this.trackingManager = trackingManager;
         this.timeProvider = timeProvider;
         this.provider = provider;
+        this.sspBigtableDataClient = sspBigtableDataClient;
         this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);
         this.httpConfig = staticConfig.get("httpconfig.amazon", DefaultHttpConfig.class);
         httpConfig.setName("amazon");
@@ -74,6 +90,7 @@ public class VastResource {
 
         BidCacheKey bidCacheKey = new BidCacheKey(vastAdTagUrid);
 
+        String vastXml = readVast(bidCacheKey.getKey());
         CompletableFuture<Bid> cachedBid = bidCache.getBid(bidCacheKey);
 
         return cachedBid.thenApplyAsync(bid -> {
@@ -183,4 +200,27 @@ public class VastResource {
         return "Amazon".equalsIgnoreCase(networkName) || "Verizon".equalsIgnoreCase(networkName);
     }
 
+    private String readVast(String bidCacheKey) {
+        try {
+            Row row = sspBigtableDataClient.getBigtableDataClient().readRow("bid-test", bidCacheKey);
+            String vastXml = extractVast(row);
+            if (vastXml != null) {
+                return vastXml;
+            }
+        } catch (Exception e) {
+            LOGGER.warn("Exception reading vast bidKey={}", bidCacheKey, e);
+            throw new RuntimeException("Error reading vast", e);
+        }
+        return null;
+    }
+
+    private String extractVast(Row row) {
+        if (row != null) {
+            List<RowCell> cells = row.getCells("cf1", "vast");
+            if (cells.size() > 0) {
+                return String.valueOf(cells.get(0).getValue());
+            }
+        }
+        return null;
+    }
 }

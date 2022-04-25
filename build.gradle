@@ -1,5 +1,6 @@
 buildscript {
     repositories {
+        mavenLocal()
         maven {
             url "https://artifactory-edge.ess.midasplayer.com/artifactory/king-repo-release"
         }
@@ -27,7 +28,7 @@ ext {
     mockitoVersion = '3.2.4'
     lombokVersion = '1.18.2'
     kingConstantsVersion = '10.1550.0'
-    abmsspCommonsVersion = '0.10.3'
+    abmsspCommonsVersion = '0.10.4-SNAPSHOT'
 }
 
 allprojects {
@@ -38,6 +39,7 @@ allprojects {
     group = 'com.abm.pubserver.server'
 
     repositories {
+        mavenLocal()
         kingRepo()
         kingRelease()
     }

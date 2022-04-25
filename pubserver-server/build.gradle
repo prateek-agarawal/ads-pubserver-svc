@@ -1,5 +1,6 @@
 buildscript {
     repositories {
+        mavenLocal()
         maven {
             url "https://artifactory-edge.ess.midasplayer.com/artifactory/king-repo-release"
 
@@ -38,6 +39,7 @@ dependencies {
     implementation "com.abm.ssp.common:commons-ssp-cache:$abmsspCommonsVersion"
     implementation "com.abm.ssp.common:commons-ssp-proto:$abmsspCommonsVersion"
     implementation "com.abm.ssp.common:commons-ssp:$abmsspCommonsVersion"
+    implementation "com.abm.ssp.common:commons-ssp-data:$abmsspCommonsVersion"
 
     implementation 'com.google.inject:guice'
     implementation 'com.king.pflight:pflight-http-json-rpc-api'
