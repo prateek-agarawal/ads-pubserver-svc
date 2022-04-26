@@ -1,5 +1,6 @@
 package com.abm.pubserver.bootstrap;
 
+import com.abm.commons.pflight.ABMConfigLoader;
 import com.abm.mediation.cache.BidCache;
 import com.abm.mediation.cache.BidCacheImpl;
 import com.abm.mediation.cache.CacheManager;
@@ -7,38 +8,36 @@ import com.abm.mediation.cache.CacheManagerImpl;
 import com.abm.mediation.cache.CacheMeterApi;
 import com.abm.mediation.config.ConfigLoader;
 import com.abm.mediation.config.RedisClusterConfiguration;
-import com.abm.mediation.config.ConfigurationFactory;
 import com.abm.mediation.redis.RedisClientFactory;
 import com.abm.mediation.redis.RedisClientFactoryImpl;
 import com.abm.mediation.redis.RedisManager;
 import com.abm.mediation.redis.RedisManagerImpl;
+import com.abm.pubserver.bridgesvc.BridgeClientManager;
+import com.abm.pubserver.bridgesvc.BridgeClientManagerImpl;
+import com.abm.pubserver.bridgesvc.EventTrackingUtil;
 import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.cache.AppSetupCache;
 import com.abm.pubserver.cache.BeaconCache;
-import com.abm.pubserver.cache.NetworkCache;
 import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.cache.CacheFacadeImpl;
+import com.abm.pubserver.cache.NetworkCache;
+import com.abm.pubserver.config.ABMBootConfig;
+import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.DatadogConfig;
 import com.abm.pubserver.config.RedisClusterConfig;
+import com.abm.pubserver.downloader.BeaconConfigDownloader;
+import com.abm.pubserver.downloader.BeaconConfigDownloaderImpl;
 import com.abm.pubserver.downloader.MediationConfigDownloader;
 import com.abm.pubserver.downloader.MediationConfigDownloaderImpl;
 import com.abm.pubserver.meters.CacheableMetrics;
-import com.abm.pubserver.net.AsyncHttpFetcherProvider;
-import com.abm.pubserver.bridgesvc.BridgeClientManager;
-import com.abm.pubserver.bridgesvc.BridgeClientManagerImpl;
-import com.abm.pubserver.net.KingHttpClientAsyncHttpFetcherProvider;
-import com.abm.pubserver.config.ABMBootConfig;
-import com.abm.pubserver.config.AdsPubServerConfig;
-import com.abm.pubserver.downloader.BeaconConfigDownloader;
-import com.abm.pubserver.downloader.BeaconConfigDownloaderImpl;
-import com.abm.pubserver.bridgesvc.EventTrackingUtil;
 import com.abm.pubserver.meters.PubServerMeterApi;
+import com.abm.pubserver.net.AsyncHttpFetcherProvider;
+import com.abm.pubserver.net.KingHttpClientAsyncHttpFetcherProvider;
 import com.abm.pubserver.scheduler.PubServerScheduler;
 import com.abm.pubserver.scheduler.service.BeaconConfigRefreshService;
 import com.abm.pubserver.scheduler.service.BeaconConfigRefreshServiceImpl;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshServiceImpl;
-import com.abm.commons.pflight.ABMConfigLoader;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
@@ -48,10 +47,8 @@ import com.king.pflight.bootstrap.application.ApplicationConfiguration;
 import com.king.pflight.core.config.StaticConfig;
 import com.timgroup.statsd.NonBlockingStatsDClient;
 import com.timgroup.statsd.StatsDClient;
-import lombok.extern.slf4j.Slf4j;
-
-import java.io.IOException;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @ApplicationConfiguration(module = AdsPubServerModule.class)
@@ -97,7 +94,8 @@ public class AdsPubServerInjectorModule extends AbstractModule {
     }
 
     private String getGCSPathIdentifier(String environment) {
-        return "local".equalsIgnoreCase(environment) ? environment + "/" + System.getProperty("user.name") : environment;
+        //return "local".equalsIgnoreCase(environment) ? environment + "/" + System.getProperty("user.name") : environment;
+        return "qa";
     }
 
     @Provides
