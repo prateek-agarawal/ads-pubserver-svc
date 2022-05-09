@@ -1,6 +1,5 @@
 buildscript {
     repositories {
-        mavenLocal()
         maven {
             url "https://artifactory-edge.ess.midasplayer.com/artifactory/king-repo-release"
         }
@@ -39,7 +38,6 @@ allprojects {
     group = 'com.abm.pubserver.server'
 
     repositories {
-        mavenLocal()
         kingRepo()
         kingRelease()
     }

@@ -101,8 +101,7 @@ public class AdsPubServerInjectorModule extends AbstractModule {
     }
 
     private String getGCSPathIdentifier(String environment) {
-        //return "local".equalsIgnoreCase(environment) ? environment + "/" + System.getProperty("user.name") : environment;
-        return "qa";
+        return "local".equalsIgnoreCase(environment) ? environment + "/" + System.getProperty("user.name") : environment;
     }
 
     @Provides
