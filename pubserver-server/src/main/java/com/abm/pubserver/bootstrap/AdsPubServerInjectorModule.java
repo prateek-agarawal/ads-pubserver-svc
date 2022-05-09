@@ -38,6 +38,11 @@ import com.abm.pubserver.scheduler.service.BeaconConfigRefreshService;
 import com.abm.pubserver.scheduler.service.BeaconConfigRefreshServiceImpl;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshServiceImpl;
+import com.abm.ssp.common.data.bigtable.BidMetadata;
+import com.abm.ssp.common.data.bigtable.client.SspBigtableDataClient;
+import com.google.api.gax.grpc.InstantiatingGrpcChannelProvider;
+import com.google.api.gax.rpc.TransportChannelProvider;
+import com.google.cloud.bigtable.data.v2.stub.BigtableStubSettings;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
@@ -47,8 +52,10 @@ import com.king.pflight.bootstrap.application.ApplicationConfiguration;
 import com.king.pflight.core.config.StaticConfig;
 import com.timgroup.statsd.NonBlockingStatsDClient;
 import com.timgroup.statsd.StatsDClient;
-import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
+import org.threeten.bp.Duration;
+
+import java.util.Map;
 
 @Slf4j
 @ApplicationConfiguration(module = AdsPubServerModule.class)
@@ -143,5 +150,35 @@ public class AdsPubServerInjectorModule extends AbstractModule {
     @Singleton
     public RedisClusterConfiguration getRedisClusterConfiguration() throws Exception {
         return redisClusterConfig.getRedisConfiguration();
+    }
+
+    @Provides
+    @Singleton
+    public TransportChannelProvider getGrpcChannelProvider() {
+        InstantiatingGrpcChannelProvider.Builder transportProvider = BigtableStubSettings.defaultGrpcTransportProviderBuilder()
+            .setPoolSize(32)
+            .setMaxInboundMessageSize(256 * 1024 * 1024)
+            .setKeepAliveTime(Duration.ofSeconds(30)) // sends ping in this interval
+            .setKeepAliveTimeout(Duration.ofSeconds(10));
+        return transportProvider.build();
+    }
+
+    @Provides
+    @Singleton
+    public SspBigtableDataClient getBidDataClient(
+            TransportChannelProvider channelProvider) {
+
+        // return new SspBigtableDataClient(channelProvider, auctionSvcConfig.getEnvironment(), "bid");
+
+        return new SspBigtableDataClient(channelProvider, "test", "bid");
+    }
+
+    @Provides
+    @Singleton
+    public BidMetadata getBidMetadata(SspBigtableDataClient sspBigtableDataClient) {
+
+        //  return new BidMetadata(sspBigtableDataClient, auctionSvcConfig.getEnvironment());
+
+        return new BidMetadata(sspBigtableDataClient, "test");
     }
 }
