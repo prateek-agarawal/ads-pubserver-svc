@@ -192,4 +192,5 @@ public class VastResource {
     private boolean isNetworkVastApplicable(String networkName) {
         return "Amazon".equalsIgnoreCase(networkName) || "Verizon".equalsIgnoreCase(networkName) || PANGLE.equalsIgnoreCase(networkName);
     }
+
 }

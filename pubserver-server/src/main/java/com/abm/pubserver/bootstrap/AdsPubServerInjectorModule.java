@@ -70,6 +70,8 @@ public class AdsPubServerInjectorModule extends AbstractModule {
     private static final DatadogConfig datadogConfig = localConfig.get("datadog", DatadogConfig.class);
 
     private static final RedisClusterConfig redisClusterConfig = localConfig.get("redisConfig", RedisClusterConfig.class);
+    private static final String [] BIG_TABLE_NAMES = { "bid" };
+
 
     @Override
     protected void configure() {
@@ -166,18 +168,12 @@ public class AdsPubServerInjectorModule extends AbstractModule {
     @Singleton
     public SspBigtableDataClient getBidDataClient(
             TransportChannelProvider channelProvider) {
-
-        // return new SspBigtableDataClient(channelProvider, auctionSvcConfig.getEnvironment(), "bid");
-
-        return new SspBigtableDataClient(channelProvider, "test", "bid");
+        return new SspBigtableDataClient(channelProvider, adsPubServerConfig.getEnvironment(), BIG_TABLE_NAMES);
     }
 
     @Provides
     @Singleton
     public BidMetadata getBidMetadata(SspBigtableDataClient sspBigtableDataClient) {
-
-        //  return new BidMetadata(sspBigtableDataClient, auctionSvcConfig.getEnvironment());
-
-        return new BidMetadata(sspBigtableDataClient, "test");
+        return new BidMetadata(sspBigtableDataClient, adsPubServerConfig.getEnvironment());
     }
 }
