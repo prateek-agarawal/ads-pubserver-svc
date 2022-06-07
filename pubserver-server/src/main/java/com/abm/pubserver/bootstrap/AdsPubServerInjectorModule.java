@@ -38,8 +38,8 @@ import com.abm.pubserver.scheduler.service.BeaconConfigRefreshService;
 import com.abm.pubserver.scheduler.service.BeaconConfigRefreshServiceImpl;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshServiceImpl;
-import com.abm.ssp.common.data.bigtable.BidMetadata;
 import com.abm.ssp.common.data.bigtable.client.SspBigtableDataClient;
+import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.google.api.gax.grpc.InstantiatingGrpcChannelProvider;
 import com.google.api.gax.rpc.TransportChannelProvider;
 import com.google.cloud.bigtable.data.v2.stub.BigtableStubSettings;
@@ -172,7 +172,7 @@ public class AdsPubServerInjectorModule extends AbstractModule {
 
     @Provides
     @Singleton
-    public BidMetadata getBidMetadata(SspBigtableDataClient sspBigtableDataClient) {
-        return new BidMetadata(sspBigtableDataClient);
+    public BidRepository getBidRepository(SspBigtableDataClient sspBigtableDataClient) {
+        return new BidRepository(sspBigtableDataClient);
     }
 }
