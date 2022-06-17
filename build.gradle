@@ -27,7 +27,7 @@ ext {
     mockitoVersion = '3.2.4'
     lombokVersion = '1.18.2'
     kingConstantsVersion = '10.1550.0'
-    abmsspCommonsVersion = '0.11.0-SNAPSHOT'
+    abmsspCommonsVersion = '0.11.0'
 }
 
 allprojects {
