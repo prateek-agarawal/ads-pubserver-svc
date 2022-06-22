@@ -14,6 +14,7 @@ import com.abm.pubserver.meters.CacheableMetrics;
 import com.abm.pubserver.model.vast.enums.VastRequestStatus;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.util.VastFetcher;
+import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.king.constants.EventType;
 import com.king.pflight.core.config.StaticConfig;
 import com.king.pflight.core.util.TimeProvider;
@@ -47,12 +48,14 @@ public class VastResource {
     private DefaultHttpConfig httpConfig;
     private AdsPubServerConfig adsPubServerConfig;
     private final CacheableMetrics metrics;
+    private final BidRepository bidRepository;
 
     @Inject
     public VastResource(BidCache bidCache, CacheFacade cacheFacade,
                         CacheableMetrics metrics, TimeProvider timeProvider,
                         PubServerEventTracker trackingManager,
                         AsyncHttpFetcherProvider provider,
+                        BidRepository bidRepository,
                         StaticConfig staticConfig) {
         this.metrics = metrics;
         this.bidCache = bidCache;
@@ -60,6 +63,7 @@ public class VastResource {
         this.trackingManager = trackingManager;
         this.timeProvider = timeProvider;
         this.provider = provider;
+        this.bidRepository = bidRepository;
         this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);
         this.httpConfig = staticConfig.get("httpconfig.amazon", DefaultHttpConfig.class);
         httpConfig.setName("amazon");
@@ -104,12 +108,17 @@ public class VastResource {
                     return xml;
                 }
 
-                if (admHasVast) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
+                if (admHasVast || isPangleNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
                     String adm = null;
                     if (bid.getExt().get(ADM) != null) {
                         adm = bid.getExt().get(ADM).getValue();
                         debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
                     }
+
+                    if (isPangleNetwork(networkId)) {
+                        adm = this.bidRepository.getVast(bidCacheKey.getKey());
+                    }
+
                     if (adm == null || adm.length() == 0) {
                         LOGGER.warn("No ADM due to developer error");
                         metrics.vastFailedResponseCount(networkId, publisherAppId, NO_ADM_FOUND).incr();
@@ -118,7 +127,8 @@ public class VastResource {
                         xml = adm;
                         metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
                     }
-                } else { // amazon or other demand source , where we need to fetch Vast using url
+                }
+                else { // amazon or other demand source , where we need to fetch Vast using url
                     xml = VastFetcher.getVast(provider, httpConfig,bid,  network,
                             vastAdTagUrid, adsPubServerConfig);
 
@@ -180,7 +190,15 @@ public class VastResource {
     }
 
     private boolean isNetworkVastApplicable(String networkName) {
-        return "Amazon".equalsIgnoreCase(networkName) || "Verizon".equalsIgnoreCase(networkName);
+        return "Amazon".equalsIgnoreCase(networkName) || "Verizon".equalsIgnoreCase(networkName) || isPangleNetwork(networkName);
+    }
+
+    private boolean isPangleNetwork(String networkName) {
+        return PANGLE.equalsIgnoreCase(networkName);
+    }
+
+    private boolean isPangleNetwork(int networkId) {
+        return (PANGLE_NETWORK_ID == networkId);
     }
 
 }
