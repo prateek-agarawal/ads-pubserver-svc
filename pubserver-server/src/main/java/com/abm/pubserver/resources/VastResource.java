@@ -125,11 +125,11 @@ public class VastResource {
                         status = VastRequestStatus.FAIL.code;
                     } else {
                         xml = adm;
+                        xml = xml.replace(AUCTION_PRICE_MACRO, bid.getPrice().toString());
                         metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
                     }
-                }
-                else { // amazon or other demand source , where we need to fetch Vast using url
-                    xml = VastFetcher.getVast(provider, httpConfig,bid,  network,
+                } else { // amazon or other demand source , where we need to fetch Vast using url
+                    xml = VastFetcher.getVast(provider, httpConfig, bid, network,
                             vastAdTagUrid, adsPubServerConfig);
 
                     if (xml == null || xml.length() == 0) {

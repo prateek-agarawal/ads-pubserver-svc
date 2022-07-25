@@ -2,18 +2,18 @@ package com.abm.pubserver.constants;
 
 public final class Constants {
 
-    public static final String BID= "bid";
-    public static final String UID= "uid";
-    public static final String TIMESTAMP= "ts";
-    public static final String ORDER_ID= "oid";
-    public static final String CREATIVE_ID= "cid";
-    public static final String LINE_ITEM_ID= "lid";
-    public static final String API_KEY= "apiKey";
+    public static final String BID = "bid";
+    public static final String UID = "uid";
+    public static final String TIMESTAMP = "ts";
+    public static final String ORDER_ID = "oid";
+    public static final String CREATIVE_ID = "cid";
+    public static final String LINE_ITEM_ID = "lid";
+    public static final String API_KEY = "apiKey";
     public static final String IDFA = "idfa";
-    public static final String PLACEMENT= "placement";
-    public static final String SURVEY= "survey";
-    public static final String QUESTION= "q";
-    public static final String RESPONSE= "resp";
+    public static final String PLACEMENT = "placement";
+    public static final String SURVEY = "survey";
+    public static final String QUESTION = "q";
+    public static final String RESPONSE = "resp";
 
     public static final String COMMA = ",";
 
@@ -52,8 +52,10 @@ public final class Constants {
     public static final String PANGLE = "Pangle";
     public static final int PANGLE_NETWORK_ID = 6;
 
-    public static final String IAB_EMPTY_VAST_RESPONSE  = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
+    public static final String IAB_EMPTY_VAST_RESPONSE = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
             "<VAST version=\"4.2\" xsi:schemaLocation=\"vast.xsd\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n" +
             "     <Error></Error>\n" +
             "</VAST>";
+
+    public static final String AUCTION_PRICE_MACRO = "${AUCTION_PRICE}";
 }
