@@ -1,10 +1,26 @@
 # pFlight - Ads Beacon Server
 
-### Description
+# Building Locally
+With the usage of `make` commands on the CLI, you, as a developer can quickly build and push built images of your current local branch.
+
+## Prerequisites
+* `gcloud` installed and setup.
+* gcloud component `docker-credential-gcr` installed
+  * If gcloud is installed with the homebrew cask, this can be installed and setup by running the following commands: 
+    1. `gcloud components install docker-credential-gcr` 
+    2. `ln -s /usr/local/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/bin/docker-credential-gcr /usr/local/bin/`
+    3. `docker-credential-gcr configure-docker`
+* `docker` installed and running.
+
+## Build
+Run `make build`. This just builds the image, you can see it locally with `docker image ls`.
+
+## Build and Push
+Run `make build_and_push`. This pushes the image to the GCR in the `abm-build-prod` GCP project. Look at your command line output for the full name and tag.
+cription
 Ads Beacon Server is the beacon tracking api. 
 
 ### Getting Started
-
 
 ### Build
 
