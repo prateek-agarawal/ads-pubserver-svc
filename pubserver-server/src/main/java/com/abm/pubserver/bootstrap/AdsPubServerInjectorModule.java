@@ -136,14 +136,17 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         Map<String, String> env = System.getenv();
         String hostName = datadogConfig.getHostname();
         String hostNameViaEnvironment = env.get("DD_AGENT_HOST");
-
+        int port = datadogConfig.getPort();
         if (hostNameViaEnvironment != null && !hostNameViaEnvironment.isEmpty()) {
             hostName = hostNameViaEnvironment;
+            if (hostName.contains("dsd.socket")) {
+                port = 0;
+            }
         }
 
         log.debug("statsd hostname {}", hostName);
-        return new NonBlockingStatsDClient(datadogConfig.getPrefix(), hostName, datadogConfig.getPort(),
-                datadogConfig.getConstantTags(), datadogConfig.getErrorHandler());
+        return new NonBlockingStatsDClient(datadogConfig.getPrefix(), hostName, port,
+            datadogConfig.getConstantTags(), datadogConfig.getErrorHandler());
     }
 
     @Provides
