@@ -77,22 +77,10 @@ application {
 }
 
 if (gradle.startParameter.taskNames.contains("jib")) {
-    try {
-        if (BUILD_ENV == 'local') {
-            jib {
-                to {
-                    credHelper = 'gcr'
-                }
-            }
-        }
-    }
-    catch(exc) {
-        jib.to.auth.username = '_json_key'
-        jib.to.auth.password = file('keyfile.json').text
-        jib.from.auth.username = '_json_key'
-        jib.from.auth.password = file('keyfile.json').text
-    }
-
+    jib.to.auth.username = '_json_key'
+    jib.to.auth.password = file('keyfile.json').text
+    jib.from.auth.username = '_json_key'
+    jib.from.auth.password = file('keyfile.json').text
     jib {
         to {
             image = PUBLISHER_SERVER_IMAGE
