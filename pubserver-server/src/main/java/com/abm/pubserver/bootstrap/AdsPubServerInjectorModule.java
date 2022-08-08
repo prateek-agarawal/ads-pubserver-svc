@@ -139,11 +139,10 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         int port = datadogConfig.getPort();
         if (hostNameViaEnvironment != null && !hostNameViaEnvironment.isEmpty()) {
             hostName = hostNameViaEnvironment;
-            if (hostName.contains("dsd.socket")) {
-                port = 0;
-            }
         }
-
+        if (hostName.contains("dsd.socket")) {
+            port = 0;
+        }
         log.debug("statsd hostname {}", hostName);
         return new NonBlockingStatsDClient(datadogConfig.getPrefix(), hostName, port,
             datadogConfig.getConstantTags(), datadogConfig.getErrorHandler());
