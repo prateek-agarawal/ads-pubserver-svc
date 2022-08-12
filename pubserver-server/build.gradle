@@ -64,7 +64,7 @@ dependencies {
 
     runtimeOnly 'ch.qos.logback:logback-classic:1.2.3'
 
-    implementation group: 'com.datadoghq', name: 'java-dogstatsd-client', version: '2.13.0'
+    compile group: 'com.datadoghq', name: 'java-dogstatsd-client', version: '2.13.0'
 
     integrationTestImplementation 'com.king.pflight:pflight-test-integration'
     integrationTestImplementation 'com.king.pflight:pflight-test-utils'
