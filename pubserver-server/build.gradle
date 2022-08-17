@@ -18,6 +18,20 @@ plugins {
 
 apply plugin: 'com.google.cloud.tools.jib'
 
+jib.from.image = 'gcr.io/abm-build-prod/java/adoptopenjdk:11.0.11_9-jdk-hotspot'
+jib.from.credHelper = 'gcr'
+jib.from.auth.username = '_json_key'
+jib.from.auth.password = file('keyfile.json').canRead() ? file('keyfile.json').text : ""
+jib.to.image = 'gcr.io/abm-build-prod/ads-pubserver-svc'
+jib.to.credHelper = 'gcr'
+jib.to.auth.username = '_json_key'
+jib.to.auth.password = file('keyfile.json').canRead() ? file('keyfile.json').text : ""
+jib.container.mainClass = 'com.abm.pubserver.AdsPubServer'
+jib.container.jvmFlags = ['-XX:+UnlockDiagnosticVMOptions', '-Xss256k', '-XX:NativeMemoryTracking=detail']
+jib.container.ports = ['8083', '8085']
+jib.extraDirectories.paths = ['src/dist']
+jib.extraDirectories.permissions = ['/grpc_health_probe': '755']
+
 compileJava {
     options.fork = true
     options.forkOptions.executable = 'javac'
@@ -75,25 +89,3 @@ dependencies {
 application {
     mainClassName = "com.abm.pubserver.AdsPubServer"
 }
-
-if (gradle.startParameter.taskNames.contains("jib")) {
-    jib.to.auth.username = '_json_key'
-    jib.to.auth.password = file('keyfile.json').text
-    jib.from.auth.username = '_json_key'
-    jib.from.auth.password = file('keyfile.json').text
-    jib {
-        to {
-            image = PUBLISHER_SERVER_IMAGE
-        }
-    }
-} else {
-    jib.to.image = 'ads-pubserver-svc'
-}
-
-jib.container.mainClass = 'com.abm.pubserver.AdsPubServer'
-jib.container.jvmFlags = ['-XX:+UnlockDiagnosticVMOptions', '-Xss256k', '-XX:NativeMemoryTracking=detail']
-
-jib.from.image = 'gcr.io/abm-build-prod/java/adoptopenjdk@sha256:e8cbf63789cadfebaf426be9802e07bd28f69d7ddf2e7df296c03455225e3214'
-
-jib.extraDirectories.paths = ['src/dist']
-
