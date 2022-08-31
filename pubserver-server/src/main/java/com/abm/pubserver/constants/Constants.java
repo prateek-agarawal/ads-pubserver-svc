@@ -11,6 +11,7 @@ public final class Constants {
     public static final String API_KEY = "apiKey";
     public static final String IDFA = "idfa";
     public static final String PLACEMENT = "placement";
+    public static final String EVENT = "event";
     public static final String SURVEY = "survey";
     public static final String QUESTION = "q";
     public static final String RESPONSE = "resp";
