@@ -1,13 +1,13 @@
 {
   "currentRedisShards": [
     {
-      "host": "redis.qa.cloud.abminfra.net",
+      "host": "redis.mediation-dev-shard1.cloud.abminfra.net",
       "port": 6379
     }
   ],
   "prevRedisShards": [
     {
-      "host": "redis.qa.cloud.abminfra.net",
+      "host": "redis.mediation-dev-shard2.cloud.abminfra.net",
       "port": 6379
     }
   ]
