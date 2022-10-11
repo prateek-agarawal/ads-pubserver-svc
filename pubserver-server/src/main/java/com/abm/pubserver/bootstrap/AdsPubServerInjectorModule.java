@@ -135,7 +135,7 @@ public class AdsPubServerInjectorModule extends AbstractModule {
 
         Map<String, String> env = System.getenv();
         String hostName = datadogConfig.getHostname();
-        String hostNameViaEnvironment = env.get("DD_AGENT_HOST");
+        String hostNameViaEnvironment = env.get("DD_DOGSTATSD_SOCKET");
         int port = datadogConfig.getPort();
         if (hostNameViaEnvironment != null && !hostNameViaEnvironment.isEmpty()) {
             hostName = hostNameViaEnvironment;
