@@ -6,8 +6,8 @@ import com.abm.mediation.cache.LRUCacheImpl;
 import com.abm.mediation.view.AppSetupResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.internal.util.reflection.FieldSetter;
 
+import static org.apache.commons.lang3.reflect.FieldUtils.writeField;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -22,14 +22,14 @@ public class AppSetupCacheTest {
     private CacheManager cacheManager;
 
     @BeforeEach
-    public void setup() throws NoSuchFieldException {
+    public void setup() throws IllegalAccessException {
 
         cacheManager = mock(CacheManager.class);
 
         appSetupCache = new AppSetupCache(cacheManager);
 
         lruCache = mock(LRUCacheImpl.class);
-        FieldSetter.setField(appSetupCache, appSetupCache.getClass().getDeclaredField("cache"), lruCache);
+        writeField(appSetupCache,"cache", lruCache, true);
     }
 
     @Test

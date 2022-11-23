@@ -9,7 +9,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.google.inject.Inject;
-import com.king.pflight.core.config.StaticConfig;
+import com.king.pflight.config.StaticConfig;
 import com.king.pflight.core.executor.ExecutorManager;
 import com.king.pflight.core.executor.TaskExecutor;
 import com.king.pflight.http.jsonrpc.JsonRpcResponse;

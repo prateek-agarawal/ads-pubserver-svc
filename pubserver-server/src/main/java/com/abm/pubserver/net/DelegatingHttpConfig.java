@@ -1,7 +1,7 @@
 package com.abm.pubserver.net;
 
 import com.google.inject.Inject;
-import com.king.pflight.core.config.StaticConfig;
+import com.king.pflight.config.StaticConfig;
 
 /**
  * This class creates a HttpConfig and sets its fields. It gets the field values from the properties file first, and if

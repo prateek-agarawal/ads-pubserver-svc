@@ -5,7 +5,7 @@ import com.abm.pubserver.scheduler.job.BeaconConfigSchedulerJob;
 import com.abm.pubserver.scheduler.job.MediationConfigSchedulerJob;
 import com.abm.pubserver.scheduler.service.BeaconConfigRefreshService;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
-import com.king.pflight.core.config.StaticConfig;
+import com.king.pflight.config.StaticConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.quartz.CronScheduleBuilder;
 import org.quartz.Job;

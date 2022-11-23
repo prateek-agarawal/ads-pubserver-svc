@@ -13,7 +13,7 @@ import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.util.TestHelper;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.king.metrics.metering.Counter;
-import com.king.pflight.core.config.StaticConfig;
+import com.king.pflight.config.StaticConfig;
 import com.king.pflight.core.util.TimeProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;

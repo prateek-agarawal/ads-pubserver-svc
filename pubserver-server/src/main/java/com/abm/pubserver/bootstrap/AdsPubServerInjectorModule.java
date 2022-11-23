@@ -1,12 +1,10 @@
 package com.abm.pubserver.bootstrap;
 
-import com.abm.commons.pflight.ABMConfigLoader;
 import com.abm.mediation.cache.BidCache;
 import com.abm.mediation.cache.BidCacheImpl;
 import com.abm.mediation.cache.CacheManager;
 import com.abm.mediation.cache.CacheManagerImpl;
 import com.abm.mediation.cache.CacheMeterApi;
-import com.abm.mediation.config.ConfigLoader;
 import com.abm.mediation.config.RedisClusterConfiguration;
 import com.abm.mediation.redis.RedisClientFactory;
 import com.abm.mediation.redis.RedisClientFactoryImpl;
@@ -21,7 +19,6 @@ import com.abm.pubserver.cache.BeaconCache;
 import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.cache.CacheFacadeImpl;
 import com.abm.pubserver.cache.NetworkCache;
-import com.abm.pubserver.config.ABMBootConfig;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.DatadogConfig;
 import com.abm.pubserver.config.RedisClusterConfig;
@@ -49,7 +46,7 @@ import com.google.inject.Singleton;
 import com.google.inject.name.Names;
 import com.king.metrics.metering.MeterApiResolver;
 import com.king.pflight.bootstrap.application.ApplicationConfiguration;
-import com.king.pflight.core.config.StaticConfig;
+import com.king.pflight.config.StaticConfig;
 import com.timgroup.statsd.NonBlockingStatsDClient;
 import com.timgroup.statsd.StatsDClient;
 import lombok.extern.slf4j.Slf4j;
@@ -61,15 +58,10 @@ import java.util.Map;
 @ApplicationConfiguration(module = AdsPubServerModule.class)
 public class AdsPubServerInjectorModule extends AbstractModule {
 
-    private static final StaticConfig localConfig = ConfigLoader.getStaticConfig();
+    private final AdsPubServerConfig adsPubServerConfig;
+    private final DatadogConfig datadogConfig;
+    private final RedisClusterConfig redisClusterConfig;
 
-    private static final AdsPubServerConfig adsPubServerConfig = localConfig.get("adspubserver", AdsPubServerConfig.class);
-
-    private static final ABMBootConfig abmBootConfig = localConfig.get("abmBootConfig", ABMBootConfig.class);
-
-    private static final DatadogConfig datadogConfig = localConfig.get("datadog", DatadogConfig.class);
-
-    private static final RedisClusterConfig redisClusterConfig = localConfig.get("redisConfig", RedisClusterConfig.class);
     private static final String  ABM_BID_TABLE_NAME_PREFIX = "abm-bid";
 
     @Override
@@ -94,7 +86,7 @@ public class AdsPubServerInjectorModule extends AbstractModule {
 
         bind(AsyncHttpFetcherProvider.class).to(KingHttpClientAsyncHttpFetcherProvider.class).in(Singleton.class);
 
-        bindConstant().annotatedWith(Names.named("GCSPathIdentifier")).to(getGCSPathIdentifier(AdsPubServerModule.ADS_PUB_SERVER_CONFIG.getEnvironment()));
+        bindConstant().annotatedWith(Names.named("GCSPathIdentifier")).to(getGCSPathIdentifier(adsPubServerConfig.getEnvironment()));
 
         bind(RedisManager.class).to(RedisManagerImpl.class).in(Singleton.class);
         bind(RedisClientFactory.class).to(RedisClientFactoryImpl.class).in(Singleton.class);
@@ -105,15 +97,10 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         return "local".equalsIgnoreCase(environment) ? environment + "/" + System.getProperty("user.name") : environment;
     }
 
-    @Provides
-    @Singleton
-    public StaticConfig createStaticConfig(ABMConfigLoader abmConfigLoader) {
-        if (abmBootConfig.isUseLocalConfig()) {
-            return localConfig;
-        } else {
-            return abmConfigLoader.load(adsPubServerConfig.getEnvironment(), abmBootConfig.getGcpProjectId(),
-                    "adspubserver/" + adsPubServerConfig.getEnvironment() + "/application.properties", "application.properties");
-        }
+    public AdsPubServerInjectorModule(StaticConfig staticConfig) {
+        this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);
+        this.datadogConfig = staticConfig.get("datadog", DatadogConfig.class);
+        this.redisClusterConfig = staticConfig.get("redisConfig", RedisClusterConfig.class);
     }
 
     @Provides

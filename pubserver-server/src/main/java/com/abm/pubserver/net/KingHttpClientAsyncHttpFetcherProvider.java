@@ -1,12 +1,13 @@
 package com.abm.pubserver.net;
 
 import com.king.metrics.metering.MeterApiResolver;
-import com.king.pflight.core.config.StaticConfig;
+import com.king.pflight.config.StaticConfig;
 import com.king.pflight.core.executor.ExecutorManager;
 import com.king.platform.net.http.HttpClient;
 
 import javax.inject.Inject;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 
@@ -24,7 +25,7 @@ public class KingHttpClientAsyncHttpFetcherProvider implements AsyncHttpFetcherP
     @Inject
     public KingHttpClientAsyncHttpFetcherProvider(MeterApiResolver meterApiResolver, ExecutorManager executorManager, HttpClient httpClient, StaticConfig config) {
         this.staticConfig = config;
-        this.coreHttpConfig = config.get("core.http.all", CoreHttpConfig.class);
+        this.coreHttpConfig = Objects.requireNonNullElse(config.get("core.http.all", CoreHttpConfig.class), new CoreHttpConfig());
         this.meterApiResolver = meterApiResolver;
         this.executorManager = executorManager;
         this.sharedExecutor = executorManager.createTaskExecutor("http-client")

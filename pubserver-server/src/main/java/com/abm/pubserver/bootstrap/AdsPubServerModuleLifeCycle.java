@@ -13,7 +13,7 @@ import com.king.metrics.util.MeterTaskScheduler;
 import com.king.pflight.bootstrap.application.ModuleLifeCycle;
 import com.king.pflight.bootstrap.signals.Signal;
 import com.king.pflight.bootstrap.signals.Signals;
-import com.king.pflight.core.config.StaticConfig;
+import com.king.pflight.config.StaticConfig;
 import com.timgroup.statsd.StatsDClient;
 import lombok.extern.slf4j.Slf4j;
 

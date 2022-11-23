@@ -8,7 +8,7 @@ import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.net.KingHttpResponse;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import com.king.pflight.core.config.StaticConfig;
+import com.king.pflight.config.StaticConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,7 +35,6 @@ public class BridgeClientManagerImpl implements BridgeClientManager {
     private BridgeSvcClient buildBridgeClient() {
         BridgeClientConfig bridgeConfig = staticConfig.get("bridgeclient", BridgeClientConfig.class);
         DefaultHttpConfig httpConfig = staticConfig.get("httpconfig.bridgesvcclient", DefaultHttpConfig.class);
-        httpConfig.setName("bridgesvcconfig");
         AsyncHttpFetcher asyncHttpFetcher = provider.get(httpConfig);
         return new BridgeSvcClient(bridgeConfig, asyncHttpFetcher);
     }

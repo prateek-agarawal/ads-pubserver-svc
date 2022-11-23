@@ -40,7 +40,7 @@ compileJava {
 
 dependencies {
     implementation 'com.king.pflight:pflight-bootstrap'
-    implementation 'com.king.pflight:pflight-config-api'
+    implementation 'com.king.pflight:pflight-http-client'
     implementation 'com.king.pflight:pflight-http-server'
     implementation 'com.king.pflight:pflight-http-server-api'
     implementation 'com.king.pflight:pflight-http-rest-api'
@@ -51,9 +51,10 @@ dependencies {
     implementation 'com.abm.ssp.common:mediation-manager-views:0.2.1'
     implementation "com.abm.ssp.common:commons-ssp-cache:$abmsspCommonsVersion"
     implementation "com.abm.ssp.common:commons-ssp-proto:$abmsspCommonsVersion"
-    implementation "com.abm.ssp.common:commons-ssp:$abmsspCommonsVersion"
     implementation "com.abm.ssp.common:commons-ssp-data:$abmsspCommonsVersion"
 
+    implementation 'org.apache.commons:commons-lang3:3.12.0'
+    implementation 'com.google.cloud:google-cloud-storage:2.6.0'
     implementation 'com.google.inject:guice'
     implementation 'com.king.pflight:pflight-http-json-rpc-api'
     implementation 'com.king.servero:servero-api'
@@ -68,6 +69,7 @@ dependencies {
 
     implementation 'net.logstash.logback:logstash-logback-encoder:6.4'
     implementation 'com.sun.xml.bind:jaxb-impl:2.3.6'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8'
 
     runtimeOnly 'com.king.pflight:pflight-core'
     runtimeOnly 'com.king.pflight:pflight-http-server-netty'

@@ -16,7 +16,7 @@ import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.util.VastFetcher;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.king.constants.EventType;
-import com.king.pflight.core.config.StaticConfig;
+import com.king.pflight.config.StaticConfig;
 import com.king.pflight.core.util.TimeProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

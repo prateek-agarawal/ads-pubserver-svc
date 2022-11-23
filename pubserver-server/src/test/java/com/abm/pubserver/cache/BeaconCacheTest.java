@@ -7,9 +7,9 @@ import com.abm.mediation.view.Beacon;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.apache.commons.lang3.reflect.FieldUtils.writeField;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
-import org.mockito.internal.util.reflection.FieldSetter;
 
 public class BeaconCacheTest {
 
@@ -20,14 +20,14 @@ public class BeaconCacheTest {
     private CacheManager cacheManager;
 
     @BeforeEach
-    public void setup() throws NoSuchFieldException {
+    public void setup() throws IllegalAccessException {
 
         cacheManager = mock(CacheManager.class);
 
         beaconCache = new BeaconCache(cacheManager);
 
         lruCache = mock(LRUCacheImpl.class);
-        FieldSetter.setField(beaconCache, beaconCache.getClass().getDeclaredField("cache"), lruCache);
+        writeField(beaconCache, "cache", lruCache, true);
     }
 
     @Test

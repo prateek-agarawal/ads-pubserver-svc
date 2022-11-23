@@ -9,7 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.api.gax.paging.Page;
 import com.google.cloud.storage.Blob;
 import com.google.inject.name.Named;
-import com.king.pflight.core.config.StaticConfig;
+import com.king.pflight.config.StaticConfig;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
