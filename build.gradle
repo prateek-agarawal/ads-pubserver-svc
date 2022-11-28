@@ -22,7 +22,7 @@ apply plugin: 'com.king.gradle.versioning'
 def allTestCoverageFile = "$buildDir/jacoco/allTestCoverage.exec"
 
 ext {
-    pFlightVersion = '15.6.1'
+    pFlightVersion = '15.8.0'
     lombokVersion = '1.18.2'
     kingConstantsVersion = '10.1550.0'
     abmsspCommonsVersion = '1.1.0'
