@@ -1,10 +1,12 @@
 package com.abm.pubserver.bootstrap;
 
 import com.abm.mediation.cache.BidCache;
-import com.abm.mediation.cache.BidCacheImpl;
+import com.abm.mediation.cache.BidCacheImplV2;
 import com.abm.mediation.cache.CacheManager;
 import com.abm.mediation.cache.CacheManagerImpl;
 import com.abm.mediation.cache.CacheMeterApi;
+import com.abm.mediation.cache.DistributedLock;
+import com.abm.mediation.cache.DistributedLockImpl;
 import com.abm.mediation.config.RedisClusterConfiguration;
 import com.abm.mediation.redis.RedisClientFactory;
 import com.abm.mediation.redis.RedisClientFactoryImpl;
@@ -74,11 +76,13 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         bind(PubServerScheduler.class).in(Singleton.class);
         bind(CacheableMetrics.class).in(Singleton.class);
 
-        bind(BidCache.class).to(BidCacheImpl.class).in(Singleton.class);
+        bind(BidCache.class).to(BidCacheImplV2.class).in(Singleton.class);
         bind(BeaconCache.class).in(Singleton.class);
         bind(AppSetupCache.class).in(Singleton.class);
         bind(NetworkCache.class).in(Singleton.class);
         bind(CacheFacade.class).to(CacheFacadeImpl.class).in(Singleton.class);
+
+        bind(DistributedLock.class).to(DistributedLockImpl.class).in(Singleton.class);
 
         bind(PubServerEventTracker.class).in(Singleton.class);
         bind(BridgeClientManager.class).to(BridgeClientManagerImpl.class).in(Singleton.class);
