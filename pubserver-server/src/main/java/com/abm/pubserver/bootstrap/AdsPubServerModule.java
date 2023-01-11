@@ -2,12 +2,13 @@ package com.abm.pubserver.bootstrap;
 
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.CoreHttpClientConfig;
+import com.king.core.servero.http.DefaultMimeTypeResolver;
+import com.king.core.servero.http.GzipFilter;
 import com.king.metrics.util.TimeScale;
 import com.king.pflight.bootstrap.application.Application;
 import com.king.pflight.bootstrap.application.DependsOn;
 import com.king.pflight.bootstrap.application.EmptyConfigurationModule;
 import com.king.pflight.core.bootstrap.CoreModule;
-import com.king.pflight.cache.bootstrap.CacheModule;
 import com.king.pflight.core.bootstrap.CoreModuleConfiguration;
 import com.king.pflight.config.StaticConfig;
 import com.king.pflight.http.client.bootstrap.HttpClientModule;
@@ -23,7 +24,6 @@ import com.king.constants.KingApp;
 import com.abm.pubserver.AdsPubServer;
 
 @DependsOn({
-    CacheModule.class,
     HttpRestModule.class,
     HttpServerModule.class,
     HttpClientModule.class,
@@ -70,6 +70,7 @@ public class AdsPubServerModule implements EmptyConfigurationModule {
     private void configureHttpServer(HttpServerModuleConfiguration configuration) {
         configuration
                 .external()
+                .addFilter(new GzipFilter(new DefaultMimeTypeResolver(), true), "/*")
                 .port(ADS_PUB_SERVER_CONFIG.getExternalPort());
     }
 
