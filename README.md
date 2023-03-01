@@ -56,6 +56,13 @@ Run `make build`. This just builds the image, you can see it locally with `docke
 ## Build and Push
 Run `make build_and_push`. This pushes the image to the GCR in the `abm-build-prod` GCP project. Look at your command line output for the full name and tag.
 
+## Run in Local
+Java 11
+component: Pubserver-server-main 
+main class: com.abm.pubserver.AdsPubServer
+VM args: -Dio.netty.transport.noNative=true
+env variables: GOOGLE_APPLICATION_CREDENTIALS={path}
+
 
 ## Ref:
 Jib: https://github.com/GoogleContainerTools/jib/tree/master/jib-gradle-plugin
