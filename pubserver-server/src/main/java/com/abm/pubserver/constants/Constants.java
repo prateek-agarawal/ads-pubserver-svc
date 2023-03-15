@@ -59,4 +59,6 @@ public final class Constants {
             "</VAST>";
 
     public static final String AUCTION_PRICE_MACRO = "${AUCTION_PRICE}";
+
+    public static final String AD_UNIT_ID = "auid";
 }

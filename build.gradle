@@ -15,7 +15,9 @@ plugins {
     id 'idea'
     id 'com.google.cloud.tools.jib' version '3.1.4' apply false
 }
+import org.gradle.internal.os.OperatingSystem
 
+OperatingSystem os = OperatingSystem.current();
 apply plugin: 'com.king.gradle.release'
 apply plugin: 'com.king.gradle.versioning'
 
@@ -53,6 +55,9 @@ allprojects {
 
             implementation "org.quartz-scheduler:quartz:2.3.2"
 
+            if (os.isMacOsX()) {
+                implementation "io.netty:netty-tcnative-boringssl-static:2.0.53.Final:osx-x86_64"
+            }
             // Lombok
             compileOnly "org.projectlombok:lombok:$lombokVersion"
             annotationProcessor "org.projectlombok:lombok:$lombokVersion"

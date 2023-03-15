@@ -126,4 +126,22 @@ public class CacheableMetrics implements PubServerMeterApi{
         return (Sampler) map.computeIfAbsent(Objects.hash("vastCallProcessingTime"),
                 k -> meterApi.vastCallProcessingTime());
     }
+    @Override
+    public Counter userstoreNRTRequestEventCountByAppId(Integer appId) {
+        return (Counter) map.computeIfAbsent(Objects.hash("userstoreNRTRequestEventCountByAppId"),
+                k -> meterApi.userstoreNRTRequestEventCountByAppId(appId));
+    }
+
+    @Override
+    public Counter userstoreNRTInvalidRequestCount() {
+        return (Counter) map.computeIfAbsent(Objects.hash("userstoreNRTInvalidRequestCount"),
+                k -> meterApi.userstoreNRTInvalidRequestCount());
+    }
+    @Override
+    public Counter userStoreNRTUpdateFailureCount(String exception,Integer appId) {
+        return (Counter) map.computeIfAbsent(Objects.hash("userStoreNRTUpdateFailureCount"),
+                k -> meterApi.userStoreNRTUpdateFailureCount(exception,appId));
+    }
+
+
 }

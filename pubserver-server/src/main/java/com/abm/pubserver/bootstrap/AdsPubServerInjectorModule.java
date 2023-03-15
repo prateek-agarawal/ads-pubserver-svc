@@ -37,6 +37,7 @@ import com.abm.pubserver.scheduler.service.BeaconConfigRefreshService;
 import com.abm.pubserver.scheduler.service.BeaconConfigRefreshServiceImpl;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshServiceImpl;
+import com.abm.pubserver.service.UserstoreService;
 import com.abm.ssp.common.data.bigtable.client.SspBigtableDataClient;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.google.api.gax.grpc.InstantiatingGrpcChannelProvider;
@@ -95,6 +96,8 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         bind(RedisManager.class).to(RedisManagerImpl.class).in(Singleton.class);
         bind(RedisClientFactory.class).to(RedisClientFactoryImpl.class).in(Singleton.class);
         bind(CacheManager.class).to(CacheManagerImpl.class).in(Singleton.class);
+
+        bind(UserstoreService.class).in(Singleton.class);
     }
 
     private String getGCSPathIdentifier(String environment) {

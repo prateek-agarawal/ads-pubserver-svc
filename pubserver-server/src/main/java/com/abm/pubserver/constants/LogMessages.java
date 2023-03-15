@@ -9,7 +9,11 @@ public enum LogMessages {
     BEACONSERVERTRACK02("BEACON-SERVER-TRACK-02", "Server Error Code: BEACON-SERVER-TRACK-02. Exception happened while retrieving the event from the queue! {0}"),
     BEACONSERVERTRACK03("BEACON-SERVER-TRACK-03", "Server Error Code: BEACON-SERVER-TRACK-03. Failed to Log event [{0}]. Retry counts for this event reached MAX_RETRIES."),
 
-    ABMPUBSERV01("ABM-PUBSERV-01", "Invalid request"); //"No vast tag uri from network ext"
+    ABMPUBSERV01("ABM-PUBSERV-01", "Invalid request"), //"No vast tag uri from network ext"
+
+    USESTOREUPDATE_REQUEST("USERSTORE-REQUEST-PARAMS","Processing NRT update request for user {0} with parameters api:{1}, creativeId:{2}, adUnitid:{3},lineItemId:{4}, event: {5} and timestamp: {6}"),
+    USERSTOREUPDATE_NRTBUILD_FAILURE("USERSTOREUPDATE-NRTBUILD-FAILURE","Unable to build NRT attribute for user {0} for appid {1}"),
+    USERSTOREUPDATE_NRTUPDATE_FAILURE("USERSTOREUPDATE-NRTUPDATE-FAILURE","Unable to update NRT attribute for user {0} for appid {1}");
 
     private final String id;
     private final String message;
