@@ -90,8 +90,13 @@ allprojects {
 
 sonarqube {
     properties {
-        property "sonar.host.url", "https://sonarqube-shared.ess.midasplayer.com"
+        property "sonar.host.url", "https://sonarqube.ess.midasplayer.com"
+        property "sonar.projectKey", "ads_pubserver_svc"
+        property "sonar.projectName", "ads-pubserver-svc"
         property "sonar.login", "ac09098276f935507ce4ceddcbd99e0d9e983658"
+        property "sonar.pullrequest.provider", "github"
+        property "sonar.pullrequest.github.endpoint", "https://github.int.midasplayer.com/api/v3"
+        property "sonar.forceAnalysis", "true"
         property "sonar.jacoco.reportPaths", allTestCoverageFile
         property "sonar.exclusions", "src/main/java/com/abm/pubserver/model/*.java"
     }
