@@ -3,6 +3,11 @@
 ### Description
 Ads Beacon Server is the beacon tracking api. 
 
+| Environment | LB Endpoint                       |
+| ----------- |-----------------------------------|
+| Live        | ams.king.com                      |
+| QA          | pubserver-qa.cloud.abminfra.net   |
+
 ### Getting Started
 
 
