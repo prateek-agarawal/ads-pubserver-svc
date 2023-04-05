@@ -69,6 +69,8 @@ Run `make build_and_push`. This pushes the image to the GCR in the `abm-build-pr
 - env variables: GOOGLE_APPLICATION_CREDENTIALS={path} 
 - For M1 Macs add `System.setProperty("io.lettuce.core.kqueue", "false");` to `AdsPubServerInjectorModule` module
 
+## Sonarqube
+https://sonarqube.ess.midasplayer.com/dashboard?id=ads_pubserver_svc
 
 ## Ref:
 Jib: https://github.com/GoogleContainerTools/jib/tree/master/jib-gradle-plugin
