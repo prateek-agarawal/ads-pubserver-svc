@@ -92,9 +92,9 @@ allprojects {
 sonarqube {
     properties {
         property "sonar.host.url", "https://sonarqube.ess.midasplayer.com"
-        property "sonar.projectKey", "ads_pubserver_svc"
+        property "sonar.projectKey", "ads-pubserver-svc"
         property "sonar.projectName", "ads-pubserver-svc"
-        property "sonar.login", "ac09098276f935507ce4ceddcbd99e0d9e983658"
+        property "sonar.login", "3199f142a26fac5579090eb573177a39560d0409"
         property "sonar.pullrequest.provider", "github"
         property "sonar.pullrequest.github.endpoint", "https://github.int.midasplayer.com/api/v3"
         property "sonar.forceAnalysis", "true"
