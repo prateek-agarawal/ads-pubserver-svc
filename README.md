@@ -70,7 +70,6 @@ Run `make build_and_push`. This pushes the image to the GCR in the `abm-build-pr
 - For M1 Macs add `System.setProperty("io.lettuce.core.kqueue", "false");` to `AdsPubServerInjectorModule` module
 
 ## Sonarqube
-https://sonarqube.ess.midasplayer.com/dashboard?id=ads_pubserver_svc
-
+[https://sonarqube.ess.midasplayer.com/dashboard?id=ads_pubserver_svc](https://sonarqube.ess.midasplayer.com/dashboard?id=ads-pubserver-svc)
 ## Ref:
 Jib: https://github.com/GoogleContainerTools/jib/tree/master/jib-gradle-plugin
