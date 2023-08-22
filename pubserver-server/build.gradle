@@ -60,7 +60,7 @@ dependencies {
     implementation 'com.king.servero:servero-api'
     implementation 'com.king.metrics:king-metrics-shared'
 
-    compile group: 'io.lettuce', name: 'lettuce-core', version: '5.3.3.RELEASE'
+    implementation group: 'io.lettuce', name: 'lettuce-core', version: '5.3.3.RELEASE'
     // King Constants
     implementation "com.king.constants:king-constants:$kingConstantsVersion"
     implementation "com.king.constants:events:$kingConstantsVersion"
@@ -87,7 +87,7 @@ dependencies {
 
     runtimeOnly 'ch.qos.logback:logback-classic:1.2.3'
 
-    compile group: 'com.datadoghq', name: 'java-dogstatsd-client', version: '2.13.0'
+    implementation group: 'com.datadoghq', name: 'java-dogstatsd-client', version: '2.13.0'
 
     integrationTestImplementation 'com.king.pflight:pflight-test-integration'
     integrationTestImplementation 'com.king.pflight:pflight-test-utils'
@@ -97,4 +97,5 @@ dependencies {
 
 application {
     mainClassName = "com.abm.pubserver.AdsPubServer"
+    //applicationDefaultJvmArgs = ['-Dio.netty.transport.noNative=true']
 }

@@ -6,8 +6,8 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.king.gradle:gradle-java-plugins:9.+'
-        classpath 'com.king.buildtools:buildtools-gradle-plugin:10.+'
+        classpath 'com.king.gradle:gradle-java-plugins:11.+'
+        classpath 'com.king.buildtools:buildtools-gradle-plugin:12.11.0'
     }
 }
 
@@ -112,7 +112,7 @@ project.tasks["sonarqube"].dependsOn "jacocoMerge"
 
 
 wrapper {
-    gradleVersion = '6.6'
+    gradleVersion = '7.5.1'
     distributionType = Wrapper.DistributionType.ALL
 }
 

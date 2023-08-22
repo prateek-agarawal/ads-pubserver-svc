@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ads-pubserver-svc
+  description: Ads Pubserver Service
+  annotations:
+    github.com/project-slug: Ad-Platform/ads-pubserver-svc
+spec:
+  type: service
+  lifecycle: production
+  owner: ads-engg-ssp@king.com
