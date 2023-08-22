@@ -1,9 +1,9 @@
 package com.abm.pubserver.resources;
 
-import com.abm.mediation.cache.BidCache;
-import com.abm.mediation.model.Bid;
-import com.abm.mediation.model.BidCacheKey;
-import com.abm.mediation.model.BidExtValue;
+import com.abm.auction.bid.cache.BidCache;
+import com.abm.auction.bid.model.Bid;
+import com.abm.auction.bid.model.BidCacheKey;
+import com.abm.auction.bid.model.BidExtValue;
 import com.abm.mediation.view.NetworkResult;
 import com.abm.pubserver.bridgesvc.EventTrackingRequest;
 import com.abm.pubserver.bridgesvc.PubServerEventTracker;
@@ -90,7 +90,7 @@ public class VastResource {
             }
             debug("For adTagUrid {}, received bid {}, ", vastAdTagUrid, bid);
 
-            boolean admHasVast = Optional.ofNullable(bid.getExt().get(TAG_ADM_HAS_VAST))
+            boolean admHasVast = Optional.ofNullable(bid.getExtKeyValues().get(TAG_ADM_HAS_VAST))
                     .map(BidExtValue::getValue)
                     .map(Boolean::parseBoolean)
                     .orElse(false);
@@ -110,8 +110,8 @@ public class VastResource {
 
                 if (admHasVast || isPangleNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
                     String adm = null;
-                    if (bid.getExt().get(ADM) != null) {
-                        adm = bid.getExt().get(ADM).getValue();
+                    if (bid.getExtKeyValues().get(ADM) != null) {
+                        adm = bid.getExtKeyValues().get(ADM).getValue();
                         debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
                     }
 

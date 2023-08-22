@@ -1,8 +1,8 @@
 package com.abm.pubserver.resources;
 
-import com.abm.mediation.cache.BidCache;
-import com.abm.mediation.model.Bid;
-import com.abm.mediation.model.BidCacheKey;
+import com.abm.auction.bid.cache.BidCache;
+import com.abm.auction.bid.model.Bid;
+import com.abm.auction.bid.model.BidCacheKey;
 import com.abm.pubserver.bridgesvc.BridgeServiceRequest;
 import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.cache.CacheFacade;

@@ -1,8 +1,8 @@
 package com.abm.pubserver.util;
 
-import com.abm.mediation.model.Bid;
-import com.abm.mediation.model.BidExtValue;
-import com.abm.mediation.model.event.BidStatus;
+import com.abm.auction.bid.model.Bid;
+import com.abm.auction.bid.model.BidExtValue;
+import com.abm.auction.bid.model.BidStatus;
 import com.abm.mediation.view.NetworkResult;
 
 import java.math.BigDecimal;
@@ -35,8 +35,8 @@ public class TestHelper {
         ext.put(MINIMUM_PRICE, new BidExtValue(MINIMUM_PRICE, bid.getPrice().toString()));
         ext.put(ABM_PRICE, new BidExtValue(ABM_PRICE, bid.getPrice().toString()));
         ext.put(PANGLE_MINIMUM_PRICE, new BidExtValue(PANGLE_MINIMUM_PRICE, bid.getPrice().toString()));
-        ext.put(TAG_ADM_HAS_VAST, new BidExtValue("true"));
-        bid.setExt(ext);
+        ext.put(TAG_ADM_HAS_VAST, new BidExtValue(null, "true"));
+        bid.setExtKeyValues(ext);
         return bid;
     }
 

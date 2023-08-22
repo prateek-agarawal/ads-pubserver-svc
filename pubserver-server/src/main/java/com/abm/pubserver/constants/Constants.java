@@ -36,6 +36,7 @@ public final class Constants {
     public static final String ABM_USER_ID = "abm_user_id";
     public static final String PUBLISHER_APP_ID = "publisher_app_id";
     public static final String VAST_API_METER_NAME = "vast_api";
+    public static final String ADM_API_METER_NAME = "adm_api";
     public static final String VAST_TAG_URI = "vast_tag_uri";
     public static final String MOCK_VAST_TAG_URI = "mock_vast_tag_uri";
     public static final String AD_TAG_URI_ID = "adtagurid";

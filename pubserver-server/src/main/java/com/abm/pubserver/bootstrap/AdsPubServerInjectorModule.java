@@ -1,7 +1,7 @@
 package com.abm.pubserver.bootstrap;
 
-import com.abm.mediation.cache.BidCache;
-import com.abm.mediation.cache.BidCacheImplV2;
+import com.abm.auction.bid.cache.BidCache;
+import com.abm.auction.bid.cache.BidCacheImplV2;
 import com.abm.mediation.cache.CacheManager;
 import com.abm.mediation.cache.CacheManagerImpl;
 import com.abm.mediation.cache.CacheMeterApi;

@@ -49,8 +49,8 @@ dependencies {
     implementation 'com.king.constants:king-constants'
     implementation 'com.abm.commons:abm-commons-pflight-module:1.0.5'
     implementation 'com.abm.ssp.common:mediation-manager-views:0.2.1'
+    implementation "com.abm.auction:auction-svc-shared:2.16.0"
     implementation "com.abm.ssp.common:commons-ssp-cache:$abmsspCommonsVersion"
-    implementation "com.abm.ssp.common:commons-ssp-proto:$abmsspCommonsVersion"
     implementation "com.abm.ssp.common:commons-ssp-data:$abmsspCommonsVersion"
 
     implementation 'org.apache.commons:commons-lang3:3.12.0'
@@ -58,6 +58,7 @@ dependencies {
     implementation 'com.google.inject:guice'
     implementation 'com.king.pflight:pflight-http-json-rpc-api'
     implementation 'com.king.servero:servero-api'
+    implementation 'com.king.metrics:king-metrics-shared'
 
     compile group: 'io.lettuce', name: 'lettuce-core', version: '5.3.3.RELEASE'
     // King Constants

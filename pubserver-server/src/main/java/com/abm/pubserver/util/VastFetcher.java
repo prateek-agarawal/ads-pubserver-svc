@@ -1,7 +1,7 @@
 package com.abm.pubserver.util;
 
-import com.abm.mediation.model.Bid;
-import com.abm.mediation.model.BidExtValue;
+import com.abm.auction.bid.model.Bid;
+import com.abm.auction.bid.model.BidExtValue;
 import com.abm.mediation.view.NetworkResult;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.DefaultHttpConfig;
@@ -145,14 +145,14 @@ public class VastFetcher {
                     .orElseThrow(() -> new ValidationException(LogMessages.ABMPUBSERV01));
 
             try {
-                expandBidExtDebugLogging(adTagUri, bid.getExt(), bid);
+                expandBidExtDebugLogging(adTagUri, bid.getExtKeyValues(), bid);
 
                 Matcher matcher = PATTERN.matcher(adTagUri);
 
                 if (StringUtils.isNotEmpty(adTagUri)) {
                     while (matcher.find()) {
                         String matchedKey = matcher.group(2);
-                        BidExtValue extValue = bid.getExt().get(matchedKey);
+                        BidExtValue extValue = bid.getExtKeyValues().get(matchedKey);
                         if (matchedKey.length() > 0 && extValue != null) {
                             adTagUri = adTagUri.replace("${" + matchedKey + "}", extValue.getValue());
                         } else {
