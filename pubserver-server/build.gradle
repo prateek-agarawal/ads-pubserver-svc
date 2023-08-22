@@ -66,7 +66,7 @@ dependencies {
     implementation "com.king.constants:events:$kingConstantsVersion"
 
     // Bridge Service
-    implementation "com.abm.mediation.bridge:bridge-api:2.9.0"
+    implementation "com.abm.mediation.bridge:bridge-api:2.10.0"
 
     implementation 'net.logstash.logback:logstash-logback-encoder:6.4'
     implementation 'com.sun.xml.bind:jaxb-impl:2.3.6'
