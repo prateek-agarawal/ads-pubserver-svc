@@ -29,3 +29,5 @@ beacon-server/build
 
 */.classpath
 
+**/keyfile.json
+
