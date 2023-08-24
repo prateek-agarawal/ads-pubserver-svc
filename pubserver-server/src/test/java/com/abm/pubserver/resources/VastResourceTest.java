@@ -145,4 +145,71 @@ public class VastResourceTest {
         });
 
     }
+
+    @Test
+    public void testGetVastMicrosoftValidBidCacheExists() throws Exception {
+
+        /* Setup Test Data */
+        CompletableFuture<Bid> bidFuture = CompletableFuture.completedFuture(TestHelper.buildMicrosoftBid());
+
+        /* Setup Mock Objects */
+        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(bidFuture);
+        when(mockCacheFacade.getNetworkById(MICROSOFT_NETWORK_ID)).thenReturn(TestHelper.buildMicrosoftNetworkResult());
+        when(mockBidRepository.getVast(anyString())).thenReturn(TestHelper.getTestVast());
+
+        /* Execute Test */
+        CompletableFuture<String> vastFuture = this.vastResource.getVast("test-bid-key");
+
+        /* Assert Test Results */
+        vastFuture.thenApply(vastStr -> {
+            Assertions.assertEquals(TestHelper.getTestVast(), vastStr);
+            verify(this.mockBidRepository, times(1)).getVast(anyString());
+            return vastStr;
+        });
+
+    }
+
+    @Test
+    public void testGetVastMicrosoftValidBidCacheMissing() throws Exception {
+
+        /* Setup Test Data */
+
+        /* Setup Mock Objects */
+        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockCacheFacade.getNetworkById(MICROSOFT_NETWORK_ID)).thenReturn(TestHelper.buildMicrosoftNetworkResult());
+        when(mockBidRepository.getVast(anyString())).thenReturn(TestHelper.getEmptyVast());
+
+
+        /* Execute Test */
+        CompletableFuture<String> vastFuture = this.vastResource.getVast("test-bid-key");
+
+        /* Assert Test Results */
+        vastFuture.thenApply(vastStr -> {
+            Assertions.assertEquals(IAB_EMPTY_VAST_RESPONSE, vastStr);
+            verify(this.mockBidRepository, times(1)).getVast(anyString());
+            return vastStr;
+        });
+
+    }
+
+    @Test
+    public void testGetVastMicrosoftValidBidCachePresentVastMissingInBigTable() throws Exception {
+
+        /* Setup Test Data */
+
+        /* Setup Mock Objects */
+        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockCacheFacade.getNetworkById(MICROSOFT_NETWORK_ID)).thenReturn(TestHelper.buildMicrosoftNetworkResult());
+
+        /* Execute Test */
+        CompletableFuture<String> vastFuture = this.vastResource.getVast("test-bid-key");
+
+        /* Assert Test Results */
+        vastFuture.thenApply(vastStr -> {
+            Assertions.assertEquals(IAB_EMPTY_VAST_RESPONSE, vastStr);
+            verify(this.mockBidRepository, times(1)).getVast(anyString());
+            return vastStr;
+        });
+
+    }
 }

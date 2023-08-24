@@ -15,6 +15,8 @@ public class TestHelper {
 
     private static final String PANGLE_MINIMUM_PRICE = "pamp";
     private static final String TEST_VAST = "<vast>test</vast>";
+    private static final String MICROSOFT_BID_PART = "BidPart";
+
 
     public static Bid buildPangleBid() {
 
@@ -40,12 +42,45 @@ public class TestHelper {
         return bid;
     }
 
+    public static Bid buildMicrosoftBid() {
+
+        Bid bid = new Bid(1800L);
+        bid.setStatus(BidStatus.VALID.id);
+        bid.setBidRequestId("test-microsoft-bid-request-id");
+        bid.setCurrency("USD");
+        bid.setId("c74d648d-afb2-44f8-95e4-57707b2f0c1f");
+        bid.setPrice(new BigDecimal("1.25"));
+        bid.setAbmUserId(99999L);
+        bid.setPublisherAppId(8033841);
+        bid.setWinUrl("test-win-url");
+        bid.setNetworkId(MICROSOFT_NETWORK_ID);
+        bid.setCustomerEnv("dev");
+
+        Map<String, BidExtValue> ext = new ConcurrentHashMap<>();
+        ext.put(AD_TAG_URI_ID, new BidExtValue(AD_TAG_URI_ID, "test-ad-tag-uri-id"));
+        ext.put(MINIMUM_PRICE, new BidExtValue(MINIMUM_PRICE, bid.getPrice().toString()));
+        ext.put(ABM_PRICE, new BidExtValue(ABM_PRICE, bid.getPrice().toString()));
+        ext.put(MICROSOFT_BID_PART, new BidExtValue(MICROSOFT_BID_PART, "ms"));
+        ext.put(TAG_ADM_HAS_VAST, new BidExtValue(null, "true"));
+        bid.setExtKeyValues(ext);
+        return bid;
+    }
+
     public static NetworkResult buildPangleNetworkResult() {
         NetworkResult networkResult = new NetworkResult();
         networkResult.setName("Pangle");
         networkResult.setDisplayName("Pangle");
         networkResult.setIsEnabled(1);
         networkResult.setExtNetworkId("6");
+        return networkResult;
+    }
+
+    public static NetworkResult buildMicrosoftNetworkResult() {
+        NetworkResult networkResult = new NetworkResult();
+        networkResult.setName("Microsoft");
+        networkResult.setDisplayName("Microsoft");
+        networkResult.setIsEnabled(1);
+        networkResult.setExtNetworkId("9");
         return networkResult;
     }
 

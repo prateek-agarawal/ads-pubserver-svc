@@ -108,14 +108,14 @@ public class VastResource {
                     return xml;
                 }
 
-                if (admHasVast || isPangleNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
+                if (admHasVast || isPangleNetwork(networkId) || isMicrosoftNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
                     String adm = null;
                     if (bid.getExtKeyValues().get(ADM) != null) {
                         adm = bid.getExtKeyValues().get(ADM).getValue();
                         debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
                     }
 
-                    if (isPangleNetwork(networkId)) {
+                    if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId)) {
                         adm = this.bidRepository.getVast(bidCacheKey.getKey());
                     }
 
@@ -190,7 +190,7 @@ public class VastResource {
     }
 
     private boolean isNetworkVastApplicable(String networkName) {
-        return "Amazon".equalsIgnoreCase(networkName) || "Verizon".equalsIgnoreCase(networkName) || isPangleNetwork(networkName);
+        return "Amazon".equalsIgnoreCase(networkName) || "Verizon".equalsIgnoreCase(networkName) || isPangleNetwork(networkName) || isMicrosoftNetwork(networkName);
     }
 
     private boolean isPangleNetwork(String networkName) {
@@ -199,6 +199,14 @@ public class VastResource {
 
     private boolean isPangleNetwork(int networkId) {
         return (PANGLE_NETWORK_ID == networkId);
+    }
+
+    private boolean isMicrosoftNetwork(String networkName) {
+        return MICROSOFT.equalsIgnoreCase(networkName);
+    }
+
+    private boolean isMicrosoftNetwork(int networkId) {
+        return (MICROSOFT_NETWORK_ID == networkId);
     }
 
 }
