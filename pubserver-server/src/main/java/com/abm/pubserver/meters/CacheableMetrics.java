@@ -122,6 +122,12 @@ public class CacheableMetrics implements PubServerMeterApi{
     }
 
     @Override
+    public Counter vastRequestCount(Integer networkId, Integer appId) {
+        return (Counter) map.computeIfAbsent(Objects.hash("vastRequestCount", networkId, appId),
+                k -> meterApi.vastRequestCount(networkId, appId));
+    }
+
+    @Override
     public Sampler vastCallProcessingTime() {
         return (Sampler) map.computeIfAbsent(Objects.hash("vastCallProcessingTime"),
                 k -> meterApi.vastCallProcessingTime());

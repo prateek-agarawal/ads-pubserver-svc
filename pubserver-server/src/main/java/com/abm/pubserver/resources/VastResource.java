@@ -101,6 +101,7 @@ public class VastResource {
 
             try {
                 NetworkResult network = cacheFacade.getNetworkById(networkId);
+                metrics.vastRequestCount(networkId, publisherAppId).incr();
 
                 if (!isNetworkVastApplicable(network.getName())) { // !(amazon,verizon)
                     LOGGER.error("For abmUserId={}, networkId={}, Vast requested for Invalid network ", abmUserId, networkId);
