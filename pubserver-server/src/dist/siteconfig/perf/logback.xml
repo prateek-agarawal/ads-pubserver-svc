@@ -18,7 +18,7 @@
     <logger name="io.netty" level="error"/>
 
     <!-- root logger -->
-    <root level="ERROR">
+    <root level="${ROOT_LOG_LEVEL:-ERROR}">
         <appender-ref ref="STDOUT" />
     </root>
 </configuration>
