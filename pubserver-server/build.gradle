@@ -7,18 +7,19 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.king.gradle:gradle-java-plugins:9.+'
-        classpath 'com.king.buildtools:buildtools-gradle-plugin:10.+'
+        classpath 'com.king.gradle:gradle-java-plugins:11.+'
+        classpath 'com.king.buildtools:buildtools-gradle-plugin:14.+'
     }
 }
 plugins {
     id 'java-library'
     id 'com.king.gradle.application'
+    id "com.google.osdetector" version "1.7.0"
 }
 
 apply plugin: 'com.google.cloud.tools.jib'
 
-jib.from.image = 'gcr.io/abm-build-prod/java/adoptopenjdk:11.0.11_9-jdk-hotspot'
+jib.from.image = 'gcr.io/abm-build-prod/java/eclipse-temurin:17.0.7_7-jdk-jammy-' + osdetector.arch
 jib.from.credHelper = 'gcr'
 jib.from.auth.username = '_json_key'
 jib.from.auth.password = file('keyfile.json').canRead() ? file('keyfile.json').text : ""

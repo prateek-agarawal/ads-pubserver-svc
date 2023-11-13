@@ -10,5 +10,5 @@
    gcpServiceAccount: 'jenkins-ssp@abm-build-prod.iam.gserviceaccount.com',
    vaultTokenCredentialId: 'vault-abm-build-prod-token',
    artifactRegistryProject: 'abm-build-prod',
-   javaVersion: '11'
+   javaVersion: '17'
  )
