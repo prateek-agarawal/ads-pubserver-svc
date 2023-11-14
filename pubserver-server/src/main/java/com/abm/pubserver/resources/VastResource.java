@@ -103,20 +103,20 @@ public class VastResource {
                 NetworkResult network = cacheFacade.getNetworkById(networkId);
                 metrics.vastRequestCount(networkId, publisherAppId).incr();
 
-                if (!isNetworkVastApplicable(network.getName())) { // !(amazon,verizon)
-                    LOGGER.error("For abmUserId={}, networkId={}, Vast requested for Invalid network ", abmUserId, networkId);
-                    metrics.vastFailedResponseCount(networkId, publisherAppId, NETWORK_VAST_NOT_APPLICABLE).incr();
-                    return xml;
-                }
+//                if (!isNetworkVastApplicable(network.getName())) { // !(amazon,verizon)
+//                    LOGGER.error("For abmUserId={}, networkId={}, Vast requested for Invalid network ", abmUserId, networkId);
+//                    metrics.vastFailedResponseCount(networkId, publisherAppId, NETWORK_VAST_NOT_APPLICABLE).incr();
+//                    return xml;
+//                }
 
-                if (admHasVast || isPangleNetwork(networkId) || isMicrosoftNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
+                if (admHasVast || isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
                     String adm = null;
                     if (bid.getExtKeyValues().get(ADM) != null) {
                         adm = bid.getExtKeyValues().get(ADM).getValue();
                         debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
                     }
 
-                    if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId)) {
+                    if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)) {
                         adm = this.bidRepository.getVast(bidCacheKey.getKey());
                     }
 
@@ -208,6 +208,10 @@ public class VastResource {
 
     private boolean isMicrosoftNetwork(int networkId) {
         return (MICROSOFT_NETWORK_ID == networkId);
+    }
+
+    private boolean isTradeDeskNetwork(int networkId) {
+        return (THETRADEDESK_NETWORK_ID == networkId);
     }
 
 }
