@@ -109,14 +109,14 @@ public class VastResource {
 //                    return xml;
 //                }
 
-                if (admHasVast || isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
+                if (admHasVast || isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId) || isMagniteNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
                     String adm = null;
                     if (bid.getExtKeyValues().get(ADM) != null) {
                         adm = bid.getExtKeyValues().get(ADM).getValue();
                         debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
                     }
 
-                    if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)) {
+                    if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId) || isMagniteNetwork(networkId)) {
                         adm = this.bidRepository.getVast(bidCacheKey.getKey());
                     }
 
@@ -214,4 +214,7 @@ public class VastResource {
         return (THETRADEDESK_NETWORK_ID == networkId);
     }
 
+    private boolean isMagniteNetwork(int networkId) {
+        return (MAGNITE_NETWORK_ID == networkId);
+    }
 }
