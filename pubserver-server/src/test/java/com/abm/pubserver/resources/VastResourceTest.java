@@ -212,4 +212,71 @@ public class VastResourceTest {
         });
 
     }
+
+    @Test
+    public void testGetVastSmartclipValidBidCacheExists() throws Exception {
+
+        /* Setup Test Data */
+        CompletableFuture<Bid> bidFuture = CompletableFuture.completedFuture(TestHelper.buildSmartclipBid());
+
+        /* Setup Mock Objects */
+        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(bidFuture);
+        when(mockCacheFacade.getNetworkById(SMARTCLIP_NETWORK_ID)).thenReturn(TestHelper.buildSmartclipNetworkResult());
+        when(mockBidRepository.getVast(anyString())).thenReturn(TestHelper.getTestVast());
+
+        /* Execute Test */
+        CompletableFuture<String> vastFuture = this.vastResource.getVast("test-bid-key");
+
+        /* Assert Test Results */
+        vastFuture.thenApply(vastStr -> {
+            Assertions.assertEquals(TestHelper.getTestVast(), vastStr);
+            verify(this.mockBidRepository, times(1)).getVast(anyString());
+            return vastStr;
+        });
+
+    }
+
+    @Test
+    public void testGetVastSmartclipValidBidCacheMissing() throws Exception {
+
+        /* Setup Test Data */
+
+        /* Setup Mock Objects */
+        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockCacheFacade.getNetworkById(SMARTCLIP_NETWORK_ID)).thenReturn(TestHelper.buildSmartclipNetworkResult());
+        when(mockBidRepository.getVast(anyString())).thenReturn(TestHelper.getEmptyVast());
+
+
+        /* Execute Test */
+        CompletableFuture<String> vastFuture = this.vastResource.getVast("test-bid-key");
+
+        /* Assert Test Results */
+        vastFuture.thenApply(vastStr -> {
+            Assertions.assertEquals(IAB_EMPTY_VAST_RESPONSE, vastStr);
+            verify(this.mockBidRepository, times(1)).getVast(anyString());
+            return vastStr;
+        });
+
+    }
+
+    @Test
+    public void testGetVastSmartclipValidBidCachePresentVastMissingInBigTable() throws Exception {
+
+        /* Setup Test Data */
+
+        /* Setup Mock Objects */
+        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockCacheFacade.getNetworkById(SMARTCLIP_NETWORK_ID)).thenReturn(TestHelper.buildSmartclipNetworkResult());
+
+        /* Execute Test */
+        CompletableFuture<String> vastFuture = this.vastResource.getVast("test-bid-key");
+
+        /* Assert Test Results */
+        vastFuture.thenApply(vastStr -> {
+            Assertions.assertEquals(IAB_EMPTY_VAST_RESPONSE, vastStr);
+            verify(this.mockBidRepository, times(1)).getVast(anyString());
+            return vastStr;
+        });
+
+    }
 }

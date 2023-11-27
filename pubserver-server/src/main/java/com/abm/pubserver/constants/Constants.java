@@ -53,10 +53,12 @@ public final class Constants {
 
     public static final String PANGLE = "Pangle";
     public static final String MICROSOFT = "Microsoft";
+    public static final String SMARTCLIP = "Smartclip";
     public static final int PANGLE_NETWORK_ID = 6;
     public static final int MICROSOFT_NETWORK_ID = 9;
     public static final int THETRADEDESK_NETWORK_ID = 11;
     public static final int MAGNITE_NETWORK_ID = 12;
+    public static final int SMARTCLIP_NETWORK_ID = 14;
 
     public static final String IAB_EMPTY_VAST_RESPONSE = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" +
             "<VAST version=\"4.2\" xsi:schemaLocation=\"vast.xsd\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n" +

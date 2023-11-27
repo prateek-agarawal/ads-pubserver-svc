@@ -109,14 +109,16 @@ public class VastResource {
 //                    return xml;
 //                }
 
-                if (admHasVast || isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId) || isMagniteNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
+                if (admHasVast || isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
+                        || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
                     String adm = null;
                     if (bid.getExtKeyValues().get(ADM) != null) {
                         adm = bid.getExtKeyValues().get(ADM).getValue();
                         debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
                     }
 
-                    if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId) || isMagniteNetwork(networkId)) {
+                    if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
+                            || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) {
                         adm = this.bidRepository.getVast(bidCacheKey.getKey());
                     }
 
@@ -191,7 +193,7 @@ public class VastResource {
     }
 
     private boolean isNetworkVastApplicable(String networkName) {
-        return "Amazon".equalsIgnoreCase(networkName) || "Verizon".equalsIgnoreCase(networkName) || isPangleNetwork(networkName) || isMicrosoftNetwork(networkName);
+        return "Amazon".equalsIgnoreCase(networkName) || "Verizon".equalsIgnoreCase(networkName) || isPangleNetwork(networkName) || isMicrosoftNetwork(networkName) || isSmartclipNetwork(networkName);
     }
 
     private boolean isPangleNetwork(String networkName) {
@@ -216,5 +218,13 @@ public class VastResource {
 
     private boolean isMagniteNetwork(int networkId) {
         return (MAGNITE_NETWORK_ID == networkId);
+    }
+
+    private boolean isSmartclipNetwork(String networkName) {
+        return SMARTCLIP.equalsIgnoreCase(networkName);
+    }
+
+    private boolean isSmartclipNetwork(int networkId) {
+        return (SMARTCLIP_NETWORK_ID == networkId);
     }
 }
