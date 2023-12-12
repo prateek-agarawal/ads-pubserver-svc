@@ -14,6 +14,7 @@ import com.abm.pubserver.meters.CacheableMetrics;
 import com.abm.pubserver.model.vast.enums.VastRequestStatus;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.util.VastFetcher;
+import com.abm.ssp.common.data.bigtable.BidMeta;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.king.constants.EventType;
 import com.king.pflight.config.StaticConfig;
@@ -119,7 +120,10 @@ public class VastResource {
 
                     if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
                             || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) {
-                        adm = this.bidRepository.getVast(bidCacheKey.getKey());
+                        adm = bidRepository.getVast(bidCacheKey.getKey());
+                        if (adm == null) {
+                            adm = bidRepository.getAdm(bidCacheKey.getKey()).get();
+                        }
                     }
 
                     if (adm == null || adm.length() == 0) {

@@ -4,12 +4,17 @@ import com.abm.auction.bid.model.Bid;
 import com.abm.auction.bid.model.BidExtValue;
 import com.abm.auction.bid.model.BidStatus;
 import com.abm.mediation.view.NetworkResult;
+import com.abm.pubserver.meters.CacheableMetrics;
+import com.king.metrics.metering.Counter;
+import com.king.metrics.metering.Sampler;
+import com.king.metrics.metering.Value;
 
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static com.abm.pubserver.constants.Constants.*;
+import static org.mockito.Mockito.mock;
 
 public class TestHelper {
 
@@ -115,6 +120,20 @@ public class TestHelper {
         networkResult.setIsEnabled(1);
         networkResult.setExtNetworkId("14");
         return networkResult;
+    }
+
+    public static CacheableMetrics mockMetrics() {
+        return mock(CacheableMetrics.class, invocation -> {
+            if (Counter.class.equals(invocation.getMethod().getReturnType())) {
+                return mock(Counter.class);
+            } else if (Sampler.class.equals(invocation.getMethod().getReturnType())) {
+                return mock(Sampler.class);
+            } else if (Value.class.equals(invocation.getMethod().getReturnType())) {
+                return mock(Value.class);
+            } else {
+                throw new IllegalArgumentException("Return type " + invocation.getMethod().getReturnType() + " is not supported for mocked metrics");
+            }
+        });
     }
 
     public static String getTestVast() {

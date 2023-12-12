@@ -39,7 +39,6 @@ import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshServiceImpl;
 import com.abm.pubserver.service.UserstoreService;
 import com.abm.pubserver.tracking.TrackingGrpcClientManager;
-import com.abm.ssp.common.data.bigtable.client.SspBigtableDataClient;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.google.api.gax.grpc.InstantiatingGrpcChannelProvider;
 import com.google.api.gax.rpc.TransportChannelProvider;
@@ -165,14 +164,8 @@ public class AdsPubServerInjectorModule extends AbstractModule {
 
     @Provides
     @Singleton
-    public SspBigtableDataClient getBidDataClient(
-            TransportChannelProvider channelProvider) {
-        return new SspBigtableDataClient(channelProvider, ABM_BID_TABLE_NAME_PREFIX);
-    }
-
-    @Provides
-    @Singleton
-    public BidRepository getBidRepository(SspBigtableDataClient sspBigtableDataClient) {
-        return new BidRepository(sspBigtableDataClient);
+    public BidRepository getBidRepository(TransportChannelProvider transportChannelProvider,
+                                          StaticConfig staticConfig) {
+        return new BidRepository(transportChannelProvider, staticConfig);
     }
 }
