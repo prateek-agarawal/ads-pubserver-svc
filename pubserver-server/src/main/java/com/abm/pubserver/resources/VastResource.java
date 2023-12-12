@@ -120,10 +120,7 @@ public class VastResource {
 
                     if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
                             || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) {
-                        adm = bidRepository.getVast(bidCacheKey.getKey());
-                        if (adm == null) {
-                            adm = bidRepository.getAdm(bidCacheKey.getKey()).get();
-                        }
+                        adm = bidRepository.getAdm(bidCacheKey.getKey()).get();
                     }
 
                     if (adm == null || adm.length() == 0) {
