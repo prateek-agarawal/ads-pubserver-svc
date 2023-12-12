@@ -59,5 +59,31 @@ public interface PubServerMeterApi {
 
     Counter userstoreNRTInvalidRequestCount();
 
-    Counter userStoreNRTUpdateFailureCount(@Name("exception") String status,@Name("appId") Integer appId);
+    Counter userStoreNRTUpdateFailureCount(@Name("exception") String status, @Name("appId") Integer appId);
+
+    //grpc tracking events counts
+    Counter grpcTrackingSvcCallCount(@Name("env") String env);
+
+    Counter grpcTrackingSvcSuccessCallCount(@Name("env") String env);
+
+    Counter grpcTrackingSvcFailedCallCount(@Name("env") String env);
+
+    Counter grpcTrackingSvcExceptionResponseCallCount(@Name("env") String env);
+
+    Counter grpcTrackingSvcNullResponseCallCount(@Name("env") String env);
+
+    Counter grpcTrackingCallCount(@Name("api") String apiName, @Name("apiVersion") String apiVersion,
+                                  @Name("env") String env);
+
+    Counter grpcTrackingSuccessCallCount(@Name("api") String apiName, @Name("apiVersion") String apiVersion,
+                                         @Name("env") String env);
+
+    Counter grpcTrackingFailedCallCount(@Name("api") String apiName, @Name("apiVersion") String apiVersion,
+                                        @Name("env") String env);
+
+    Counter grpcTrackingExceptionResponseCallCount(@Name("api") String apiName, @Name("apiVersion") String apiVersion,
+                                                   @Name("env") String env);
+
+    Counter grpcTrackingNullResponseCallCount(@Name("api") String apiName, @Name("apiVersion") String apiVersion,
+                                              @Name("env") String env);
 }

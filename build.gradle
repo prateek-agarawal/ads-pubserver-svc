@@ -29,6 +29,7 @@ ext {
     lombokVersion = '1.18.28'
     kingConstantsVersion = '10.1550.0'
     abmsspCommonsVersion = '1.3.1'
+    eventTrackingClientVersion = '0.0.36'
 }
 
 allprojects {

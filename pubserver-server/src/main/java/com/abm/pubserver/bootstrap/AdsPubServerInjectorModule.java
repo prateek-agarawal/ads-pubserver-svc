@@ -38,6 +38,7 @@ import com.abm.pubserver.scheduler.service.BeaconConfigRefreshServiceImpl;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshServiceImpl;
 import com.abm.pubserver.service.UserstoreService;
+import com.abm.pubserver.tracking.TrackingGrpcClientManager;
 import com.abm.ssp.common.data.bigtable.client.SspBigtableDataClient;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.google.api.gax.grpc.InstantiatingGrpcChannelProvider;
@@ -65,7 +66,7 @@ public class AdsPubServerInjectorModule extends AbstractModule {
     private final DatadogConfig datadogConfig;
     private final RedisClusterConfig redisClusterConfig;
 
-    private static final String  ABM_BID_TABLE_NAME_PREFIX = "abm-bid";
+    private static final String ABM_BID_TABLE_NAME_PREFIX = "abm-bid";
 
     @Override
     protected void configure() {
@@ -98,6 +99,9 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         bind(CacheManager.class).to(CacheManagerImpl.class).in(Singleton.class);
 
         bind(UserstoreService.class).in(Singleton.class);
+
+        // Grpc tracking manager
+        bind(TrackingGrpcClientManager.class).in(Singleton.class);
     }
 
     private String getGCSPathIdentifier(String environment) {
@@ -139,7 +143,7 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         }
         log.debug("statsd hostname {}", hostName);
         return new NonBlockingStatsDClient(datadogConfig.getPrefix(), hostName, port,
-            datadogConfig.getConstantTags(), datadogConfig.getErrorHandler());
+                datadogConfig.getConstantTags(), datadogConfig.getErrorHandler());
     }
 
     @Provides
@@ -152,10 +156,10 @@ public class AdsPubServerInjectorModule extends AbstractModule {
     @Singleton
     public TransportChannelProvider getGrpcChannelProvider() {
         InstantiatingGrpcChannelProvider.Builder transportProvider = BigtableStubSettings.defaultGrpcTransportProviderBuilder()
-            .setPoolSize(32)
-            .setMaxInboundMessageSize(256 * 1024 * 1024)
-            .setKeepAliveTime(Duration.ofSeconds(30)) // sends ping in this interval
-            .setKeepAliveTimeout(Duration.ofSeconds(10));
+                .setPoolSize(32)
+                .setMaxInboundMessageSize(256 * 1024 * 1024)
+                .setKeepAliveTime(Duration.ofSeconds(30)) // sends ping in this interval
+                .setKeepAliveTimeout(Duration.ofSeconds(10));
         return transportProvider.build();
     }
 

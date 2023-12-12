@@ -157,7 +157,8 @@ public class VastResource {
                 status = VastRequestStatus.FAIL.code;
                 xml = constructEmptyVast();
             }
-            sendVastRequestEvent(abmUserId, vastAdTagUrid, publisherAppId, status, bid.getCustomerEnv());
+            // Per a conversation with Nagesh, not needed
+            //sendVastRequestEvent(abmUserId, vastAdTagUrid, publisherAppId, status, bid.getCustomerEnv());
 
             debug("For abmUserId={},Response VAST xml returned : {} ", xml);
             return xml;

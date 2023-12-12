@@ -17,6 +17,10 @@ plugins {
     id "com.google.osdetector" version "1.7.0"
 }
 
+import org.gradle.internal.os.OperatingSystem
+
+OperatingSystem os = OperatingSystem.current();
+
 apply plugin: 'com.google.cloud.tools.jib'
 
 jib.from.image = 'gcr.io/abm-build-prod/java/eclipse-temurin:17.0.7_7-jdk-jammy-' + osdetector.arch
@@ -78,6 +82,20 @@ dependencies {
     implementation 'com.abm.grpc.common:ads-grpc-common:0.4.5'
     implementation 'com.abm.dit-shared:protobuf-utils:0.0.0-proto-utils'
     implementation 'com.abm.dit-shared:configs:0.0.0'
+
+    // gRPC event tracking
+    implementation "com.abm.grpc.common:ads-grpc-common:0.4.5"
+
+    implementation "com.abm.ads.event.tracking:ads-event-tracking-client:$eventTrackingClientVersion"
+    implementation "com.abm.ads.event.tracking:event-data:$eventTrackingClientVersion"
+
+    if (os.isMacOsX()) {
+        if (System.getProperty("os.arch") == "aarch64") {
+            implementation "io.netty:netty-tcnative-boringssl-static:2.0.54.Final:osx-aarch_64"
+        } else {
+            implementation "io.netty:netty-tcnative-boringssl-static:2.0.53.Final:osx-x86_64"
+        }
+    }
 
     runtimeOnly 'com.king.pflight:pflight-core'
     runtimeOnly 'com.king.pflight:pflight-http-server-netty'
