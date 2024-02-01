@@ -129,6 +129,7 @@ public class VastResource {
                         status = VastRequestStatus.FAIL.code;
                     } else {
                         xml = adm;
+                        xml = xml.replace("\\\"", "\"");
                         xml = xml.replace(AUCTION_PRICE_MACRO, bid.getPrice().toString());
                         metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
                     }
