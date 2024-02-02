@@ -16,6 +16,7 @@ import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.util.VastFetcher;
 import com.abm.ssp.common.data.bigtable.BidMeta;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
+import com.fasterxml.jackson.core.io.CharTypes;
 import com.king.constants.EventType;
 import com.king.pflight.config.StaticConfig;
 import com.king.pflight.core.util.TimeProvider;
@@ -30,6 +31,9 @@ import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
+import java.nio.ByteBuffer;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -128,8 +132,8 @@ public class VastResource {
                         metrics.vastFailedResponseCount(networkId, publisherAppId, NO_ADM_FOUND).incr();
                         status = VastRequestStatus.FAIL.code;
                     } else {
-                        xml = adm;
-                        xml = xml.replace("\\\"", "\"");
+                        ByteBuffer vastByteBuffer = ByteBuffer.wrap(adm.getBytes(StandardCharsets.UTF_8));
+                        xml = decodeBuffer(vastByteBuffer);
                         xml = xml.replace(AUCTION_PRICE_MACRO, bid.getPrice().toString());
                         metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
                     }
@@ -229,5 +233,66 @@ public class VastResource {
 
     private boolean isSmartclipNetwork(int networkId) {
         return (SMARTCLIP_NETWORK_ID == networkId);
+    }
+
+    public static String decodeBuffer(ByteBuffer buffer) {
+        int length = buffer.limit() - buffer.position();
+        int offset = buffer.position();
+        char[] chars = new char[length];
+        int index = 0;
+        for (int i = 0; i < length; i++) {
+            char c = (char) buffer.get(offset + i);
+            if (c != '\\') {
+                chars[index++] = c;
+            } else {
+                if (++i > length - 1) {
+                    throw new IllegalArgumentException("Invalid escaping, end of string after '\\'");
+                }
+                c = (char) buffer.get(offset + i);
+                switch (c) {
+                    // First, ones that are mapped
+                    case 'b':
+                        chars[index++] = '\b';
+                        continue;
+                    case 't':
+                        chars[index++] = '\t';
+                        continue;
+                    case 'n':
+                        chars[index++] = '\n';
+                        continue;
+                    case 'f':
+                        chars[index++] = '\f';
+                        continue;
+                    case 'r':
+                        chars[index++] = '\r';
+                        continue;
+                        // And these are to be returned as they are
+                    case '"':
+                    case '/':
+                    case '\\':
+                        chars[index++] = c;
+                        continue;
+                    case 'u': {
+                        int value = 0;
+                        for (int j = 0; j < 4; ++j) {
+                            if (++i >= length) {
+                                throw new IllegalArgumentException("Invalid hex escaping");
+                            }
+                            int ch = buffer.get(offset + i);
+                            int digit = CharTypes.charToHex(ch);
+                            if (digit < 0) {
+                                throw new IllegalArgumentException("Unexpected a hex-digit for character escape sequence '" + (ch & 0xFF) + "'");
+                            }
+                            value = (value << 4) | digit;
+                        }
+                        chars[index++] = (char) value;
+                        break;
+                    }
+                    default:
+                        throw new IllegalArgumentException("Error decoding escaped character '" + c + "'");
+                }
+            }
+        }
+        return new String(chars, 0, index);
     }
 }
