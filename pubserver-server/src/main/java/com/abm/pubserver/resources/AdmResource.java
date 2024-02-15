@@ -10,9 +10,12 @@ import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
 
 import static com.abm.pubserver.constants.Constants.ADM_API_METER_NAME;
+import static com.abm.pubserver.resources.VastResource.decodeBuffer;
 
 /**
  * Created by oleg.zhmak on 08.08.2023.
@@ -35,9 +38,15 @@ public class AdmResource {
     @GET
     public CompletableFuture<String> getAdm(@QueryParam("key") String key) {
         metrics.apiRequestCount(ADM_API_METER_NAME).incr();
-        return bidRepository.getAdm(key).exceptionally(ex -> {
-            metrics.failResponseCount(ADM_API_METER_NAME).incr();
-            log.warn("Error getting adm, key:{}", key, ex);
+        return bidRepository.getAdm(key).handle((resp, ex) -> {
+            if (resp != null) {
+                ByteBuffer admByteBuffer = ByteBuffer.wrap(resp.getBytes(StandardCharsets.UTF_8));
+                return decodeBuffer(admByteBuffer);
+            }
+            if (ex != null) {
+                metrics.failResponseCount(ADM_API_METER_NAME).incr();
+                log.warn("Error getting adm, key:{}", key, ex);
+            }
             return "";
         });
     }
