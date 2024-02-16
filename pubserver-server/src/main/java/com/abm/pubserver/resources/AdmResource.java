@@ -41,7 +41,9 @@ public class AdmResource {
         return bidRepository.getAdm(key).handle((resp, ex) -> {
             if (resp != null) {
                 ByteBuffer admByteBuffer = ByteBuffer.wrap(resp.getBytes(StandardCharsets.UTF_8));
-                return decodeBuffer(admByteBuffer);
+                String decodedAdm = decodeBuffer(admByteBuffer);
+                log.debug("Retrieved decoded adm from repository: {}", decodedAdm);
+                return decodedAdm;
             }
             if (ex != null) {
                 metrics.failResponseCount(ADM_API_METER_NAME).incr();
