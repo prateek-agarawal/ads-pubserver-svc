@@ -3,7 +3,7 @@ package com.abm.pubserver.resources;
 import com.abm.auction.bid.cache.BidCache;
 import com.abm.auction.bid.model.Bid;
 import com.abm.auction.bid.model.BidCacheKey;
-import com.abm.auction.bid.model.BidExtValue;
+import com.abm.auction.bid.model.BidKeyValue;
 import com.abm.mediation.view.NetworkResult;
 import com.abm.pubserver.bridgesvc.EventTrackingRequest;
 import com.abm.pubserver.bridgesvc.PubServerEventTracker;
@@ -14,7 +14,6 @@ import com.abm.pubserver.meters.CacheableMetrics;
 import com.abm.pubserver.model.vast.enums.VastRequestStatus;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.util.VastFetcher;
-import com.abm.ssp.common.data.bigtable.BidMeta;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.fasterxml.jackson.core.io.CharTypes;
 import com.king.constants.EventType;
@@ -32,7 +31,6 @@ import javax.ws.rs.core.MediaType;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import java.nio.ByteBuffer;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -96,7 +94,7 @@ public class VastResource {
             debug("For adTagUrid {}, received bid {}, ", vastAdTagUrid, bid);
 
             boolean admHasVast = Optional.ofNullable(bid.getExtKeyValues().get(TAG_ADM_HAS_VAST))
-                    .map(BidExtValue::getValue)
+                    .map(BidKeyValue::getValue)
                     .map(Boolean::parseBoolean)
                     .orElse(false);
 
@@ -152,7 +150,9 @@ public class VastResource {
                         LOGGER.debug("For abmUserId={}, adTagUrid={}, networkId={}, call returned Vast={}, ", abmUserId, vastAdTagUrid, networkId, xml);
                     }
                 }
-                long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millsecs
+                bid.setLoaded(true);
+                bidCache.setBid(bidCacheKey, bid);
+                long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millisecond
                 metrics.vastCallProcessingTime().sample(vastCallEnd);
                 if (vastCallEnd > adsPubServerConfig.getVastProcessingOutlierTimeout()) {
                     metrics.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR).incr();

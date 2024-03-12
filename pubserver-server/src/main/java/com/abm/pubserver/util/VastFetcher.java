@@ -1,7 +1,7 @@
 package com.abm.pubserver.util;
 
 import com.abm.auction.bid.model.Bid;
-import com.abm.auction.bid.model.BidExtValue;
+import com.abm.auction.bid.model.BidKeyValue;
 import com.abm.mediation.view.NetworkResult;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.DefaultHttpConfig;
@@ -152,7 +152,7 @@ public class VastFetcher {
                 if (StringUtils.isNotEmpty(adTagUri)) {
                     while (matcher.find()) {
                         String matchedKey = matcher.group(2);
-                        BidExtValue extValue = bid.getExtKeyValues().get(matchedKey);
+                        BidKeyValue extValue = bid.getExtKeyValues().get(matchedKey);
                         if (matchedKey.length() > 0 && extValue != null) {
                             adTagUri = adTagUri.replace("${" + matchedKey + "}", extValue.getValue());
                         } else {
@@ -217,12 +217,12 @@ public class VastFetcher {
         }
     }
 
-    private static void expandBidExtDebugLogging(String adTagUri, Map<String, BidExtValue> bidExt, Bid bid) {
+    private static void expandBidExtDebugLogging(String adTagUri, Map<String, BidKeyValue> bidExt, Bid bid) {
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug("dsKey VAST_TAG_URI String extracted {} from bidExt {}, ", adTagUri, bidExt);
             if (bidExt != null) {
                 StringBuilder bidExtKeysValuesBuilder = new StringBuilder();
-                for (Map.Entry<String, BidExtValue> entry : bidExt.entrySet()) {
+                for (Map.Entry<String, BidKeyValue> entry : bidExt.entrySet()) {
                     bidExtKeysValuesBuilder.append("<").append(entry.getKey()).append("-").append(entry.getValue()).append(">");
                 }
                 LOGGER.debug("For abmUserId={}, networkId={}, extracting bid ext in <keys-values> form ={} from bid={}", bid.getAbmUserId(), bid.getNetworkId(), bidExtKeysValuesBuilder.toString(), bid);

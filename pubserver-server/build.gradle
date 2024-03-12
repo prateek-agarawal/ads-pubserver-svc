@@ -54,7 +54,7 @@ dependencies {
     implementation 'com.king.constants:king-constants'
     implementation 'com.abm.commons:abm-commons-pflight-module:1.0.5'
     implementation 'com.abm.ssp.common:mediation-manager-views:0.2.1'
-    implementation "com.abm.auction:auction-svc-shared:2.16.0"
+    implementation "com.abm.auction:auction-svc-shared:2.73.0"
     implementation "com.abm.ssp.common:commons-ssp-cache:$abmsspCommonsVersion"
     implementation "com.abm.ssp.common:commons-ssp-data:$abmsspCommonsVersion"
 

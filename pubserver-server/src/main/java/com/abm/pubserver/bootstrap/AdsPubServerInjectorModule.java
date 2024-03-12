@@ -1,7 +1,7 @@
 package com.abm.pubserver.bootstrap;
 
 import com.abm.auction.bid.cache.BidCache;
-import com.abm.auction.bid.cache.BidCacheImplV2;
+import com.abm.auction.bid.cache.BidCacheImpl;
 import com.abm.mediation.cache.CacheManager;
 import com.abm.mediation.cache.CacheManagerImpl;
 import com.abm.mediation.cache.CacheMeterApi;
@@ -77,9 +77,9 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         bind(PubServerScheduler.class).in(Singleton.class);
         bind(CacheableMetrics.class).in(Singleton.class);
 
-        bind(BidCache.class).to(BidCacheImplV2.class).in(Singleton.class);
         bind(BeaconCache.class).in(Singleton.class);
         bind(AppSetupCache.class).in(Singleton.class);
+        bind(BidCache.class).to(BidCacheImpl.class).in(Singleton.class);
         bind(NetworkCache.class).in(Singleton.class);
         bind(CacheFacade.class).to(CacheFacadeImpl.class).in(Singleton.class);
 
