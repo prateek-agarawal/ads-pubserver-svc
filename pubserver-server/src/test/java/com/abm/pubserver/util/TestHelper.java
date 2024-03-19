@@ -26,10 +26,10 @@ public class TestHelper {
 
     public static Bid buildPangleBid() {
 
-        Bid bid = new Bid(1800L, BidStatus.VALID, BidSource.CACHE, PANGLE_NETWORK_ID);
+        Bid bid = new Bid(BidStatus.VALID, BidSource.CACHE, PANGLE_NETWORK_ID, System.currentTimeMillis() + 1800L * 1000);
         bid.setBidRequestId("test-pangle-bid-request-id");
         bid.setCurrency("USD");
-        bid.setId("c74d648d-afb2-44f8-95e4-57707b2f0c1f");
+        bid.setImpId("c74d648d-afb2-44f8-95e4-57707b2f0c1f");
         bid.setPrice(new BigDecimal("1.25"));
         bid.setAbmUserId(99999L);
         bid.setPublisherAppId(8033841);
@@ -48,10 +48,10 @@ public class TestHelper {
 
     public static Bid buildMicrosoftBid() {
 
-        Bid bid = new Bid(1800L, BidStatus.VALID, BidSource.CACHE, MICROSOFT_NETWORK_ID);
+        Bid bid = new Bid(BidStatus.VALID, BidSource.CACHE, MICROSOFT_NETWORK_ID, System.currentTimeMillis() + 1800L * 1000);
         bid.setBidRequestId("test-microsoft-bid-request-id");
         bid.setCurrency("USD");
-        bid.setId("c74d648d-afb2-44f8-95e4-57707b2f0c1f");
+        bid.setImpId("c74d648d-afb2-44f8-95e4-57707b2f0c1f");
         bid.setPrice(new BigDecimal("1.25"));
         bid.setAbmUserId(99999L);
         bid.setPublisherAppId(8033841);
@@ -70,10 +70,10 @@ public class TestHelper {
 
     public static Bid buildSmartclipBid() {
 
-        Bid bid = new Bid(1800L, BidStatus.VALID, BidSource.CACHE, SMARTCLIP_NETWORK_ID);
+        Bid bid = new Bid(BidStatus.VALID, BidSource.CACHE, SMARTCLIP_NETWORK_ID, System.currentTimeMillis() + 1800L * 1000);
         bid.setBidRequestId("test-smartclip-bid-request-id");
         bid.setCurrency("USD");
-        bid.setId("c74d648d-afb2-44f8-95e4-57707b2f0c1f");
+        bid.setImpId("c74d648d-afb2-44f8-95e4-57707b2f0c1f");
         bid.setPrice(new BigDecimal("1.25"));
         bid.setAbmUserId(99999L);
         bid.setPublisherAppId(8033841);
