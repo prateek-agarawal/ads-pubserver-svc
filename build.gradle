@@ -26,9 +26,9 @@ def allTestCoverageFile = "$buildDir/jacoco/allTestCoverage.exec"
 
 ext {
     pFlightVersion = '15.8.0'
-    lombokVersion = '1.18.28'
+    lombokVersion = '1.18.30'
     kingConstantsVersion = '10.1550.0'
-    abmsspCommonsVersion = '1.9.0'
+    abmSspCommonsVersion = '1.10.0'
     eventTrackingClientVersion = '0.0.36'
 }
 
@@ -42,6 +42,17 @@ allprojects {
     repositories {
         kingRepo()
         kingRelease()
+    }
+
+    configurations.all {
+        // Refresh often
+        resolutionStrategy.cacheDynamicVersionsFor 0, 'seconds'
+        // Only logback and bridge from log4j -> slf4j
+        exclude module: 'log4j'
+        // We use Logback
+        exclude group: 'org.slf4j', module: 'slf4j-log4j12'
+        // We use direct Netty to share EventLoopGroup, no shading
+        exclude group: 'io.grpc', module: 'grpc-netty-shaded'
     }
 
     plugins.withType(JavaPlugin) {

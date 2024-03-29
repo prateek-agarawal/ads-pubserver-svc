@@ -86,4 +86,8 @@ public interface PubServerMeterApi {
 
     Counter grpcTrackingNullResponseCallCount(@Name("api") String apiName, @Name("apiVersion") String apiVersion,
                                               @Name("env") String env);
+
+    Counter spannerOperationCount(@Name("network") String networkName, @Name("op") String operation, @Name("status") String status);
+
+    Sampler spannerOperationProcessingTime(@Name("network") String network, @Name("op") String operation);
 }

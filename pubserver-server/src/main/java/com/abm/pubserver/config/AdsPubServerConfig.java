@@ -24,11 +24,14 @@ public class AdsPubServerConfig {
 
     private String medConfCronExpression;
 
+    private String spannerEvictionCronExpression;
+
     private int vastProcessingOutlierTimeout;
 
     private String vastUsingUrlOn; //Should vast be fetched using url or generate vast wrapper
 
     private String vastFromMockServerOn; //Should vast be fetched from mock server or external server
+    private BidMetaStorage[] readBidMetaFrom;
 
 
     public int getExternalPort() {
@@ -65,8 +68,16 @@ public class AdsPubServerConfig {
         return medConfCronExpression;
     }
 
+    public String getSpannerEvictionCronExpression() {
+        return spannerEvictionCronExpression;
+    }
+
     public int getVastProcessingOutlierTimeout() {
         return vastProcessingOutlierTimeout;
+    }
+
+    public BidMetaStorage[] getReadBidMetaFrom() {
+        return readBidMetaFrom;
     }
 
     public Environment getParsedEnvironment() {

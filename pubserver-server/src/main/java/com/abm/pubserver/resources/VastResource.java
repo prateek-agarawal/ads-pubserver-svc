@@ -5,22 +5,20 @@ import com.abm.auction.bid.model.Bid;
 import com.abm.auction.bid.model.BidCacheKey;
 import com.abm.auction.bid.model.BidKeyValue;
 import com.abm.mediation.view.NetworkResult;
-import com.abm.pubserver.bridgesvc.EventTrackingRequest;
-import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.config.AdsPubServerConfig;
+import com.abm.pubserver.config.BidMetaStorage;
 import com.abm.pubserver.config.DefaultHttpConfig;
 import com.abm.pubserver.meters.CacheableMetrics;
-import com.abm.pubserver.model.vast.enums.VastRequestStatus;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.util.VastFetcher;
+import com.abm.ssp.common.data.bigtable.BidMeta;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
+import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
 import com.fasterxml.jackson.core.io.CharTypes;
-import com.king.constants.EventType;
 import com.king.pflight.config.StaticConfig;
 import com.king.pflight.core.util.TimeProvider;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
 import javax.ws.rs.GET;
@@ -35,38 +33,42 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
+import static com.abm.auction.bid.model.BidSource.CACHE;
+import static com.abm.auction.bid.model.BidStatus.ERROR;
 import static com.abm.pubserver.constants.Constants.*;
 
+@Slf4j
 @Path("/v1/vast")
 @Produces(MediaType.APPLICATION_XML)
 @XmlAccessorType(XmlAccessType.FIELD)
 public class VastResource {
-    private static final Logger LOGGER = LoggerFactory.getLogger(VastResource.class);
 
     private BidCache bidCache;
     private CacheFacade cacheFacade;
-    private PubServerEventTracker trackingManager;
     private TimeProvider timeProvider;
     private final AsyncHttpFetcherProvider provider;
     private DefaultHttpConfig httpConfig;
     private AdsPubServerConfig adsPubServerConfig;
     private final CacheableMetrics metrics;
     private final BidRepository bidRepository;
+    private final SpannerRepository spannerRepository;
 
     @Inject
-    public VastResource(BidCache bidCache, CacheFacade cacheFacade,
-                        CacheableMetrics metrics, TimeProvider timeProvider,
-                        PubServerEventTracker trackingManager,
+    public VastResource(BidCache bidCache,
+                        CacheFacade cacheFacade,
+                        CacheableMetrics metrics,
+                        TimeProvider timeProvider,
                         AsyncHttpFetcherProvider provider,
                         BidRepository bidRepository,
+                        SpannerRepository spannerRepository,
                         StaticConfig staticConfig) {
         this.metrics = metrics;
         this.bidCache = bidCache;
         this.cacheFacade = cacheFacade;
-        this.trackingManager = trackingManager;
         this.timeProvider = timeProvider;
         this.provider = provider;
         this.bidRepository = bidRepository;
+        this.spannerRepository = spannerRepository;
         this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);
         this.httpConfig = staticConfig.get("httpconfig.amazon", DefaultHttpConfig.class);
         httpConfig.setName("amazon");
@@ -85,13 +87,12 @@ public class VastResource {
 
         return cachedBid.thenApplyAsync(bid -> {
             String xml = constructEmptyVast();
-            int status = VastRequestStatus.SUCCESS.code;
 
             if (bid == null || System.currentTimeMillis() > bid.getExpireTimestamp()) {
                 metrics.vastFailedResponseCount(-1, -1, NO_BID_FOUND).incr();
                 return xml;
             }
-            debug("For adTagUrid {}, received bid {}, ", vastAdTagUrid, bid);
+            log.debug("For adTagUrid {}, received bid {}, ", vastAdTagUrid, bid);
 
             boolean admHasVast = Optional.ofNullable(bid.getExtKeyValues().get(TAG_ADM_HAS_VAST))
                     .map(BidKeyValue::getValue)
@@ -106,29 +107,22 @@ public class VastResource {
                 NetworkResult network = cacheFacade.getNetworkById(networkId);
                 metrics.vastRequestCount(networkId, publisherAppId).incr();
 
-//                if (!isNetworkVastApplicable(network.getName())) { // !(amazon,verizon)
-//                    LOGGER.error("For abmUserId={}, networkId={}, Vast requested for Invalid network ", abmUserId, networkId);
-//                    metrics.vastFailedResponseCount(networkId, publisherAppId, NETWORK_VAST_NOT_APPLICABLE).incr();
-//                    return xml;
-//                }
-
                 if (admHasVast || isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
                         || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
                     String adm = null;
                     if (bid.getExtKeyValues().get(ADM) != null) {
                         adm = bid.getExtKeyValues().get(ADM).getValue();
-                        debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
+                        log.debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
                     }
 
                     if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
                             || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) {
-                        adm = bidRepository.getAdm(bidCacheKey.getKey()).get();
+                        adm = loadAdm(bidCacheKey.getKey(), bid).get();
                     }
 
                     if (adm == null || adm.length() == 0) {
-                        LOGGER.warn("No ADM due to developer error");
+                        log.warn("No ADM due to developer error");
                         metrics.vastFailedResponseCount(networkId, publisherAppId, NO_ADM_FOUND).incr();
-                        status = VastRequestStatus.FAIL.code;
                     } else {
                         ByteBuffer vastByteBuffer = ByteBuffer.wrap(adm.getBytes(StandardCharsets.UTF_8));
                         xml = decodeBuffer(vastByteBuffer);
@@ -141,14 +135,11 @@ public class VastResource {
 
                     if (xml == null || xml.length() == 0) {
                         metrics.vastFailedResponseCount(networkId, publisherAppId, INTERNAL_MARSHALLING_ERROR).incr();
-                        status = VastRequestStatus.FAIL.code;
                         xml = constructEmptyVast();
                     } else {
                         metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
                     }
-                    if (LOGGER.isDebugEnabled()) {
-                        LOGGER.debug("For abmUserId={}, adTagUrid={}, networkId={}, call returned Vast={}, ", abmUserId, vastAdTagUrid, networkId, xml);
-                    }
+                    log.debug("For abmUserId={}, adTagUrid={}, networkId={}, call returned Vast={}, ", abmUserId, vastAdTagUrid, networkId, xml);
                 }
                 bid.setLoaded(true);
                 bidCache.setBid(bidCacheKey, bid);
@@ -158,15 +149,12 @@ public class VastResource {
                     metrics.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR).incr();
                 }
             } catch (Exception e) {
-                LOGGER.error("For abmUserId=" + abmUserId + ", networkId=" + networkId + String.format(" -- Error building a valid Vast: %s", e), e);
+                log.error("For abmUserId=" + abmUserId + ", networkId=" + networkId + String.format(" -- Error building a valid Vast: %s", e), e);
                 metrics.vastFailedResponseCount(networkId, publisherAppId, INTERNAL_RUNTIME_ERROR).incr();
-                status = VastRequestStatus.FAIL.code;
                 xml = constructEmptyVast();
             }
-            // Per a conversation with Nagesh, not needed
-            //sendVastRequestEvent(abmUserId, vastAdTagUrid, publisherAppId, status, bid.getCustomerEnv());
 
-            debug("For abmUserId={},Response VAST xml returned : {} ", xml);
+            log.debug("For abmUserId={},Response VAST xml returned : {} ", abmUserId, xml);
             return xml;
 
         }).exceptionally(ex -> {
@@ -177,30 +165,6 @@ public class VastResource {
 
     private String constructEmptyVast() {
         return IAB_EMPTY_VAST_RESPONSE;
-    }
-
-
-    private void sendVastRequestEvent(Long userId, String adTagUriId, Integer publisherAppId, int status, String customerEnv) {
-        EventTrackingRequest trackRequest = new EventTrackingRequest(customerEnv);
-        trackRequest.publisherAppId = publisherAppId;
-        trackRequest.eventType = EventType.KnnAdMediationVastRequest1;
-        trackRequest.eventParams = EventType.KnnAdMediationVastRequest1(userId, adTagUriId, String.valueOf(status));
-
-        trackingManager.submitTrackingRequest(trackRequest);
-
-        if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug("Logged VAST request Event for PublisherAppId [{}] and eventParams [{}]", trackRequest.publisherAppId, trackRequest.eventParams);
-        }
-    }
-
-    private void debug(String baseMessage, Object... messages) {
-        if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug(baseMessage, messages);
-        }
-    }
-
-    private boolean isNetworkVastApplicable(String networkName) {
-        return "Amazon".equalsIgnoreCase(networkName) || "Verizon".equalsIgnoreCase(networkName) || isPangleNetwork(networkName) || isMicrosoftNetwork(networkName) || isSmartclipNetwork(networkName);
     }
 
     private boolean isPangleNetwork(String networkName) {
@@ -233,6 +197,39 @@ public class VastResource {
 
     private boolean isSmartclipNetwork(int networkId) {
         return (SMARTCLIP_NETWORK_ID == networkId);
+    }
+
+    public CompletableFuture<String> loadAdm(String bidCacheKey, Bid bid) {
+        CompletableFuture<BidMeta> future = CompletableFuture.completedFuture(null);
+        for (BidMetaStorage bidMetaStorage : adsPubServerConfig.getReadBidMetaFrom()) {
+            if (bidMetaStorage == BidMetaStorage.SPANNER && bid.isSavedInSpanner() && bid.getAuctionId() != null && bid.getNetworkId() != null) {
+                future = future.thenCompose(bidMeta -> {
+                    if (bidMeta == null) {
+                        long startTime = System.nanoTime();
+                        metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "read").incr();
+                        return spannerRepository.getBidMeta(bid.getAuctionId(), bid.getNetworkId()).handle((result, ex) -> {
+                            metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "success").incr();
+                            metrics.spannerOperationProcessingTime(bid.getNetworkId().toString(), "read").sample(System.nanoTime() - startTime);
+                            return result;
+                        });
+                    }
+                    return CompletableFuture.completedFuture(bidMeta);
+                });
+            } else if (bidMetaStorage == BidMetaStorage.BIGTABLE) {
+                future = future.thenCompose(bidMeta -> {
+                    if (bidMeta == null) {
+                        return bidRepository.getBidMeta(bidCacheKey).handle((result, ex) -> result);
+                    }
+                    return CompletableFuture.completedFuture(bidMeta);
+                });
+            }
+        }
+        return future.thenApply(bidMeta -> {
+            if (bidMeta != null) {
+                return StandardCharsets.UTF_8.decode(bidMeta.getAdm()).toString();
+            }
+            return null;
+        });
     }
 
     public static String decodeBuffer(ByteBuffer buffer) {

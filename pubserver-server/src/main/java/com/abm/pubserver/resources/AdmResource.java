@@ -1,7 +1,12 @@
 package com.abm.pubserver.resources;
 
+import com.abm.pubserver.config.AdsPubServerConfig;
+import com.abm.pubserver.config.BidMetaStorage;
 import com.abm.pubserver.meters.CacheableMetrics;
+import com.abm.ssp.common.data.bigtable.BidMeta;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
+import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
+import com.king.pflight.config.StaticConfig;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.inject.Inject;
@@ -27,29 +32,90 @@ public class AdmResource {
 
     private final CacheableMetrics metrics;
     private final BidRepository bidRepository;
+    private final SpannerRepository spannerRepository;
+    private final AdsPubServerConfig adsPubServerConfig;
 
     @Inject
     public AdmResource(CacheableMetrics metrics,
-                       BidRepository bidRepository) {
+                       BidRepository bidRepository,
+                       SpannerRepository spannerRepository,
+                       StaticConfig staticConfig) {
         this.metrics = metrics;
         this.bidRepository = bidRepository;
+        this.spannerRepository = spannerRepository;
+        this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);
     }
 
     @GET
-    public CompletableFuture<String> getAdm(@QueryParam("key") String key) {
+    public CompletableFuture<String> getAdm(@QueryParam("key") String bidCacheKey, @QueryParam("aid") Long auctionId, @QueryParam("nid") Integer networkId) {
         metrics.apiRequestCount(ADM_API_METER_NAME).incr();
-        return bidRepository.getAdm(key).handle((resp, ex) -> {
-            if (resp != null) {
-                ByteBuffer admByteBuffer = ByteBuffer.wrap(resp.getBytes(StandardCharsets.UTF_8));
-                String decodedAdm = decodeBuffer(admByteBuffer);
+
+        return loadAdm(bidCacheKey, auctionId, networkId).handle((adm, ex) -> {
+            if (adm != null) {
+                String decodedAdm = decodeBuffer(adm);
                 log.debug("Retrieved decoded adm from repository: {}", decodedAdm);
                 return decodedAdm;
             }
             if (ex != null) {
                 metrics.failResponseCount(ADM_API_METER_NAME).incr();
-                log.warn("Error getting adm, key:{}", key, ex);
+                log.warn("Error getting adm, bidCacheKey:{}, auctionId:{}, networkId:{}", bidCacheKey, auctionId, networkId, ex);
             }
             return "";
+        });
+    }
+
+    public CompletableFuture<ByteBuffer> loadAdm(String bidCacheKey, Long auctionId, Integer networkId) {
+        CompletableFuture<BidMeta> future = CompletableFuture.completedFuture(null);
+        if (bidCacheKey != null && auctionId != null && networkId != null) {
+            for (BidMetaStorage bidMetaStorage : adsPubServerConfig.getReadBidMetaFrom()) {
+                if (bidMetaStorage == BidMetaStorage.SPANNER) {
+                    future = future.thenCompose(bidMeta -> {
+                        if (bidMeta == null) {
+                            long startTime = System.nanoTime();
+                            metrics.spannerOperationCount(networkId.toString(), "read", "read").incr();
+                            return spannerRepository.getBidMeta(auctionId, networkId).handle((result, ex) -> {
+                                metrics.spannerOperationCount(networkId.toString(), "read", "success").incr();
+                                metrics.spannerOperationProcessingTime(networkId.toString(), "read").sample(System.nanoTime() - startTime);
+                                return result;
+                            });
+                        }
+                        return CompletableFuture.completedFuture(bidMeta);
+                    });
+                } else if (bidMetaStorage == BidMetaStorage.BIGTABLE) {
+                    future = future.thenCompose(bidMeta -> {
+                        if (bidMeta == null) {
+                            return bidRepository.getBidMeta(bidCacheKey).handle((result, ex) -> result);
+                        }
+                        return CompletableFuture.completedFuture(bidMeta);
+                    });
+                }
+            }
+        } else if (auctionId != null && networkId != null) {
+            future = future.thenCompose(bidMeta -> {
+                if (bidMeta == null) {
+                    long startTime = System.nanoTime();
+                    metrics.spannerOperationCount(networkId.toString(), "read", "read").incr();
+                    return spannerRepository.getBidMeta(auctionId, networkId).handle((result, ex) -> {
+                        metrics.spannerOperationCount(networkId.toString(), "read", "success").incr();
+                        metrics.spannerOperationProcessingTime(networkId.toString(), "read").sample(System.nanoTime() - startTime);
+                        return result;
+                    });
+                }
+                return CompletableFuture.completedFuture(bidMeta);
+            });
+        } else {
+            future = future.thenCompose(bidMeta -> {
+                if (bidMeta == null) {
+                    return bidRepository.getBidMeta(bidCacheKey).handle((result, ex) -> result);
+                }
+                return CompletableFuture.completedFuture(bidMeta);
+            });
+        }
+        return future.thenApply(bidMeta -> {
+            if (bidMeta != null) {
+                return bidMeta.getAdm();
+            }
+            return null;
         });
     }
 }

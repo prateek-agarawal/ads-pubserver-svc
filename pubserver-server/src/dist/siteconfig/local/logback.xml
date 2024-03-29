@@ -8,6 +8,9 @@
     <logger name="org.apache" level="warn" />
     <logger name="io.lettuce" level="error"/>
     <logger name="io.netty" level="error"/>
+    <logger name="com.google.cloud.bigtable" level="INFO"/>
+    <logger name="io.grpc.netty.NettyClientHandler" level="INFO"/>
+    <logger name="io.grpc.netty.NettyServerHandler" level="INFO"/>
 
     <!-- root logger -->
     <root level="DEBUG">

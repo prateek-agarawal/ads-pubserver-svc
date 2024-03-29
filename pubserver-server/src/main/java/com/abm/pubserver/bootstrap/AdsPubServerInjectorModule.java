@@ -40,22 +40,36 @@ import com.abm.pubserver.scheduler.service.MediationConfigRefreshServiceImpl;
 import com.abm.pubserver.service.UserstoreService;
 import com.abm.pubserver.tracking.TrackingGrpcClientManager;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
+import com.abm.ssp.common.data.config.SpannerConfig;
+import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
+import com.abm.ssp.common.data.spanner.repository.SpannerRepositoryImpl;
 import com.google.api.gax.grpc.InstantiatingGrpcChannelProvider;
 import com.google.api.gax.rpc.TransportChannelProvider;
 import com.google.cloud.bigtable.data.v2.stub.BigtableStubSettings;
 import com.google.inject.AbstractModule;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
+import com.google.inject.name.Named;
 import com.google.inject.name.Names;
 import com.king.metrics.metering.MeterApiResolver;
 import com.king.pflight.bootstrap.application.ApplicationConfiguration;
 import com.king.pflight.config.StaticConfig;
 import com.timgroup.statsd.NonBlockingStatsDClient;
 import com.timgroup.statsd.StatsDClient;
+import io.grpc.netty.NettyChannelBuilder;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.epoll.Epoll;
+import io.netty.channel.epoll.EpollEventLoopGroup;
+import io.netty.channel.epoll.EpollSocketChannel;
+import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.socket.nio.NioSocketChannel;
+import io.netty.util.NettyRuntime;
+import io.netty.util.concurrent.DefaultThreadFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.threeten.bp.Duration;
 
 import java.util.Map;
+import java.util.concurrent.ThreadFactory;
 
 @Slf4j
 @ApplicationConfiguration(module = AdsPubServerModule.class)
@@ -64,8 +78,6 @@ public class AdsPubServerInjectorModule extends AbstractModule {
     private final AdsPubServerConfig adsPubServerConfig;
     private final DatadogConfig datadogConfig;
     private final RedisClusterConfig redisClusterConfig;
-
-    private static final String ABM_BID_TABLE_NAME_PREFIX = "abm-bid";
 
     @Override
     protected void configure() {
@@ -77,6 +89,7 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         bind(PubServerScheduler.class).in(Singleton.class);
         bind(CacheableMetrics.class).in(Singleton.class);
 
+        bind(BidCache.class).to(BidCacheImpl.class).in(Singleton.class);
         bind(BeaconCache.class).in(Singleton.class);
         bind(AppSetupCache.class).in(Singleton.class);
         bind(BidCache.class).to(BidCacheImpl.class).in(Singleton.class);
@@ -153,19 +166,45 @@ public class AdsPubServerInjectorModule extends AbstractModule {
 
     @Provides
     @Singleton
-    public TransportChannelProvider getGrpcChannelProvider() {
+    public TransportChannelProvider getGrpcChannelProvider(@Named("worker") EventLoopGroup eventLoopGroup) {
         InstantiatingGrpcChannelProvider.Builder transportProvider = BigtableStubSettings.defaultGrpcTransportProviderBuilder()
                 .setPoolSize(32)
                 .setMaxInboundMessageSize(256 * 1024 * 1024)
                 .setKeepAliveTime(Duration.ofSeconds(30)) // sends ping in this interval
-                .setKeepAliveTimeout(Duration.ofSeconds(10));
+                .setKeepAliveTimeout(Duration.ofSeconds(10))
+                .setChannelConfigurator(input -> {
+                    NettyChannelBuilder nettyChannelBuilder = (NettyChannelBuilder) input;
+                    nettyChannelBuilder.channelType(Epoll.isAvailable() ? EpollSocketChannel.class : NioSocketChannel.class);
+                    nettyChannelBuilder.eventLoopGroup(eventLoopGroup);
+                    nettyChannelBuilder.directExecutor();
+                    return nettyChannelBuilder;
+                });
         return transportProvider.build();
+    }
+
+    /**
+     * Threads to poll new content from NIO.
+     */
+    @Provides
+    @javax.inject.Singleton
+    @Named("worker")
+    public EventLoopGroup getWorkerEventLoop() {
+        ThreadFactory threadFactory = new DefaultThreadFactory("netty-io-worker-elg", /* daemon= */ true);
+        int cpuToThreadRatio = 2;
+        int numEventLoops = NettyRuntime.availableProcessors() * cpuToThreadRatio;
+        return Epoll.isAvailable() ? new EpollEventLoopGroup(numEventLoops, threadFactory) : new NioEventLoopGroup(numEventLoops, threadFactory);
     }
 
     @Provides
     @Singleton
-    public BidRepository getBidRepository(TransportChannelProvider transportChannelProvider,
-                                          StaticConfig staticConfig) {
+    public BidRepository getBidRepository(TransportChannelProvider transportChannelProvider, StaticConfig staticConfig) {
         return new BidRepository(transportChannelProvider, staticConfig);
+    }
+
+    @Provides
+    @Singleton
+    public SpannerRepository getSpannerRepository(TransportChannelProvider transportChannelProvider, StaticConfig staticConfig) {
+        SpannerConfig spannerConfig = staticConfig.get("spanner.bid-meta", SpannerConfig.class);
+        return new SpannerRepositoryImpl(transportChannelProvider, spannerConfig);
     }
 }

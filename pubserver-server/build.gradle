@@ -54,9 +54,20 @@ dependencies {
     implementation 'com.king.constants:king-constants'
     implementation 'com.abm.commons:abm-commons-pflight-module:1.0.5'
     implementation 'com.abm.ssp.common:mediation-manager-views:0.2.1'
-    implementation "com.abm.auction:auction-svc-shared:2.76.0"
-    implementation "com.abm.ssp.common:commons-ssp-cache:$abmsspCommonsVersion"
-    implementation "com.abm.ssp.common:commons-ssp-data:$abmsspCommonsVersion"
+    implementation "com.abm.auction:auction-svc-shared:2.77.0-spanner-adoption-2.v5bdc92b"
+
+    api "com.google.cloud:google-cloud-spanner:6.50.0"
+    implementation("com.abm.ssp.common:commons-ssp-cache:$abmSspCommonsVersion") {
+        exclude group: 'io.grpc'
+        exclude group: 'com.google.protobuf'
+        exclude group: 'com.google.guava'
+    }
+    implementation("com.abm.ssp.common:commons-ssp-data:$abmSspCommonsVersion") {
+        exclude group: 'io.grpc'
+        exclude group: 'com.google.protobuf'
+        exclude group: 'com.google.guava'
+        exclude group: 'com.google.protobuf'
+    }
 
     implementation 'org.apache.commons:commons-lang3:3.12.0'
     implementation 'com.google.cloud:google-cloud-storage:2.6.0'
@@ -84,8 +95,6 @@ dependencies {
     implementation 'com.abm.dit-shared:configs:0.0.0'
 
     // gRPC event tracking
-    implementation "com.abm.grpc.common:ads-grpc-common:0.4.5"
-
     implementation "com.abm.ads.event.tracking:ads-event-tracking-client:$eventTrackingClientVersion"
     implementation "com.abm.ads.event.tracking:event-data:$eventTrackingClientVersion"
 

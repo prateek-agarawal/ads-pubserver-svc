@@ -213,4 +213,16 @@ public class CacheableMetrics implements PubServerMeterApi {
         return (Counter) map.computeIfAbsent(Objects.hash("grpcTrackingNullResponseCallCount", apiName, apiVersion, env),
                 k -> meterApi.grpcTrackingNullResponseCallCount(apiName, apiVersion, env));
     }
+
+    @Override
+    public Counter spannerOperationCount(String networkName, String operation, String status) {
+        return (Counter) map.computeIfAbsent(Objects.hash("spannerOperationCount", networkName, operation, status),
+                k -> meterApi.spannerOperationCount(networkName, operation, status));
+    }
+
+    @Override
+    public Sampler spannerOperationProcessingTime(String network, String operation) {
+        return (Sampler) map.computeIfAbsent(Objects.hash("spannerOperationProcessingTime", network, operation),
+                k -> meterApi.spannerOperationProcessingTime(network, operation));
+    }
 }

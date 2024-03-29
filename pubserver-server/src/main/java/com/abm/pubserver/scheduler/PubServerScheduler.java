@@ -3,8 +3,10 @@ package com.abm.pubserver.scheduler;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.scheduler.job.BeaconConfigSchedulerJob;
 import com.abm.pubserver.scheduler.job.MediationConfigSchedulerJob;
+import com.abm.pubserver.scheduler.job.SpannerEvictionSchedulerJob;
 import com.abm.pubserver.scheduler.service.BeaconConfigRefreshService;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
+import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
 import com.king.pflight.config.StaticConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.quartz.CronScheduleBuilder;
@@ -43,16 +45,21 @@ public class PubServerScheduler {
     public static final String MEDCONF_REFRESH_SERVICE_KEY = "mc-refresh";
     private static final JobKey MEDCONF_JOB_KEY = new JobKey(MEDCONF_JOB_NAME, MEDCONF_GROUP);
 
+    public static final String SPANNER_REPOSITORY_KEY = "spanner-repo";
+
     private Scheduler scheduler;
+    private SpannerRepository spannerRepository;
 
     @Inject
     public PubServerScheduler(BeaconConfigRefreshService beaconConfigRefreshService,
                               MediationConfigRefreshService mediationConfigRefreshService,
+                              SpannerRepository spannerRepository,
                               StaticConfig staticConfig) throws SchedulerException {
         this.beaconConfigRefreshService = beaconConfigRefreshService;
         this.mediationConfigRefreshService =  mediationConfigRefreshService;
         this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);
 
+        this.spannerRepository = spannerRepository;
         this.scheduler = StdSchedulerFactory.getDefaultScheduler();
     }
 
@@ -86,6 +93,7 @@ public class PubServerScheduler {
 
     public void run() throws SchedulerException {
 
+        //TODO refactor + clean up + remove constants
         doSchedule("Beacon Config", BEACON_CONFIG_JOB_KEY, this.adsPubServerConfig.isBeaconConfSchedulerOn(),
                 this.adsPubServerConfig.getBeaconConfCronExpression(), BeaconConfigSchedulerJob.class, BEACON_CONFIG_TRIGGER,
                 BEACON_CONFIG_GROUP, BEACON_CONFIG_REFRESH_SERVICE_KEY, this.beaconConfigRefreshService);
@@ -93,6 +101,13 @@ public class PubServerScheduler {
         doSchedule("Mediation Config", MEDCONF_JOB_KEY, this.adsPubServerConfig.isMedConfSchedulerOn(),
                 this.adsPubServerConfig.getMedConfCronExpression(), MediationConfigSchedulerJob.class, MEDCONF_TRIGGER,
                 MEDCONF_GROUP, MEDCONF_REFRESH_SERVICE_KEY, this.mediationConfigRefreshService);
+
+        JobDetail spannerEvictionJob = JobBuilder.newJob(SpannerEvictionSchedulerJob.class).build();
+        Trigger spannerEvictionTrigger = TriggerBuilder.newTrigger().startNow()
+                .withSchedule(CronScheduleBuilder.cronSchedule(adsPubServerConfig.getSpannerEvictionCronExpression()))
+                .build();
+        this.scheduler.scheduleJob(spannerEvictionJob, spannerEvictionTrigger);
+        this.scheduler.getContext().putIfAbsent(SPANNER_REPOSITORY_KEY, spannerRepository);
 
 
         if (scheduler.getContext().size() > 0) {

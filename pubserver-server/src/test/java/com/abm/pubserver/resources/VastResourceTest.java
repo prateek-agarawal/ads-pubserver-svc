@@ -7,11 +7,14 @@ import com.abm.pubserver.bridgesvc.BridgeServiceRequest;
 import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.config.AdsPubServerConfig;
+import com.abm.pubserver.config.BidMetaStorage;
 import com.abm.pubserver.config.DefaultHttpConfig;
 import com.abm.pubserver.meters.CacheableMetrics;
+import com.abm.pubserver.mock.SpannerRepositoryMock;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.util.TestHelper;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
+import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
 import com.king.metrics.metering.Counter;
 import com.king.pflight.config.StaticConfig;
 import com.king.pflight.core.util.TimeProvider;
@@ -21,6 +24,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.CompletableFuture;
 
+import static com.abm.pubserver.config.BidMetaStorage.BIGTABLE;
+import static com.abm.pubserver.config.BidMetaStorage.SPANNER;
 import static com.abm.pubserver.constants.Constants.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -37,6 +42,7 @@ public class VastResourceTest {
     private AdsPubServerConfig adsPubServerConfig;
     CacheableMetrics mockCacheableMetrics;
     BidRepository mockBidRepository;
+    SpannerRepository mockSpannerRepository;
     StaticConfig mockStaticConfig;
     AdsPubServerConfig mockAdsPubServerConfig;
     DefaultHttpConfig mockDefaultHttpConfig;
@@ -54,12 +60,14 @@ public class VastResourceTest {
         this.mockAsyncHttpFetcherProvider = mock(AsyncHttpFetcherProvider.class);
         this.mockCacheableMetrics = mock(CacheableMetrics.class);
         this.mockBidRepository = mock(BidRepository.class);
+        this.mockSpannerRepository = new SpannerRepositoryMock();
         this.mockStaticConfig = mock(StaticConfig.class);
         this.mockAdsPubServerConfig = mock(AdsPubServerConfig.class);
         this.mockDefaultHttpConfig = mock(DefaultHttpConfig.class);
         this.mockCounter = mock(Counter.class);
 
 
+        when(mockAdsPubServerConfig.getReadBidMetaFrom()).thenReturn(new BidMetaStorage[]{SPANNER, BIGTABLE});
         when(mockStaticConfig.get("adspubserver", AdsPubServerConfig.class)).thenReturn(mockAdsPubServerConfig);
         when(mockStaticConfig.get("httpconfig.amazon", DefaultHttpConfig.class)).thenReturn(mockDefaultHttpConfig);
         when(mockCacheableMetrics.apiRequestCount(VAST_API_METER_NAME)).thenReturn(mockCounter);
@@ -72,9 +80,9 @@ public class VastResourceTest {
 
         this.vastResource = new VastResource(mockBidCache, mockCacheFacade,
                 mockCacheableMetrics, mockTimeProvider,
-                mockPubServerEventTracker,
                 mockAsyncHttpFetcherProvider,
                 mockBidRepository,
+                mockSpannerRepository,
                 mockStaticConfig);
 
     }

@@ -1,0 +1,36 @@
+package com.abm.pubserver.mock;
+
+import com.abm.ssp.common.data.bigtable.BidMeta;
+import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+
+public class SpannerRepositoryMock implements SpannerRepository {
+
+    public final Map<String, BidMeta> bidMetaMap = new HashMap<>();
+
+    @Override
+    public CompletableFuture<Void> saveBidMetaList(List<BidMeta> bidMetaList) {
+        bidMetaList.forEach(bidMeta -> bidMetaMap.put(bidMeta.getAuctionId() + "-" + bidMeta.getNetworkId(), bidMeta));
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Override
+    public CompletableFuture<Void> saveBidMeta(BidMeta bidMeta) {
+        bidMetaMap.put(bidMeta.getAuctionId() + "-" + bidMeta.getNetworkId(), bidMeta);
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Override
+    public CompletableFuture<BidMeta> getBidMeta(long auctionId, int networkId) {
+        return CompletableFuture.completedFuture(bidMetaMap.get(auctionId + "-" + networkId));
+    }
+
+    @Override
+    public CompletableFuture<Long> evictExpiredBidMeta() {
+        return CompletableFuture.completedFuture(1L);
+    }
+}
