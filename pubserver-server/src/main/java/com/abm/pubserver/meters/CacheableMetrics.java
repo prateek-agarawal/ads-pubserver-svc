@@ -225,4 +225,16 @@ public class CacheableMetrics implements PubServerMeterApi {
         return (Sampler) map.computeIfAbsent(Objects.hash("spannerOperationProcessingTime", network, operation),
                 k -> meterApi.spannerOperationProcessingTime(network, operation));
     }
+
+    @Override
+    public Counter bigtableOperationCount(String networkName, String operation, String status) {
+        return (Counter) map.computeIfAbsent(Objects.hash("bigtableOperationCount", networkName, operation, status),
+                k -> meterApi.bigtableOperationCount(networkName, operation, status));
+    }
+
+    @Override
+    public Sampler bigtableOperationProcessingTime(String network, String operation) {
+        return (Sampler) map.computeIfAbsent(Objects.hash("bigtableOperationProcessingTime", network, operation),
+                k -> meterApi.bigtableOperationProcessingTime(network, operation));
+    }
 }

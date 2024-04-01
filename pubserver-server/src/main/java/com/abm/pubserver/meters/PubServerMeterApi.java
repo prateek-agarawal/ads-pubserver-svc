@@ -90,4 +90,8 @@ public interface PubServerMeterApi {
     Counter spannerOperationCount(@Name("network") String networkName, @Name("op") String operation, @Name("status") String status);
 
     Sampler spannerOperationProcessingTime(@Name("network") String network, @Name("op") String operation);
+
+    Counter bigtableOperationCount(@Name("network") String networkName, @Name("op") String operation, @Name("status") String status);
+
+    Sampler bigtableOperationProcessingTime(@Name("network") String network, @Name("op") String operation);
 }

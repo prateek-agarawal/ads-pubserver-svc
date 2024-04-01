@@ -29,6 +29,7 @@ import javax.ws.rs.core.MediaType;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -218,7 +219,13 @@ public class VastResource {
             } else if (bidMetaStorage == BidMetaStorage.BIGTABLE) {
                 future = future.thenCompose(bidMeta -> {
                     if (bidMeta == null) {
-                        return bidRepository.getBidMeta(bidCacheKey).handle((result, ex) -> result);
+                        long startTime = System.nanoTime();
+                        metrics.bigtableOperationCount(bid.getNetworkId().toString(), "read", "read").incr();
+                        return bidRepository.getBidMeta(bidCacheKey).handle((result, ex) -> {
+                            metrics.bigtableOperationCount(bid.getNetworkId().toString(), "read", "success").incr();
+                            metrics.bigtableOperationProcessingTime(bid.getNetworkId().toString(), "read").sample(System.nanoTime() - startTime);
+                            return result;
+                        });
                     }
                     return CompletableFuture.completedFuture(bidMeta);
                 });
@@ -246,6 +253,67 @@ public class VastResource {
                     throw new IllegalArgumentException("Invalid escaping, end of string after '\\'");
                 }
                 c = (char) buffer.get(offset + i);
+                switch (c) {
+                    // First, ones that are mapped
+                    case 'b':
+                        chars[index++] = '\b';
+                        continue;
+                    case 't':
+                        chars[index++] = '\t';
+                        continue;
+                    case 'n':
+                        chars[index++] = '\n';
+                        continue;
+                    case 'f':
+                        chars[index++] = '\f';
+                        continue;
+                    case 'r':
+                        chars[index++] = '\r';
+                        continue;
+                        // And these are to be returned as they are
+                    case '"':
+                    case '/':
+                    case '\\':
+                        chars[index++] = c;
+                        continue;
+                    case 'u': {
+                        int value = 0;
+                        for (int j = 0; j < 4; ++j) {
+                            if (++i >= length) {
+                                throw new IllegalArgumentException("Invalid hex escaping");
+                            }
+                            int ch = buffer.get(offset + i);
+                            int digit = CharTypes.charToHex(ch);
+                            if (digit < 0) {
+                                throw new IllegalArgumentException("Unexpected a hex-digit for character escape sequence '" + (ch & 0xFF) + "'");
+                            }
+                            value = (value << 4) | digit;
+                        }
+                        chars[index++] = (char) value;
+                        break;
+                    }
+                    default:
+                        throw new IllegalArgumentException("Error decoding escaped character '" + c + "'");
+                }
+            }
+        }
+        return new String(chars, 0, index);
+    }
+
+    public static String decodeBuffer(CharBuffer buffer) {
+        int length = buffer.limit() - buffer.position();
+        int offset = buffer.position();
+        char[] chars = new char[length];
+        int index = 0;
+        for (int i = 0; i < length; i++) {
+            char c = buffer.get(offset + i);
+            if (c != '\\') {
+                chars[index++] = c;
+            } else {
+                if (++i > length - 1) {
+                    throw new IllegalArgumentException("Invalid escaping, end of string after '\\'");
+                }
+                c = buffer.get(offset + i);
                 switch (c) {
                     // First, ones that are mapped
                     case 'b':
