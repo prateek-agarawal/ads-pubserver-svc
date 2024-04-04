@@ -51,6 +51,7 @@ public class AdmResourceTest {
         BidMeta bidMeta = new BidMeta();
         bidMeta.setAdm(ByteBuffer.wrap("test-value".getBytes()));
         when(mockBidRepository.getBidMeta(eq("test-key"))).thenReturn(CompletableFuture.completedFuture(bidMeta));
+        when(mockBidRepository.getAdm(eq("test-key"))).thenReturn(CompletableFuture.completedFuture("test-value"));
 
         String result = admResource.getAdm("test-key", null, null).get();
         Assertions.assertEquals("test-value", result);

@@ -16,6 +16,7 @@
     <logger name="org.apache" level="warn" />
     <logger name="io.lettuce" level="error"/>
     <logger name="io.netty" level="error"/>
+<!--    <logger name="com.abm.pubserver.resources.AdmResource" level="debug"/>-->
 
     <!-- root logger -->
     <root level="${ROOT_LOG_LEVEL:-ERROR}">
