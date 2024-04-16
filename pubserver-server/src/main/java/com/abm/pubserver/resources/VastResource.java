@@ -143,6 +143,9 @@ public class VastResource {
                     log.debug("For abmUserId={}, adTagUrid={}, networkId={}, call returned Vast={}, ", abmUserId, vastAdTagUrid, networkId, xml);
                 }
                 bid.setLoaded(true);
+                if (bid.getExpireTimestamp() - System.currentTimeMillis() < 5000) {
+                    bid.setExpireTimestamp(bid.getExpireTimestamp() + 5000);
+                }
                 bidCache.setBid(bidCacheKey, bid);
                 long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millisecond
                 metrics.vastCallProcessingTime().sample(vastCallEnd);
