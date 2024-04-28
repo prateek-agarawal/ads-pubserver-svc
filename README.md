@@ -1,7 +1,7 @@
 # pFlight - Ads Beacon Server
 
 ### Description
-Ads Beacon Server is the beacon tracking api. 
+Ads Pubserver Server is the beacon tracking api and VAST processing api
 
 | Environment | LB Endpoint                       |
 | ----------- |-----------------------------------|
