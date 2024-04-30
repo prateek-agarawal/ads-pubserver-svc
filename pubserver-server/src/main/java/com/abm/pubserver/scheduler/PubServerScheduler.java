@@ -45,10 +45,14 @@ public class PubServerScheduler {
     public static final String MEDCONF_REFRESH_SERVICE_KEY = "mc-refresh";
     private static final JobKey MEDCONF_JOB_KEY = new JobKey(MEDCONF_JOB_NAME, MEDCONF_GROUP);
 
+    private SpannerRepository spannerRepository;
+    public static final String SPANENRCONF_JOB_NAME = "ads-spanner-job";
+    public static final String SPANENRCONF_TRIGGER = "ads-spanner-trigger";
+    public static final String SPANENRCONF_GROUP = "adspubserver-spanner";
     public static final String SPANNER_REPOSITORY_KEY = "spanner-repo";
+    private static final JobKey SPANENRCONF_JOB_KEY = new JobKey(SPANENRCONF_JOB_NAME, SPANENRCONF_GROUP);
 
     private Scheduler scheduler;
-    private SpannerRepository spannerRepository;
 
     @Inject
     public PubServerScheduler(BeaconConfigRefreshService beaconConfigRefreshService,
@@ -102,13 +106,9 @@ public class PubServerScheduler {
                 this.adsPubServerConfig.getMedConfCronExpression(), MediationConfigSchedulerJob.class, MEDCONF_TRIGGER,
                 MEDCONF_GROUP, MEDCONF_REFRESH_SERVICE_KEY, this.mediationConfigRefreshService);
 
-        JobDetail spannerEvictionJob = JobBuilder.newJob(SpannerEvictionSchedulerJob.class).build();
-        Trigger spannerEvictionTrigger = TriggerBuilder.newTrigger().startNow()
-                .withSchedule(CronScheduleBuilder.cronSchedule(adsPubServerConfig.getSpannerEvictionCronExpression()))
-                .build();
-        this.scheduler.scheduleJob(spannerEvictionJob, spannerEvictionTrigger);
-        this.scheduler.getContext().putIfAbsent(SPANNER_REPOSITORY_KEY, spannerRepository);
-
+        doSchedule("Spanner Config", SPANENRCONF_JOB_KEY, this.adsPubServerConfig.isSpannerEvictionSchedulerOn(),
+                this.adsPubServerConfig.getSpannerEvictionCronExpression(), SpannerEvictionSchedulerJob.class, SPANENRCONF_TRIGGER,
+                SPANENRCONF_GROUP, SPANNER_REPOSITORY_KEY, this.spannerRepository);
 
         if (scheduler.getContext().size() > 0) {
             scheduler.start();

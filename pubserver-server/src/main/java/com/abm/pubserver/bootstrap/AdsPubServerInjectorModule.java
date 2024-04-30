@@ -81,6 +81,8 @@ public class AdsPubServerInjectorModule extends AbstractModule {
 
     @Override
     protected void configure() {
+        //Uncomment only for M1 Macs in local.
+//        System.setProperty("io.lettuce.core.kqueue", "false");
 
         bind(BeaconConfigRefreshService.class).to(BeaconConfigRefreshServiceImpl.class).in(Singleton.class);
         bind(BeaconConfigDownloader.class).to(BeaconConfigDownloaderImpl.class).in(Singleton.class);

@@ -24,6 +24,8 @@ public class AdsPubServerConfig {
 
     private String medConfCronExpression;
 
+    private String spannerEvictionSchedulerOn;
+
     private String spannerEvictionCronExpression;
 
     private int vastProcessingOutlierTimeout;
@@ -68,6 +70,9 @@ public class AdsPubServerConfig {
         return medConfCronExpression;
     }
 
+    public boolean isSpannerEvictionSchedulerOn(){
+        return Boolean.parseBoolean(spannerEvictionSchedulerOn);
+    }
     public String getSpannerEvictionCronExpression() {
         return spannerEvictionCronExpression;
     }
