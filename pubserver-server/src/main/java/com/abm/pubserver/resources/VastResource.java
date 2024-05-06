@@ -4,14 +4,12 @@ import com.abm.auction.bid.cache.BidCache;
 import com.abm.auction.bid.model.Bid;
 import com.abm.auction.bid.model.BidCacheKey;
 import com.abm.auction.bid.model.BidKeyValue;
-import com.abm.mediation.view.NetworkResult;
 import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.BidMetaStorage;
 import com.abm.pubserver.config.DefaultHttpConfig;
 import com.abm.pubserver.meters.CacheableMetrics;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
-import com.abm.pubserver.util.VastFetcher;
 import com.abm.ssp.common.data.bigtable.BidMeta;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
@@ -19,6 +17,7 @@ import com.fasterxml.jackson.core.io.CharTypes;
 import com.king.pflight.config.StaticConfig;
 import com.king.pflight.core.util.TimeProvider;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
 import javax.ws.rs.GET;
@@ -34,8 +33,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
-import static com.abm.auction.bid.model.BidSource.CACHE;
-import static com.abm.auction.bid.model.BidStatus.ERROR;
 import static com.abm.pubserver.constants.Constants.*;
 
 @Slf4j
@@ -86,12 +83,11 @@ public class VastResource {
 
         CompletableFuture<Bid> cachedBid = bidCache.getBid(bidCacheKey);
 
-        return cachedBid.thenApplyAsync(bid -> {
-            String xml = constructEmptyVast();
-
+        return cachedBid.thenComposeAsync(bid -> {
+            String defaultXml = constructEmptyVast();
             if (bid == null || System.currentTimeMillis() > bid.getExpireTimestamp()) {
                 metrics.vastFailedResponseCount(-1, -1, NO_BID_FOUND).incr();
-                return xml;
+                return CompletableFuture.completedFuture(defaultXml);
             }
             log.debug("For adTagUrid {}, received bid {}, ", vastAdTagUrid, bid);
 
@@ -104,63 +100,49 @@ public class VastResource {
             long abmUserId = bid.getAbmUserId();
             Integer networkId = bid.getNetworkId();
 
-            try {
-                NetworkResult network = cacheFacade.getNetworkById(networkId);
-                metrics.vastRequestCount(networkId, publisherAppId).incr();
+            metrics.vastRequestCount(networkId, publisherAppId).incr();
 
-                if (admHasVast || isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
-                        || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
-                    String adm = null;
-                    if (bid.getExtKeyValues().get(ADM) != null) {
-                        adm = bid.getExtKeyValues().get(ADM).getValue();
-                        log.debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
-                    }
-
-                    if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
-                            || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) {
-                        adm = loadAdm(bidCacheKey.getKey(), bid).get();
-                    }
-
-                    if (adm == null || adm.length() == 0) {
-                        log.warn("No ADM due to developer error");
-                        metrics.vastFailedResponseCount(networkId, publisherAppId, NO_ADM_FOUND).incr();
-                    } else {
-                        ByteBuffer vastByteBuffer = ByteBuffer.wrap(adm.getBytes(StandardCharsets.UTF_8));
-                        xml = decodeBuffer(vastByteBuffer);
-                        xml = xml.replace(AUCTION_PRICE_MACRO, bid.getPrice().toString());
-                        metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
-                    }
-                } else { // amazon or other demand source , where we need to fetch Vast using url
-                    xml = VastFetcher.getVast(provider, httpConfig, bid, network,
-                            vastAdTagUrid, adsPubServerConfig);
-
-                    if (xml == null || xml.length() == 0) {
-                        metrics.vastFailedResponseCount(networkId, publisherAppId, INTERNAL_MARSHALLING_ERROR).incr();
-                        xml = constructEmptyVast();
-                    } else {
-                        metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
-                    }
-                    log.debug("For abmUserId={}, adTagUrid={}, networkId={}, call returned Vast={}, ", abmUserId, vastAdTagUrid, networkId, xml);
+            if (admHasVast || isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
+                    || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
+                String adm = null;
+                if (bid.getExtKeyValues().get(ADM) != null) {
+                    adm = bid.getExtKeyValues().get(ADM).getValue();
+                    log.debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
                 }
-                bid.setLoaded(true);
-                if (bid.getExpireTimestamp() - System.currentTimeMillis() < 5000) {
-                    bid.setExpireTimestamp(bid.getExpireTimestamp() + 5000);
+
+                if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
+                        || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) {
+                    return loadAdm(bidCacheKey.getKey(), bid).thenApplyAsync(loadedAdm -> {
+                        String xml = constructEmptyVast();
+                        if (StringUtils.isEmpty(loadedAdm)) {
+                            log.warn("No ADM due to developer error");
+                            metrics.vastFailedResponseCount(networkId, publisherAppId, NO_ADM_FOUND).incr();
+                        } else {
+                            ByteBuffer vastByteBuffer = ByteBuffer.wrap(loadedAdm.getBytes(StandardCharsets.UTF_8));
+                            xml = decodeBuffer(vastByteBuffer);
+                            xml = xml.replace(AUCTION_PRICE_MACRO, bid.getPrice().toString());
+                            metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
+
+                            bid.setLoaded(true);
+                            if (bid.getExpireTimestamp() - System.currentTimeMillis() < 5000) {
+                                bid.setExpireTimestamp(bid.getExpireTimestamp() + 5000);
+                            }
+                            bidCache.setBid(bidCacheKey, bid);
+                        }
+
+                        long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millisecond
+                        metrics.vastCallProcessingTime().sample(vastCallEnd);
+                        if (vastCallEnd > adsPubServerConfig.getVastProcessingOutlierTimeout()) {
+                            metrics.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR).incr();
+                        }
+                        log.debug("For abmUserId={},Response VAST xml returned : {} ", abmUserId, xml);
+                        return xml;
+                    });
                 }
-                bidCache.setBid(bidCacheKey, bid);
-                long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millisecond
-                metrics.vastCallProcessingTime().sample(vastCallEnd);
-                if (vastCallEnd > adsPubServerConfig.getVastProcessingOutlierTimeout()) {
-                    metrics.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR).incr();
-                }
-            } catch (Exception e) {
-                log.error("For abmUserId=" + abmUserId + ", networkId=" + networkId + String.format(" -- Error building a valid Vast: %s", e), e);
-                metrics.vastFailedResponseCount(networkId, publisherAppId, INTERNAL_RUNTIME_ERROR).incr();
-                xml = constructEmptyVast();
             }
 
-            log.debug("For abmUserId={},Response VAST xml returned : {} ", abmUserId, xml);
-            return xml;
-
+            log.debug("For abmUserId={},Response VAST xml returned : {} ", abmUserId, defaultXml);
+            return CompletableFuture.completedFuture(defaultXml);
         }).exceptionally(ex -> {
             metrics.vastFailedResponseCount(-2, -2, INTERNAL_RUNTIME_ERROR_OTHER).incr();
             return constructEmptyVast();

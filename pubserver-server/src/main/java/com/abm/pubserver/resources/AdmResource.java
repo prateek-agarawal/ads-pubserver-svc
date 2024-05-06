@@ -3,7 +3,6 @@ package com.abm.pubserver.resources;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.BidMetaStorage;
 import com.abm.pubserver.meters.CacheableMetrics;
-import com.abm.ssp.common.data.bigtable.BidMeta;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
 import com.king.pflight.config.StaticConfig;
@@ -16,7 +15,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
 import javax.ws.rs.core.MediaType;
 import java.nio.ByteBuffer;
-import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
 
@@ -51,7 +49,7 @@ public class AdmResource {
     public CompletableFuture<String> getAdm(@QueryParam("key") String bidCacheKey, @QueryParam("aid") Long auctionId, @QueryParam("nid") Integer networkId) {
         metrics.apiRequestCount(ADM_API_METER_NAME).incr();
 
-        return loadAdm(bidCacheKey, auctionId, networkId).handle((byteBuffer, ex) -> {
+        return loadAdm(bidCacheKey, auctionId, networkId).handleAsync((byteBuffer, ex) -> {
             try {
                 if (byteBuffer != null) {
                     String decodedAdm = decodeBuffer(byteBuffer);
