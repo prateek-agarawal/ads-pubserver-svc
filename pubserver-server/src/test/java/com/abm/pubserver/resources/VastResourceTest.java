@@ -70,7 +70,7 @@ public class VastResourceTest {
         when(mockAdsPubServerConfig.getReadBidMetaFrom()).thenReturn(new BidMetaStorage[]{SPANNER, BIGTABLE});
         when(mockStaticConfig.get("adspubserver", AdsPubServerConfig.class)).thenReturn(mockAdsPubServerConfig);
         when(mockStaticConfig.get("httpconfig.amazon", DefaultHttpConfig.class)).thenReturn(mockDefaultHttpConfig);
-        when(mockCacheableMetrics.apiRequestCount(VAST_API_METER_NAME)).thenReturn(mockCounter);
+        when(mockCacheableMetrics.apiRequestCount(eq(VAST_API_METER_NAME), any(), any())).thenReturn(mockCounter);
         when(mockCacheableMetrics.vastFailedResponseCount(-1, -1, NO_BID_FOUND)).thenReturn(mockCounter);
         when(mockCacheableMetrics.vastSuccessResponseCount(anyInt(), anyInt())).thenReturn(mockCounter);
         when(mockTimeProvider.getCurrentTimeNanos()).thenReturn(System.nanoTime());

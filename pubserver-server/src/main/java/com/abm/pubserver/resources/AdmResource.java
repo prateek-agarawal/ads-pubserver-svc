@@ -46,8 +46,9 @@ public class AdmResource {
     }
 
     @GET
+    @Produces(MediaType.TEXT_PLAIN)
     public CompletableFuture<String> getAdm(@QueryParam("key") String bidCacheKey, @QueryParam("aid") Long auctionId, @QueryParam("nid") Integer networkId) {
-        metrics.apiRequestCount(ADM_API_METER_NAME).incr();
+        metrics.apiRequestCount(ADM_API_METER_NAME, networkId, null).incr();
 
         return loadAdm(bidCacheKey, auctionId, networkId).handleAsync((byteBuffer, ex) -> {
             try {
@@ -56,15 +57,15 @@ public class AdmResource {
                     log.debug("Retrieved decoded adm from repository: {}", decodedAdm);
                     return decodedAdm;
                 } else {
-                    metrics.failResponseCount("null_bid_meta").incr();
+                    metrics.failResponseCount("null_bid_meta", networkId, null).incr();
                     log.error("Null bidMeta for {}", bidCacheKey);
                 }
                 if (ex != null) {
-                    metrics.failResponseCount(ADM_API_METER_NAME).incr();
+                    metrics.failResponseCount(ADM_API_METER_NAME, networkId, null).incr();
                     log.error("Error getting adm, bidCacheKey:{}, auctionId:{}, networkId:{}", bidCacheKey, auctionId, networkId, ex);
                 }
             } catch (Exception e) {
-                metrics.failResponseCount("adm_error").incr();
+                metrics.failResponseCount("adm_error", networkId, null).incr();
                 log.error("Adm resource error", e);
             }
             return "";

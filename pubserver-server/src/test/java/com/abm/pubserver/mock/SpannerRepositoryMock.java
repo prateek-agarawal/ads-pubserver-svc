@@ -11,6 +11,8 @@ import java.util.concurrent.CompletableFuture;
 public class SpannerRepositoryMock implements SpannerRepository {
 
     public final Map<String, BidMeta> bidMetaMap = new HashMap<>();
+    public final Map<Long, String> abmFormatBidMap = new HashMap<>();
+
 
     @Override
     public CompletableFuture<Void> saveBidMetaList(List<BidMeta> bidMetaList) {
@@ -27,6 +29,22 @@ public class SpannerRepositoryMock implements SpannerRepository {
     @Override
     public CompletableFuture<BidMeta> getBidMeta(long auctionId, int networkId) {
         return CompletableFuture.completedFuture(bidMetaMap.get(auctionId + "-" + networkId));
+    }
+
+    @Override
+    public CompletableFuture<BidMeta> getBidMetaWithRetry(long auctionId, int networkId) {
+        return CompletableFuture.completedFuture(bidMetaMap.get(auctionId + "_" + networkId));
+    }
+
+    @Override
+    public CompletableFuture<Void> saveAbmFormatAdm(long auctionId, String abmFormatBid) {
+        abmFormatBidMap.put(auctionId, abmFormatBid);
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Override
+    public CompletableFuture<String> getAbmFormatAdm(long auctionId) {
+        return CompletableFuture.completedFuture(abmFormatBidMap.get(auctionId));
     }
 
     @Override

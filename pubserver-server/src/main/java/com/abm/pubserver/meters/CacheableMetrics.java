@@ -74,9 +74,9 @@ public class CacheableMetrics implements PubServerMeterApi {
     }
 
     @Override
-    public Counter apiRequestCount(String api) {
-        return (Counter) map.computeIfAbsent(Objects.hash("apiRequestCount", api),
-                k -> meterApi.apiRequestCount(api));
+    public Counter apiRequestCount(String api, Integer networkId, Integer appId) {
+        return (Counter) map.computeIfAbsent(Objects.hash("apiRequestCount", api, networkId, appId),
+                k -> meterApi.apiRequestCount(api, networkId, appId));
     }
 
     @Override
@@ -92,9 +92,9 @@ public class CacheableMetrics implements PubServerMeterApi {
     }
 
     @Override
-    public Counter failResponseCount(String apiVersion) {
-        return (Counter) map.computeIfAbsent(Objects.hash("failResponseCount", apiVersion),
-                k -> meterApi.failResponseCount(apiVersion));
+    public Counter failResponseCount(String api, Integer networkId, Integer appId) {
+        return (Counter) map.computeIfAbsent(Objects.hash("failResponseCount", api, networkId, appId),
+                k -> meterApi.failResponseCount(api, networkId, appId));
     }
 
     @Override

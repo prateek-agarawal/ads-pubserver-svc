@@ -73,9 +73,10 @@ public class VastResource {
     }
 
     @GET
+    @Produces(MediaType.APPLICATION_XML)
     public CompletableFuture<String> getVast(@QueryParam("adtagurid") String vastAdTagUrid) {
 
-        metrics.apiRequestCount(VAST_API_METER_NAME).incr();
+        metrics.apiRequestCount(VAST_API_METER_NAME, null, null).incr();
 
         long vastCallStart = timeProvider.getCurrentTimeNanos();
 

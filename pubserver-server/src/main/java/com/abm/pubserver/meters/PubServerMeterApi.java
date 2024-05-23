@@ -34,13 +34,13 @@ public interface PubServerMeterApi {
      */
     Value eventQueueValue();
 
-    Counter apiRequestCount(@Name("api") String api);
+    Counter apiRequestCount(@Name("api") String api, @Name("networkId") Integer networkId, @Name("appId") Integer appId);
 
     Counter requestReceivedCount(@Name("apiVersion") String apiVersion);
 
     Counter successResponseCount(@Name("apiVersion") String apiVersion);
 
-    Counter failResponseCount(@Name("apiVersion") String apiVersion);
+    Counter failResponseCount(@Name("api") String api, @Name("networkId") Integer networkId, @Name("appId") Integer appId);
 
     Sampler serviceProcessingTime(@Name("api") String api, @Name("serviceName") String serviceName);
 
