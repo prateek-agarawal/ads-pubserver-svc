@@ -53,7 +53,7 @@ public class AbmAdmResource {
                     }
                     bidCache.setBid(bidCacheKey, bid);
                 }
-                return abmFormatAdm;
+                return abmFormatAdm + "\0";
             }
             metrics.failResponseCount("null_abm_adm", networkId, null).incr();
             log.error("Null abm format for {}", auctionId);
