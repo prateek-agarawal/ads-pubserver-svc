@@ -15,6 +15,7 @@ import javax.ws.rs.core.MediaType;
 import java.util.concurrent.CompletableFuture;
 
 import static com.abm.pubserver.constants.Constants.ABM_ADM_API;
+import static com.abm.pubserver.constants.Constants.EMPTY_QUERY_PARAMS;
 
 /**
  * Created by oleg.zhmak on 08.08.2023.
@@ -42,6 +43,11 @@ public class AbmAdmResource {
     public CompletableFuture<String> getAbmAdm(@QueryParam("aid") Long auctionId, @QueryParam("nid") Integer networkId, @QueryParam("bid") String bidCacheKeyStr) {
         metrics.apiRequestCount(ABM_ADM_API, networkId, null).incr();
 
+        if (auctionId == null || networkId == null || bidCacheKeyStr == null || bidCacheKeyStr.trim().isEmpty()) {
+            metrics.failResponseCount(EMPTY_QUERY_PARAMS, networkId, null).incr();
+            return CompletableFuture.completedFuture("");
+        }
+
         BidCacheKey bidCacheKey = new BidCacheKey(bidCacheKeyStr);
         return bidCache.getBid(bidCacheKey).thenCombineAsync(loadFromSpanner(auctionId), (bid, abmFormatAdm) -> {
             if (abmFormatAdm != null) {
@@ -56,7 +62,7 @@ public class AbmAdmResource {
                 return abmFormatAdm + "\0";
             }
             metrics.failResponseCount("null_abm_adm", networkId, null).incr();
-            log.error("Null abm format for {}", auctionId);
+            log.error("Null abm format for auctionId: {}, bidCacheKey:{} and networkId:{}", auctionId, bidCacheKeyStr, networkId);
             return "";
         }).exceptionally(ex -> {
             if (ex != null) {

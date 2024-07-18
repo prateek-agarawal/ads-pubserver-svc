@@ -6,7 +6,7 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.king.gradle:gradle-java-plugins:11.+'
+        classpath 'com.king.gradle:gradle-java-plugins:12.+'
         classpath 'com.king.buildtools:buildtools-gradle-plugin:14.+'
     }
 }
@@ -40,7 +40,6 @@ allprojects {
     group = 'com.abm.pubserver.server'
 
     repositories {
-        kingRepo()
         kingRelease()
     }
 
@@ -79,10 +78,6 @@ allprojects {
             testImplementation "org.mockito:mockito-core"
         }
 
-        tasks.withType(Test) {
-            useJUnitPlatform()
-        }
-
         check.dependsOn integrationTest
         integrationTest.mustRunAfter test
 
@@ -115,16 +110,8 @@ sonarqube {
     }
 }
 
-task jacocoMerge(type: JacocoMerge) {
-    destinationFile = file(allTestCoverageFile)
-    executionData = project.fileTree(dir: '.', include: '**/build/jacoco/test.exec')
-}
-
-project.tasks["sonarqube"].dependsOn "jacocoMerge"
-
-
 wrapper {
-    gradleVersion = '7.5.1'
+    gradleVersion = '8.8'
     distributionType = Wrapper.DistributionType.ALL
 }
 

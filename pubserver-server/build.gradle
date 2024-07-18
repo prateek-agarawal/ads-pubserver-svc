@@ -39,7 +39,6 @@ jib.extraDirectories.permissions = ['/grpc_health_probe': '755']
 
 compileJava {
     options.fork = true
-    options.forkOptions.executable = 'javac'
     options.compilerArgs << "-XDignore.symbol.file=true"
 }
 
@@ -124,6 +123,6 @@ dependencies {
 }
 
 application {
-    mainClassName = "com.abm.pubserver.AdsPubServer"
+    mainClass.set("com.abm.pubserver.AdsPubServer")
     //applicationDefaultJvmArgs = ['-Dio.netty.transport.noNative=true']
 }
