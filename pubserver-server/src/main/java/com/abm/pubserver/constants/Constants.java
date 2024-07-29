@@ -56,6 +56,7 @@ public final class Constants {
     public static final String PANGLE = "Pangle";
     public static final String MICROSOFT = "Microsoft";
     public static final String SMARTCLIP = "Smartclip";
+    public static final int AMAZON_NETWORK_ID = 4;
     public static final int PANGLE_NETWORK_ID = 6;
     public static final int MICROSOFT_NETWORK_ID = 9;
     public static final int THETRADEDESK_NETWORK_ID = 11;

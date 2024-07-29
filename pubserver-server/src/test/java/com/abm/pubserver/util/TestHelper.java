@@ -6,6 +6,7 @@ import com.abm.auction.bid.model.BidSource;
 import com.abm.auction.bid.model.BidStatus;
 import com.abm.mediation.view.NetworkResult;
 import com.abm.pubserver.meters.CacheableMetrics;
+import com.abm.ssp.common.data.bigtable.BidMeta;
 import com.king.metrics.metering.Counter;
 import com.king.metrics.metering.Sampler;
 import com.king.metrics.metering.Value;
@@ -13,6 +14,7 @@ import com.king.metrics.metering.Value;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static com.abm.pubserver.constants.Constants.*;
@@ -20,15 +22,15 @@ import static org.mockito.Mockito.mock;
 
 public class TestHelper {
 
-    private static final String PANGLE_MINIMUM_PRICE = "pamp";
+
     private static final String TEST_VAST = "<vast>test</vast>";
-    private static final String BID_PART = "BidPart";
+    private static final String AMAZON_VAST_URL = "https://c.amazon-adsystem.com/eu/e/msdk/vast?b=JCswinVBmMVJOKIjXtVFNc8AAAGQ3FhJDgMAAA-qBgBhcHNfbHR0bF9iaWQxICBhcHNfdHhuX2ltcDEgICB6YBbr&ps=mVp4";
 
+    public static Bid buildBid(int networkId, String networkName, HashMap<String, BidKeyValue> extKv, boolean savedInSpanner) {
 
-    public static Bid buildPangleBid() {
-
-        Bid bid = new Bid(BidStatus.VALID, BidSource.CACHE, PANGLE_NETWORK_ID, System.currentTimeMillis() + 1800L * 1000);
-        bid.setBidRequestId("test-pangle-bid-request-id");
+        Bid bid = new Bid(BidStatus.VALID, BidSource.CACHE, networkId, System.currentTimeMillis() + 1800L * 1000);
+        bid.setAuctionId(123456L);
+        bid.setBidRequestId("test-" + networkName.toLowerCase() + "-bid-request-id");
         bid.setCurrency("USD");
         bid.setImpId("c74d648d-afb2-44f8-95e4-57707b2f0c1f");
         bid.setPrice(new BigDecimal("1.25"));
@@ -36,85 +38,17 @@ public class TestHelper {
         bid.setPublisherAppId(8033841);
         bid.setWinUrl("test-win-url");
         bid.setCustomerEnv("dev");
-
-        Map<String, BidKeyValue> ext = new ConcurrentHashMap<>();
-        ext.put(AD_TAG_URI_ID, new BidKeyValue(AD_TAG_URI_ID, "test-ad-tag-uri-id"));
-        ext.put(MINIMUM_PRICE, new BidKeyValue(MINIMUM_PRICE, bid.getPrice().toString()));
-        ext.put(ABM_PRICE, new BidKeyValue(ABM_PRICE, bid.getPrice().toString()));
-        ext.put(PANGLE_MINIMUM_PRICE, new BidKeyValue(PANGLE_MINIMUM_PRICE, bid.getPrice().toString()));
-        ext.put(TAG_ADM_HAS_VAST, new BidKeyValue(null, "true"));
-        bid.setExtKeyValues(ext);
+        bid.setExtKeyValues(extKv);
+        bid.setSavedInSpanner(savedInSpanner);
         return bid;
     }
 
-    public static Bid buildMicrosoftBid() {
-
-        Bid bid = new Bid(BidStatus.VALID, BidSource.CACHE, MICROSOFT_NETWORK_ID, System.currentTimeMillis() + 1800L * 1000);
-        bid.setBidRequestId("test-microsoft-bid-request-id");
-        bid.setCurrency("USD");
-        bid.setImpId("c74d648d-afb2-44f8-95e4-57707b2f0c1f");
-        bid.setPrice(new BigDecimal("1.25"));
-        bid.setAbmUserId(99999L);
-        bid.setPublisherAppId(8033841);
-        bid.setWinUrl("test-win-url");
-        bid.setCustomerEnv("dev");
-
-        Map<String, BidKeyValue> ext = new ConcurrentHashMap<>();
-        ext.put(AD_TAG_URI_ID, new BidKeyValue(AD_TAG_URI_ID, "test-ad-tag-uri-id"));
-        ext.put(MINIMUM_PRICE, new BidKeyValue(MINIMUM_PRICE, bid.getPrice().toString()));
-        ext.put(ABM_PRICE, new BidKeyValue(ABM_PRICE, bid.getPrice().toString()));
-        ext.put(BID_PART, new BidKeyValue(BID_PART, "ms"));
-        ext.put(TAG_ADM_HAS_VAST, new BidKeyValue(null, "true"));
-        bid.setExtKeyValues(ext);
-        return bid;
-    }
-
-    public static Bid buildSmartclipBid() {
-
-        Bid bid = new Bid(BidStatus.VALID, BidSource.CACHE, SMARTCLIP_NETWORK_ID, System.currentTimeMillis() + 1800L * 1000);
-        bid.setBidRequestId("test-smartclip-bid-request-id");
-        bid.setCurrency("USD");
-        bid.setImpId("c74d648d-afb2-44f8-95e4-57707b2f0c1f");
-        bid.setPrice(new BigDecimal("1.25"));
-        bid.setAbmUserId(99999L);
-        bid.setPublisherAppId(8033841);
-        bid.setWinUrl("test-win-url");
-        bid.setCustomerEnv("dev");
-
-        Map<String, BidKeyValue> ext = new ConcurrentHashMap<>();
-        ext.put(AD_TAG_URI_ID, new BidKeyValue(AD_TAG_URI_ID, "test-ad-tag-uri-id"));
-        ext.put(MINIMUM_PRICE, new BidKeyValue(MINIMUM_PRICE, bid.getPrice().toString()));
-        ext.put(ABM_PRICE, new BidKeyValue(ABM_PRICE, bid.getPrice().toString()));
-        ext.put(BID_PART, new BidKeyValue(BID_PART, "sc"));
-        ext.put(TAG_ADM_HAS_VAST, new BidKeyValue(null, "true"));
-        bid.setExtKeyValues(ext);
-        return bid;
-    }
-
-    public static NetworkResult buildPangleNetworkResult() {
+    public static NetworkResult buildNetworkResult(int networkId, String networkName) {
         NetworkResult networkResult = new NetworkResult();
-        networkResult.setName("Pangle");
-        networkResult.setDisplayName("Pangle");
+        networkResult.setName(networkName);
+        networkResult.setDisplayName(networkName);
         networkResult.setIsEnabled(1);
-        networkResult.setExtNetworkId("6");
-        return networkResult;
-    }
-
-    public static NetworkResult buildMicrosoftNetworkResult() {
-        NetworkResult networkResult = new NetworkResult();
-        networkResult.setName("Microsoft");
-        networkResult.setDisplayName("Microsoft");
-        networkResult.setIsEnabled(1);
-        networkResult.setExtNetworkId("9");
-        return networkResult;
-    }
-
-    public static NetworkResult buildSmartclipNetworkResult() {
-        NetworkResult networkResult = new NetworkResult();
-        networkResult.setName("Smartclip");
-        networkResult.setDisplayName("Smartclip");
-        networkResult.setIsEnabled(1);
-        networkResult.setExtNetworkId("14");
+        networkResult.setExtNetworkId(String.valueOf(networkId));
         return networkResult;
     }
 
@@ -136,7 +70,20 @@ public class TestHelper {
         return TEST_VAST;
     }
 
+    public static String getAmazonVast() {
+        return AMAZON_VAST_URL;
+    }
+
     public static String getEmptyVast() {
         return "";
+    }
+
+    public static HashMap<String, BidKeyValue> getCommonBidExtKv(){
+        HashMap<String, BidKeyValue> extKv = new HashMap<>();
+        extKv.put(AD_TAG_URI_ID, new BidKeyValue(AD_TAG_URI_ID, "test-ad-tag-uri-id"));
+        extKv.put(MINIMUM_PRICE, new BidKeyValue(MINIMUM_PRICE, "1.25"));
+        extKv.put(ABM_PRICE, new BidKeyValue(ABM_PRICE, "1.25"));
+        extKv.put(TAG_ADM_HAS_VAST, new BidKeyValue(null, "true"));
+        return extKv;
     }
 }

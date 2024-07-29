@@ -3,7 +3,6 @@ package com.abm.pubserver.resources;
 import com.abm.auction.bid.cache.BidCache;
 import com.abm.auction.bid.model.Bid;
 import com.abm.auction.bid.model.BidCacheKey;
-import com.abm.auction.bid.model.BidKeyValue;
 import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.BidMetaStorage;
@@ -17,6 +16,7 @@ import com.fasterxml.jackson.core.io.CharTypes;
 import com.king.pflight.config.StaticConfig;
 import com.king.pflight.core.util.TimeProvider;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.inject.Inject;
@@ -30,7 +30,6 @@ import javax.xml.bind.annotation.XmlAccessorType;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import static com.abm.pubserver.constants.Constants.*;
@@ -92,58 +91,48 @@ public class VastResource {
             }
             log.debug("For adTagUrid {}, received bid {}, ", vastAdTagUrid, bid);
 
-            boolean admHasVast = Optional.ofNullable(bid.getExtKeyValues().get(TAG_ADM_HAS_VAST))
-                    .map(BidKeyValue::getValue)
-                    .map(Boolean::parseBoolean)
-                    .orElse(false);
-
             Integer publisherAppId = bid.getPublisherAppId();
             long abmUserId = bid.getAbmUserId();
             Integer networkId = bid.getNetworkId();
 
             metrics.vastRequestCount(networkId, publisherAppId).incr();
 
-            if (admHasVast || isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
-                    || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) { //Verizon: if adm key of bid ext has VAST, return VAST as it is
-                String adm = null;
-                if (bid.getExtKeyValues().get(ADM) != null) {
-                    adm = bid.getExtKeyValues().get(ADM).getValue();
-                    log.debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
-                }
-
-                if (isPangleNetwork(networkId) || isMicrosoftNetwork(networkId) || isTradeDeskNetwork(networkId)
-                        || isMagniteNetwork(networkId) || isSmartclipNetwork(networkId)) {
-                    return loadAdm(bidCacheKey.getKey(), bid).thenApplyAsync(loadedAdm -> {
-                        String xml = constructEmptyVast();
-                        if (StringUtils.isEmpty(loadedAdm)) {
-                            log.warn("No ADM due to developer error");
-                            metrics.vastFailedResponseCount(networkId, publisherAppId, NO_ADM_FOUND).incr();
-                        } else {
-                            ByteBuffer vastByteBuffer = ByteBuffer.wrap(loadedAdm.getBytes(StandardCharsets.UTF_8));
-                            xml = decodeBuffer(vastByteBuffer);
-                            xml = xml.replace(AUCTION_PRICE_MACRO, bid.getPrice().toString());
-                            metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
-
-                            bid.setLoaded(true);
-                            if (bid.getExpireTimestamp() - System.currentTimeMillis() < 5000) {
-                                bid.setExpireTimestamp(bid.getExpireTimestamp() + 5000);
-                            }
-                            bidCache.setBid(bidCacheKey, bid);
-                        }
-
-                        long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millisecond
-                        metrics.vastCallProcessingTime().sample(vastCallEnd);
-                        if (vastCallEnd > adsPubServerConfig.getVastProcessingOutlierTimeout()) {
-                            metrics.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR).incr();
-                        }
-                        log.debug("For abmUserId={},Response VAST xml returned : {} ", abmUserId, xml);
-                        return xml;
-                    });
-                }
+            String adm = null;
+            if (bid.getExtKeyValues().get(ADM) != null) {
+                adm = bid.getExtKeyValues().get(ADM).getValue();
+                log.debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
             }
 
-            log.debug("For abmUserId={},Response VAST xml returned : {} ", abmUserId, defaultXml);
-            return CompletableFuture.completedFuture(defaultXml);
+            return loadAdm(bidCacheKey.getKey(), bid).thenApplyAsync(loadedAdm -> {
+                String vast = constructEmptyVast();
+                if (StringUtils.isEmpty(loadedAdm)) {
+                    log.warn("No ADM due to developer error");
+                    metrics.vastFailedResponseCount(networkId, publisherAppId, NO_ADM_FOUND).incr();
+                } else {
+                    ByteBuffer vastByteBuffer = ByteBuffer.wrap(loadedAdm.getBytes(StandardCharsets.UTF_8));
+                    vast = decodeBuffer(vastByteBuffer);
+                    if (isAmazonNetwork(networkId)) {
+                        String cacheBuster = "&rnd=" + RandomStringUtils.randomNumeric(8);;
+                        // Add cacheBuster to the URL
+                        vast += cacheBuster;
+                    } else {
+                        vast = vast.replace(AUCTION_PRICE_MACRO, bid.getPrice().toString());
+                    }
+                    metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
+                    bid.setLoaded(true);
+                    if (bid.getExpireTimestamp() - System.currentTimeMillis() < 5000) {
+                        bid.setExpireTimestamp(bid.getExpireTimestamp() + 5000);
+                    }
+                    bidCache.setBid(bidCacheKey, bid);
+                }
+                long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millisecond
+                metrics.vastCallProcessingTime().sample(vastCallEnd);
+                if (vastCallEnd > adsPubServerConfig.getVastProcessingOutlierTimeout()) {
+                    metrics.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR).incr();
+                }
+                log.debug("For abmUserId={},Response VAST xml returned : {} ", abmUserId, vast);
+                return vast;
+            });
         }).exceptionally(ex -> {
             metrics.vastFailedResponseCount(-2, -2, INTERNAL_RUNTIME_ERROR_OTHER).incr();
             return constructEmptyVast();
@@ -154,36 +143,8 @@ public class VastResource {
         return IAB_EMPTY_VAST_RESPONSE;
     }
 
-    private boolean isPangleNetwork(String networkName) {
-        return PANGLE.equalsIgnoreCase(networkName);
-    }
-
-    private boolean isPangleNetwork(int networkId) {
-        return (PANGLE_NETWORK_ID == networkId);
-    }
-
-    private boolean isMicrosoftNetwork(String networkName) {
-        return MICROSOFT.equalsIgnoreCase(networkName);
-    }
-
-    private boolean isMicrosoftNetwork(int networkId) {
-        return (MICROSOFT_NETWORK_ID == networkId);
-    }
-
-    private boolean isTradeDeskNetwork(int networkId) {
-        return (THETRADEDESK_NETWORK_ID == networkId);
-    }
-
-    private boolean isMagniteNetwork(int networkId) {
-        return (MAGNITE_NETWORK_ID == networkId);
-    }
-
-    private boolean isSmartclipNetwork(String networkName) {
-        return SMARTCLIP.equalsIgnoreCase(networkName);
-    }
-
-    private boolean isSmartclipNetwork(int networkId) {
-        return (SMARTCLIP_NETWORK_ID == networkId);
+    private boolean isAmazonNetwork(int networkId) {
+        return (AMAZON_NETWORK_ID == networkId);
     }
 
     public CompletableFuture<String> loadAdm(String bidCacheKey, Bid bid) {
