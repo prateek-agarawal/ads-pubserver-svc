@@ -43,7 +43,6 @@ public class VastResource {
     private BidCache bidCache;
     private CacheFacade cacheFacade;
     private TimeProvider timeProvider;
-    private final AsyncHttpFetcherProvider provider;
     private DefaultHttpConfig httpConfig;
     private AdsPubServerConfig adsPubServerConfig;
     private final CacheableMetrics metrics;
@@ -55,7 +54,6 @@ public class VastResource {
                         CacheFacade cacheFacade,
                         CacheableMetrics metrics,
                         TimeProvider timeProvider,
-                        AsyncHttpFetcherProvider provider,
                         BidRepository bidRepository,
                         SpannerRepository spannerRepository,
                         StaticConfig staticConfig) {
@@ -63,7 +61,6 @@ public class VastResource {
         this.bidCache = bidCache;
         this.cacheFacade = cacheFacade;
         this.timeProvider = timeProvider;
-        this.provider = provider;
         this.bidRepository = bidRepository;
         this.spannerRepository = spannerRepository;
         this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);

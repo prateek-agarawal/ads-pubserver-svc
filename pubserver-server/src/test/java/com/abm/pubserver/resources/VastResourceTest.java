@@ -96,7 +96,6 @@ public class VastResourceTest {
 
         this.vastResource = new VastResource(mockBidCache, mockCacheFacade,
                 mockCacheableMetrics, mockTimeProvider,
-                mockAsyncHttpFetcherProvider,
                 mockBidRepository,
                 mockSpannerRepository,
                 mockStaticConfig);
