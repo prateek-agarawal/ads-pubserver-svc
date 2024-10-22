@@ -8,7 +8,6 @@ import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.BidMetaStorage;
 import com.abm.pubserver.config.DefaultHttpConfig;
 import com.abm.pubserver.meters.CacheableMetrics;
-import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.ssp.common.data.bigtable.BidMeta;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
@@ -109,7 +108,7 @@ public class VastResource {
                     ByteBuffer vastByteBuffer = ByteBuffer.wrap(loadedAdm.getBytes(StandardCharsets.UTF_8));
                     vast = decodeBuffer(vastByteBuffer);
                     if (isAmazonNetwork(networkId)) {
-                        String cacheBuster = "&rnd=" + RandomStringUtils.randomNumeric(8);;
+                        String cacheBuster = "&rnd=" + RandomStringUtils.randomNumeric(8);
                         // Add cacheBuster to the URL
                         vast += cacheBuster;
                     } else {
@@ -118,7 +117,7 @@ public class VastResource {
                     metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
                     bid.setLoaded(true);
                     if (bid.getExpireTimestamp() - System.currentTimeMillis() < 5000) {
-                        bid.setExpireTimestamp(bid.getExpireTimestamp() + 5000);
+                        bid.setExpireTimestamp(System.currentTimeMillis() + 5000);
                     }
                     bidCache.setBid(bidCacheKey, bid);
                 }
