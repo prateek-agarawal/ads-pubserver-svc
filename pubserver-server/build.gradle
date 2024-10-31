@@ -55,7 +55,7 @@ dependencies {
     implementation 'com.abm.ssp.common:mediation-manager-views:0.2.1'
     implementation "com.abm.auction:auction-svc-shared:2.132.0"
 
-    api "com.google.cloud:google-cloud-spanner:6.50.0"
+    api "com.google.cloud:google-cloud-spanner:6.79.0"
     implementation("com.abm.ssp.common:commons-ssp-cache:$abmSspCommonsVersion") {
         exclude group: 'io.grpc'
         exclude group: 'com.google.protobuf'
