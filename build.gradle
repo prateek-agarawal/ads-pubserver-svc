@@ -57,8 +57,8 @@ allprojects {
     plugins.withType(JavaPlugin) {
         project.apply plugin: 'com.king.gradle.test-integration'
 
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
 
         dependencies {
             implementation "io.grpc:grpc-netty:1.67.1"
@@ -76,7 +76,9 @@ allprojects {
             annotationProcessor "org.projectlombok:lombok:$lombokVersion"
 
             testImplementation "org.junit.jupiter:junit-jupiter"
-            testImplementation "org.mockito:mockito-core"
+            testImplementation "org.mockito:mockito-core:5.14.0"
+
+            implementation "org.glassfish.jersey.core:jersey-server:2.40"
         }
 
         check.dependsOn integrationTest

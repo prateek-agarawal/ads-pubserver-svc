@@ -23,7 +23,7 @@ OperatingSystem os = OperatingSystem.current();
 
 apply plugin: 'com.google.cloud.tools.jib'
 
-jib.from.image = 'gcr.io/abm-build-prod/java/eclipse-temurin:17.0.7_7-jdk-jammy-' + osdetector.arch
+jib.from.image = 'gcr.io/abm-build-prod/java/eclipse-temurin:21.0.2_13-jdk-alpine-' + osdetector.arch
 jib.from.credHelper = 'gcr'
 jib.from.auth.username = '_json_key'
 jib.from.auth.password = file('keyfile.json').canRead() ? file('keyfile.json').text : ""
