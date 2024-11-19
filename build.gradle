@@ -30,6 +30,7 @@ ext {
     kingConstantsVersion = '10.1550.0'
     abmSspCommonsVersion = '1.21.0'
     eventTrackingClientVersion = '0.0.36'
+    ddJavaAgentVersion = '1.42.2'
 }
 
 allprojects {
@@ -79,6 +80,7 @@ allprojects {
             testImplementation "org.mockito:mockito-core:5.14.0"
 
             implementation "org.glassfish.jersey.core:jersey-server:2.40"
+             implementation "com.datadoghq:dd-java-agent:$ddJavaAgentVersion"
         }
 
         check.dependsOn integrationTest
