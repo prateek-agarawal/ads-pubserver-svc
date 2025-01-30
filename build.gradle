@@ -21,6 +21,12 @@ import org.gradle.internal.os.OperatingSystem
 OperatingSystem os = OperatingSystem.current();
 apply plugin: 'com.king.gradle.release'
 apply plugin: 'com.king.gradle.versioning'
+apply plugin: 'com.king.gradle.repos'
+apply plugin: 'com.king.gradle.code-quality'
+apply plugin: 'com.king.gradle.publish'
+apply plugin: 'com.king.gradle.dependency-tree'
+apply plugin: 'jacoco'
+apply plugin: 'org.sonarqube'
 
 def allTestCoverageFile = "$buildDir/jacoco/allTestCoverage.exec"
 
@@ -114,6 +120,28 @@ sonarqube {
         property "sonar.exclusions", "src/main/java/com/abm/pubserver/model/*.java"
     }
 }
+
+task getVersion {
+    doLast {
+        print "$version"
+    }
+}
+
+task changeToRelease {
+    doLast {
+        version = version.release();
+        versioning.updateVersion(version);
+    }
+}
+
+task changeToDevelopment {
+    doLast {
+        version = version.development();
+        versioning.updateVersion(version);
+    }
+}
+
+afterRelease.dependsOn ':ads-pubserver-svc-pubserver-server:jib'
 
 wrapper {
     gradleVersion = '8.8'
