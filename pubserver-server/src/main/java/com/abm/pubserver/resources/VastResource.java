@@ -1,6 +1,7 @@
 package com.abm.pubserver.resources;
 
 import com.abm.auction.bid.cache.BidCache;
+import com.abm.auction.bid.cache.BidCacheV2;
 import com.abm.auction.bid.model.Bid;
 import com.abm.auction.bid.model.BidCacheKey;
 import com.abm.pubserver.cache.CacheFacade;
@@ -33,6 +34,11 @@ import java.util.concurrent.CompletableFuture;
 
 import static com.abm.pubserver.constants.Constants.*;
 
+/**
+ * This class provides an API endpoint to fetch VAST XML a given adTagUrid.
+ * Vast returned by this API are for GAM Player (GMA-indirect).
+ * URL format: https://ams.king.com/pserver/v1/vast?adtagurid=${ADTAGURID}_${INDEX}
+ */
 @Slf4j
 @Path("/v1/vast")
 @Produces(MediaType.APPLICATION_XML)
@@ -40,6 +46,7 @@ import static com.abm.pubserver.constants.Constants.*;
 public class VastResource {
 
     private BidCache bidCache;
+    private BidCacheV2 bidCacheV2;
     private CacheFacade cacheFacade;
     private TimeProvider timeProvider;
     private DefaultHttpConfig httpConfig;
@@ -50,6 +57,7 @@ public class VastResource {
 
     @Inject
     public VastResource(BidCache bidCache,
+                        BidCacheV2 bidCacheV2,
                         CacheFacade cacheFacade,
                         CacheableMetrics metrics,
                         TimeProvider timeProvider,
@@ -58,6 +66,7 @@ public class VastResource {
                         StaticConfig staticConfig) {
         this.metrics = metrics;
         this.bidCache = bidCache;
+        this.bidCacheV2 = bidCacheV2;
         this.cacheFacade = cacheFacade;
         this.timeProvider = timeProvider;
         this.bidRepository = bidRepository;
@@ -75,17 +84,31 @@ public class VastResource {
 
         long vastCallStart = timeProvider.getCurrentTimeNanos();
 
-        BidCacheKey bidCacheKey = new BidCacheKey(vastAdTagUrid);
+        BidCacheKey bidCacheKey;
 
+        if (vastAdTagUrid.contains("_")) {
+
+            String[] parts = vastAdTagUrid.split("_");
+            bidCacheKey = new BidCacheKey(parts[0]);
+            Integer index = Integer.valueOf(parts[1]);
+
+            //get bid from new bidCache with index
+            return getVastForBidWithIndex(bidCacheKey, index, vastCallStart);
+        } else {
+            bidCacheKey = new BidCacheKey(vastAdTagUrid);
+            return getVast(bidCacheKey, vastCallStart);
+        }
+    }
+
+    private CompletableFuture<String> getVast(BidCacheKey bidCacheKey, long vastCallStart) {
         CompletableFuture<Bid> cachedBid = bidCache.getBid(bidCacheKey);
-
         return cachedBid.thenComposeAsync(bid -> {
             String defaultXml = constructEmptyVast();
             if (bid == null || System.currentTimeMillis() > bid.getExpireTimestamp()) {
                 metrics.vastFailedResponseCount(-1, -1, NO_BID_FOUND).incr();
                 return CompletableFuture.completedFuture(defaultXml);
             }
-            log.debug("For adTagUrid {}, received bid {}, ", vastAdTagUrid, bid);
+            log.debug("For adTagUrid {}, received bid {}, ", bidCacheKey.getKey(), bid);
 
             Integer publisherAppId = bid.getPublisherAppId();
             long abmUserId = bid.getAbmUserId();
@@ -96,7 +119,7 @@ public class VastResource {
             String adm = null;
             if (bid.getExtKeyValues().get(ADM) != null) {
                 adm = bid.getExtKeyValues().get(ADM).getValue();
-                log.debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, vastAdTagUrid, networkId, adm);
+                log.debug("For abmUserId={}, adTagUrid={}, networkId={}, received adm={}, ", abmUserId, bidCacheKey.getKey(), networkId, adm);
             }
 
             return loadAdm(bidCacheKey.getKey(), bid).thenApplyAsync(loadedAdm -> {
@@ -135,6 +158,65 @@ public class VastResource {
         });
     }
 
+    private CompletableFuture<String> getVastForBidWithIndex(BidCacheKey bidCacheKey, Integer index, long vastCallStart) {
+        CompletableFuture<Bid> cachedBid = bidCacheV2.getBid(bidCacheKey, index);
+
+        return cachedBid.thenComposeAsync(bid -> {
+            String defaultXml = constructEmptyVast();
+            if (bid == null || System.currentTimeMillis() > bid.getExpireTimestamp()) {
+                metrics.vastFailedResponseCount(-1, -1, NO_BID_FOUND).incr();
+                return CompletableFuture.completedFuture(defaultXml);
+            }
+            log.debug("For adTagUrid {}, received bid {}, ", bidCacheKey.getKey(), bid);
+
+            Integer publisherAppId = bid.getPublisherAppId();
+            long abmUserId = bid.getAbmUserId();
+            Integer networkId = bid.getNetworkId();
+
+            metrics.vastRequestCount(networkId, publisherAppId).incr();
+
+            String adm = null;
+            if (bid.getExtKeyValues().get(ADM) != null) {
+                adm = bid.getExtKeyValues().get(ADM).getValue();
+                log.debug("For abmUserId={}, adTagUrid={}, networkId={}, index={}, received adm={}, ", abmUserId, bidCacheKey.getKey(), networkId, index, adm);
+            }
+
+            return loadAdmWithIndex(bidCacheKey.getKey(), bid).thenApplyAsync(loadedAdm -> {
+                String vast = constructEmptyVast();
+                if (StringUtils.isEmpty(loadedAdm)) {
+                    log.warn("No ADM due to developer error");
+                    metrics.vastFailedResponseCount(networkId, publisherAppId, NO_ADM_FOUND).incr();
+                } else {
+                    ByteBuffer vastByteBuffer = ByteBuffer.wrap(loadedAdm.getBytes(StandardCharsets.UTF_8));
+                    vast = decodeBuffer(vastByteBuffer);
+                    if (isAmazonNetwork(networkId)) {
+                        String cacheBuster = "&rnd=" + RandomStringUtils.randomNumeric(8);
+                        // Add cacheBuster to the URL
+                        vast += cacheBuster;
+                    } else {
+                        vast = vast.replace(AUCTION_PRICE_MACRO, bid.getPrice().toString());
+                    }
+                    metrics.vastSuccessResponseCount(networkId, publisherAppId).incr();
+                    bid.setLoaded(true);
+                    if (bid.getExpireTimestamp() - System.currentTimeMillis() < 5000) {
+                        bid.setExpireTimestamp(System.currentTimeMillis() + 5000);
+                    }
+                    bidCacheV2.setBid(bidCacheKey, bid);
+                }
+                long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millisecond
+                metrics.vastCallProcessingTime().sample(vastCallEnd);
+                if (vastCallEnd > adsPubServerConfig.getVastProcessingOutlierTimeout()) {
+                    metrics.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR).incr();
+                }
+                log.debug("For abmUserId={},Response VAST xml returned : {} ", abmUserId, vast);
+                return vast;
+            });
+        }).exceptionally(ex -> {
+            metrics.vastFailedResponseCount(-2, -2, INTERNAL_RUNTIME_ERROR_OTHER).incr();
+            return constructEmptyVast();
+        });
+    }
+
     private String constructEmptyVast() {
         return IAB_EMPTY_VAST_RESPONSE;
     }
@@ -152,6 +234,45 @@ public class VastResource {
                         long startTime = System.nanoTime();
                         metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "read").incr();
                         return spannerRepository.getBidMeta(bid.getAuctionId(), bid.getNetworkId()).handle((result, ex) -> {
+                            metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "success").incr();
+                            metrics.spannerOperationProcessingTime(bid.getNetworkId().toString(), "read").sample(System.nanoTime() - startTime);
+                            return result;
+                        });
+                    }
+                    return CompletableFuture.completedFuture(bidMeta);
+                });
+            } else if (bidMetaStorage == BidMetaStorage.BIGTABLE) {
+                future = future.thenCompose(bidMeta -> {
+                    if (bidMeta == null) {
+                        long startTime = System.nanoTime();
+                        metrics.bigtableOperationCount(bid.getNetworkId().toString(), "read", "read").incr();
+                        return bidRepository.getBidMeta(bidCacheKey).handle((result, ex) -> {
+                            metrics.bigtableOperationCount(bid.getNetworkId().toString(), "read", "success").incr();
+                            metrics.bigtableOperationProcessingTime(bid.getNetworkId().toString(), "read").sample(System.nanoTime() - startTime);
+                            return result;
+                        });
+                    }
+                    return CompletableFuture.completedFuture(bidMeta);
+                });
+            }
+        }
+        return future.thenApply(bidMeta -> {
+            if (bidMeta != null) {
+                return StandardCharsets.UTF_8.decode(bidMeta.getAdm()).toString();
+            }
+            return null;
+        });
+    }
+
+    public CompletableFuture<String> loadAdmWithIndex(String bidCacheKey, Bid bid) {
+        CompletableFuture<BidMeta> future = CompletableFuture.completedFuture(null);
+        for (BidMetaStorage bidMetaStorage : adsPubServerConfig.getReadBidMetaFrom()) {
+            if (bidMetaStorage == BidMetaStorage.SPANNER && bid.isSavedInSpanner() && bid.getAuctionId() != null && bid.getNetworkId() != null) {
+                future = future.thenCompose(bidMeta -> {
+                    if (bidMeta == null) {
+                        long startTime = System.nanoTime();
+                        metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "read").incr();
+                        return spannerRepository.getBidMetaByIndex(bid.getAuctionId(), bid.getNetworkId(), bid.getIndex()).handle((result, ex) -> {
                             metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "success").incr();
                             metrics.spannerOperationProcessingTime(bid.getNetworkId().toString(), "read").sample(System.nanoTime() - startTime);
                             return result;
@@ -253,7 +374,7 @@ public class VastResource {
                 byte byte2 = buffer.get(offset + i + 1);
                 byte byte3 = buffer.get(offset + i + 2);
                 if ((byte2 & 0b11000000) != 0b10000000 || // Second byte must start with 10xxxxxx
-                    (byte3 & 0b11000000) != 0b10000000) { // Third byte must start with 10xxxxxx
+                        (byte3 & 0b11000000) != 0b10000000) { // Third byte must start with 10xxxxxx
                     throw new IllegalArgumentException("Invalid 3-byte UTF-8 sequence");
                 }
                 chars[index++] = decodeThreeByteUtf8(byte1, byte2, byte3);
@@ -263,8 +384,8 @@ public class VastResource {
                 byte byte3 = buffer.get(offset + i + 2);
                 byte byte4 = buffer.get(offset + i + 3);
                 if ((byte2 & 0b11000000) != 0b10000000 || // Second byte must start with 10xxxxxx
-                    (byte3 & 0b11000000) != 0b10000000 || // Third byte must start with 10xxxxxx
-                    (byte4 & 0b11000000) != 0b10000000) { // Fourth byte must start with 10xxxxxx
+                        (byte3 & 0b11000000) != 0b10000000 || // Third byte must start with 10xxxxxx
+                        (byte4 & 0b11000000) != 0b10000000) { // Fourth byte must start with 10xxxxxx
                     throw new IllegalArgumentException("Invalid 4-byte UTF-8 sequence");
                 }
                 char[] charPair = decodeFourByteUtf8(byte1, byte2, byte3, byte4);

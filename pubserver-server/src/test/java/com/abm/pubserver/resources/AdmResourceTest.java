@@ -53,7 +53,7 @@ public class AdmResourceTest {
         when(mockBidRepository.getBidMeta(eq("test-key"))).thenReturn(CompletableFuture.completedFuture(bidMeta));
         when(mockBidRepository.getAdm(eq("test-key"))).thenReturn(CompletableFuture.completedFuture("test-value"));
 
-        String result = admResource.getAdm("test-key", null, null).get();
+        String result = admResource.getAdm("test-key", null, null, null).get();
         Assertions.assertEquals("test-value", result);
     }
 
@@ -66,7 +66,7 @@ public class AdmResourceTest {
         when(mockBidRepository.getBidMeta(eq("test-key"))).thenReturn(CompletableFuture.completedFuture(null));
         mockSpannerRepository.saveBidMeta(bidMeta);
 
-        String result = admResource.getAdm("test-key", 123L, 10).get();
+        String result = admResource.getAdm("test-key", 123L, 10, null).get();
         mockSpannerRepository.bidMetaMap.remove("123,10");
         Assertions.assertEquals("test-value", result);
     }
@@ -80,7 +80,7 @@ public class AdmResourceTest {
         mockSpannerRepository.saveBidMeta(bidMeta);
         when(mockBidRepository.getBidMeta(eq("test-key"))).thenReturn(CompletableFuture.completedFuture(null));
 
-        String result = admResource.getAdm(null, 123L, 10).get();
+        String result = admResource.getAdm(null, 123L, 10, null).get();
         mockSpannerRepository.bidMetaMap.remove("123,10");
         Assertions.assertEquals("test-value", result);
     }
@@ -89,7 +89,7 @@ public class AdmResourceTest {
     public void testGetAdmError() throws Exception {
         when(mockBidRepository.getBidMeta(eq("test-key"))).thenReturn(CompletableFuture.failedFuture(new RuntimeException("error")));
 
-        String result = admResource.getAdm("test-key", null, null).get();
+        String result = admResource.getAdm("test-key", null, null, null).get();
         Assertions.assertEquals("", result);
     }
 }

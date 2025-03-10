@@ -1,6 +1,7 @@
 package com.abm.pubserver.resources;
 
 import com.abm.auction.bid.cache.BidCache;
+import com.abm.auction.bid.cache.BidCacheV2;
 import com.abm.auction.bid.model.Bid;
 import com.abm.auction.bid.model.BidCacheKey;
 import com.abm.auction.bid.model.BidKeyValue;
@@ -43,6 +44,7 @@ public class VastResourceTest {
     private static final String BID_PART = "BidPart";
 
     BidCache mockBidCache;
+    BidCacheV2 mockBidCacheV2;
     CacheFacade mockCacheFacade;
     PubServerEventTracker mockPubServerEventTracker;
     TimeProvider mockTimeProvider;
@@ -64,6 +66,7 @@ public class VastResourceTest {
 
         /* Setup Mock Objects */
         this.mockBidCache = mock(BidCache.class);
+        this.mockBidCacheV2 = mock(BidCacheV2.class);
         this.mockCacheFacade = mock(CacheFacade.class);
         this.mockPubServerEventTracker = mock(PubServerEventTracker.class);
         this.mockTimeProvider = mock(TimeProvider.class);
@@ -94,7 +97,7 @@ public class VastResourceTest {
         doNothing().when(mockPubServerEventTracker).submitTrackingRequest(any(BridgeServiceRequest.class));
 
 
-        this.vastResource = new VastResource(mockBidCache, mockCacheFacade,
+        this.vastResource = new VastResource(mockBidCache, mockBidCacheV2, mockCacheFacade,
                 mockCacheableMetrics, mockTimeProvider,
                 mockBidRepository,
                 mockSpannerRepository,

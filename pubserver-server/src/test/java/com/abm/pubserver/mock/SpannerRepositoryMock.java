@@ -21,14 +21,36 @@ public class SpannerRepositoryMock implements SpannerRepository {
     }
 
     @Override
+    public CompletableFuture<Void> saveBidMetaListWithIndex(List<BidMeta> bidMetaList) {
+        bidMetaList.forEach(bidMeta -> bidMetaMap.put(bidMeta.getAuctionId() + "-" + bidMeta.getNetworkId() + "_" + bidMeta.getIndex(), bidMeta));
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Override
     public CompletableFuture<Void> saveBidMeta(BidMeta bidMeta) {
         bidMetaMap.put(bidMeta.getAuctionId() + "-" + bidMeta.getNetworkId(), bidMeta);
         return CompletableFuture.completedFuture(null);
     }
 
     @Override
+    public CompletableFuture<Void> saveBidMetaWithIndex(BidMeta bidMeta) {
+        bidMetaMap.put(bidMeta.getAuctionId() + "-" + bidMeta.getNetworkId() + "_" + bidMeta.getIndex(), bidMeta);
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Override
     public CompletableFuture<BidMeta> getBidMeta(long auctionId, int networkId) {
         return CompletableFuture.completedFuture(bidMetaMap.get(auctionId + "-" + networkId));
+    }
+
+    @Override
+    public CompletableFuture<BidMeta> getBidMetaByIndex(long auctionId, int networkId, int index) {
+        return CompletableFuture.completedFuture(bidMetaMap.get(auctionId + "-" + networkId + "_" + index));
+    }
+
+    @Override
+    public CompletableFuture<BidMeta> getBidMetaByIndexWithRetry(long auctionId, int networkId, int index) {
+        return CompletableFuture.completedFuture(bidMetaMap.get(auctionId + "_" + networkId + "_" + index));
     }
 
     @Override
