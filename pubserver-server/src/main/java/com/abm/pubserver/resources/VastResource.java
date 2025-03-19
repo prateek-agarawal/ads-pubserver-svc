@@ -201,7 +201,7 @@ public class VastResource {
                     if (bid.getExpireTimestamp() - System.currentTimeMillis() < 5000) {
                         bid.setExpireTimestamp(System.currentTimeMillis() + 5000);
                     }
-                    bidCacheV2.setBid(bidCacheKey, bid);
+                    bidCacheV2.setBidWithExpire(bidCacheKey, bid);
                 }
                 long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millisecond
                 metrics.vastCallProcessingTime().sample(vastCallEnd);
