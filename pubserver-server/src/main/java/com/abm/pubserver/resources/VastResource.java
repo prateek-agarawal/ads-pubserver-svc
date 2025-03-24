@@ -230,7 +230,7 @@ public class VastResource {
     public CompletableFuture<String> loadAdm(String bidCacheKey, Bid bid) {
         CompletableFuture<BidMeta> future = CompletableFuture.completedFuture(null);
         for (BidMetaStorage bidMetaStorage : adsPubServerConfig.getReadBidMetaFrom()) {
-            if (bidMetaStorage == BidMetaStorage.SPANNER && bid.isSavedInSpanner() && bid.getAuctionId() != null && bid.getNetworkId() != null) {
+            if (bidMetaStorage == BidMetaStorage.SPANNER && bid.getAuctionId() != null && bid.getNetworkId() != null) {
                 future = future.thenCompose(bidMeta -> {
                     if (bidMeta == null) {
                         long startTime = System.nanoTime();
@@ -269,7 +269,7 @@ public class VastResource {
     public CompletableFuture<String> loadAdmWithIndex(String bidCacheKey, Bid bid) {
         CompletableFuture<BidMeta> future = CompletableFuture.completedFuture(null);
         for (BidMetaStorage bidMetaStorage : adsPubServerConfig.getReadBidMetaFrom()) {
-            if (bidMetaStorage == BidMetaStorage.SPANNER && bid.isSavedInSpanner() && bid.getAuctionId() != null && bid.getNetworkId() != null) {
+            if (bidMetaStorage == BidMetaStorage.SPANNER && bid.getAuctionId() != null && bid.getNetworkId() != null) {
                 future = future.thenCompose(bidMeta -> {
                     if (bidMeta == null) {
                         long startTime = System.nanoTime();
