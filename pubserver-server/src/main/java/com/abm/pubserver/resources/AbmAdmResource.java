@@ -93,10 +93,8 @@ public class AbmAdmResource {
                     bid.setLoaded(true);
                     if (bid.getExpireTimestamp() - System.currentTimeMillis() < 5000) {
                         bid.setExpireTimestamp(bid.getExpireTimestamp() + 5000);
-                        bidCacheV2.setBidWithExpire(bidCacheKey, bid);
-                    } else {
-                        bidCacheV2.setBid(bidCacheKey, bid);
                     }
+                    bidCacheV2.setBidWithExpire(bidCacheKey, bid);
                 }
                 return abmFormatAdm + "\0";
             }
