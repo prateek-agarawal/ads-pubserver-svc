@@ -9,7 +9,6 @@ import com.abm.mediation.cache.CacheManagerImpl;
 import com.abm.mediation.cache.CacheMeterApi;
 import com.abm.mediation.cache.DistributedLock;
 import com.abm.mediation.cache.DistributedLockImpl;
-import com.abm.mediation.config.RedisClusterConfiguration;
 import com.abm.mediation.redis.RedisClientFactory;
 import com.abm.mediation.redis.RedisClientFactoryImpl;
 import com.abm.mediation.redis.RedisManager;
@@ -25,7 +24,6 @@ import com.abm.pubserver.cache.CacheFacadeImpl;
 import com.abm.pubserver.cache.NetworkCache;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.DatadogConfig;
-import com.abm.pubserver.config.RedisClusterConfig;
 import com.abm.pubserver.downloader.BeaconConfigDownloader;
 import com.abm.pubserver.downloader.BeaconConfigDownloaderImpl;
 import com.abm.pubserver.downloader.MediationConfigDownloader;
@@ -79,7 +77,6 @@ public class AdsPubServerInjectorModule extends AbstractModule {
 
     private final AdsPubServerConfig adsPubServerConfig;
     private final DatadogConfig datadogConfig;
-    private final RedisClusterConfig redisClusterConfig;
 
     @Override
     protected void configure() {
@@ -127,7 +124,6 @@ public class AdsPubServerInjectorModule extends AbstractModule {
     public AdsPubServerInjectorModule(StaticConfig staticConfig) {
         this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);
         this.datadogConfig = staticConfig.get("datadog", DatadogConfig.class);
-        this.redisClusterConfig = staticConfig.get("redisConfig", RedisClusterConfig.class);
     }
 
     @Provides
@@ -160,12 +156,6 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         log.debug("statsd hostname {}", hostName);
         return new NonBlockingStatsDClient(datadogConfig.getPrefix(), hostName, port,
                 datadogConfig.getConstantTags(), datadogConfig.getErrorHandler());
-    }
-
-    @Provides
-    @Singleton
-    public RedisClusterConfiguration getRedisClusterConfiguration() throws Exception {
-        return redisClusterConfig.getRedisConfiguration();
     }
 
     @Provides

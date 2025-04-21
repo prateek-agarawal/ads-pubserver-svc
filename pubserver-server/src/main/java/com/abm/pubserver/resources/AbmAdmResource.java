@@ -17,6 +17,7 @@ import javax.ws.rs.core.MediaType;
 import java.util.concurrent.CompletableFuture;
 
 import static com.abm.pubserver.constants.Constants.ABM_ADM_API;
+import static com.abm.pubserver.constants.Constants.CONTEXT_PUBSERVER;
 import static com.abm.pubserver.constants.Constants.EMPTY_QUERY_PARAMS;
 
 /**
@@ -94,7 +95,7 @@ public class AbmAdmResource {
                     if (bid.getExpireTimestamp() - System.currentTimeMillis() < 5000) {
                         bid.setExpireTimestamp(bid.getExpireTimestamp() + 5000);
                     }
-                    bidCacheV2.setBidWithExpire(bidCacheKey, bid);
+                    bidCacheV2.setBidWithExpire(bidCacheKey, bid, CONTEXT_PUBSERVER);
                 }
                 return abmFormatAdm + "\0";
             }
