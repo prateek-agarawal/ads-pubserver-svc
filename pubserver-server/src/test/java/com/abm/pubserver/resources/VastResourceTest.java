@@ -5,8 +5,6 @@ import com.abm.auction.bid.cache.BidCacheV2;
 import com.abm.auction.bid.model.Bid;
 import com.abm.auction.bid.model.BidCacheKey;
 import com.abm.auction.bid.model.BidKeyValue;
-import com.abm.pubserver.bridgesvc.BridgeServiceRequest;
-import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.BidMetaStorage;
@@ -29,7 +27,6 @@ import java.nio.ByteBuffer;
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
 
-import static com.abm.pubserver.config.BidMetaStorage.BIGTABLE;
 import static com.abm.pubserver.config.BidMetaStorage.SPANNER;
 import static com.abm.pubserver.constants.Constants.*;
 import static com.abm.pubserver.util.TestHelper.getCommonBidExtKv;
@@ -46,7 +43,6 @@ public class VastResourceTest {
     BidCache mockBidCache;
     BidCacheV2 mockBidCacheV2;
     CacheFacade mockCacheFacade;
-    PubServerEventTracker mockPubServerEventTracker;
     TimeProvider mockTimeProvider;
     AsyncHttpFetcherProvider mockAsyncHttpFetcherProvider;
     private DefaultHttpConfig httpConfig;
@@ -68,7 +64,6 @@ public class VastResourceTest {
         this.mockBidCache = mock(BidCache.class);
         this.mockBidCacheV2 = mock(BidCacheV2.class);
         this.mockCacheFacade = mock(CacheFacade.class);
-        this.mockPubServerEventTracker = mock(PubServerEventTracker.class);
         this.mockTimeProvider = mock(TimeProvider.class);
         this.mockAsyncHttpFetcherProvider = mock(AsyncHttpFetcherProvider.class);
         this.mockCacheableMetrics = mock(CacheableMetrics.class);
@@ -80,7 +75,7 @@ public class VastResourceTest {
         this.mockCounter = mock(Counter.class);
         this.mockSampler = mock(Sampler.class);
 
-        when(mockAdsPubServerConfig.getReadBidMetaFrom()).thenReturn(new BidMetaStorage[]{SPANNER, BIGTABLE});
+        when(mockAdsPubServerConfig.getReadBidMetaFrom()).thenReturn(new BidMetaStorage[]{SPANNER});
         when(mockStaticConfig.get("adspubserver", AdsPubServerConfig.class)).thenReturn(mockAdsPubServerConfig);
         when(mockStaticConfig.get("httpconfig.amazon", DefaultHttpConfig.class)).thenReturn(mockDefaultHttpConfig);
 
@@ -88,13 +83,11 @@ public class VastResourceTest {
         when(mockCacheableMetrics.vastFailedResponseCount(anyInt(), anyInt(), anyString())).thenReturn(mockCounter);
         when(mockCacheableMetrics.vastSuccessResponseCount(anyInt(), anyInt())).thenReturn(mockCounter);
         when(mockCacheableMetrics.vastRequestCount(anyInt(), anyInt())).thenReturn(mockCounter);
-        when(mockCacheableMetrics.bigtableOperationCount(anyString(), anyString(), anyString())).thenReturn(mockCounter);
         when(mockCacheableMetrics.spannerOperationCount(anyString(), anyString(), anyString())).thenReturn(mockCounter);
         when(mockCacheableMetrics.spannerOperationProcessingTime(anyString(), anyString())).thenReturn(mockSampler);
         when(mockCacheableMetrics.vastCallProcessingTime()).thenReturn(mockSampler);
 
         when(mockTimeProvider.getCurrentTimeNanos()).thenReturn(System.nanoTime());
-        doNothing().when(mockPubServerEventTracker).submitTrackingRequest(any(BridgeServiceRequest.class));
 
 
         this.vastResource = new VastResource(mockBidCache, mockBidCacheV2, mockCacheFacade,

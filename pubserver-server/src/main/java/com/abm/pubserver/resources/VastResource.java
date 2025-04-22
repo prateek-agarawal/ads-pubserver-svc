@@ -241,19 +241,6 @@ public class VastResource {
                     }
                     return CompletableFuture.completedFuture(bidMeta);
                 });
-            } else if (bidMetaStorage == BidMetaStorage.BIGTABLE) {
-                future = future.thenCompose(bidMeta -> {
-                    if (bidMeta == null) {
-                        long startTime = System.nanoTime();
-                        metrics.bigtableOperationCount(bid.getNetworkId().toString(), "read", "read").incr();
-                        return bidRepository.getBidMeta(bidCacheKey).handle((result, ex) -> {
-                            metrics.bigtableOperationCount(bid.getNetworkId().toString(), "read", "success").incr();
-                            metrics.bigtableOperationProcessingTime(bid.getNetworkId().toString(), "read").sample(System.nanoTime() - startTime);
-                            return result;
-                        });
-                    }
-                    return CompletableFuture.completedFuture(bidMeta);
-                });
             }
         }
         return future.thenApply(bidMeta -> {
@@ -275,19 +262,6 @@ public class VastResource {
                         return spannerRepository.getBidMetaByIndex(bid.getAuctionId(), bid.getNetworkId(), bid.getIndex()).handle((result, ex) -> {
                             metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "success").incr();
                             metrics.spannerOperationProcessingTime(bid.getNetworkId().toString(), "read").sample(System.nanoTime() - startTime);
-                            return result;
-                        });
-                    }
-                    return CompletableFuture.completedFuture(bidMeta);
-                });
-            } else if (bidMetaStorage == BidMetaStorage.BIGTABLE) {
-                future = future.thenCompose(bidMeta -> {
-                    if (bidMeta == null) {
-                        long startTime = System.nanoTime();
-                        metrics.bigtableOperationCount(bid.getNetworkId().toString(), "read", "read").incr();
-                        return bidRepository.getBidMeta(bidCacheKey).handle((result, ex) -> {
-                            metrics.bigtableOperationCount(bid.getNetworkId().toString(), "read", "success").incr();
-                            metrics.bigtableOperationProcessingTime(bid.getNetworkId().toString(), "read").sample(System.nanoTime() - startTime);
                             return result;
                         });
                     }

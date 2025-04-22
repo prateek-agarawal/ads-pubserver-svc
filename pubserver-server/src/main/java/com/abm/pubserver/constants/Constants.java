@@ -18,9 +18,6 @@ public final class Constants {
 
     public static final String COMMA = ",";
 
-    public static final String GCS_BEACON_PATH_PREFIX = "ads-beacon-server/data/";
-    public static final String CURRENT_BEACON_CONFIG_DIR = "current/";
-
     public static final String GCS_MEDIATION_PATH_PREFIX = "ads-mediation-svc/data/";
     public static final String CURRENT_APP_SETUP_VIEW_DIR = "shared/app_setup/current/";
 

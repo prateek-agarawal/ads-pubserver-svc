@@ -3,7 +3,6 @@ package com.abm.pubserver.meters;
 import com.king.metrics.metering.Counter;
 import com.king.metrics.metering.Meter;
 import com.king.metrics.metering.Sampler;
-import com.king.metrics.metering.Value;
 
 import javax.inject.Inject;
 import java.util.Map;
@@ -18,59 +17,6 @@ public class CacheableMetrics implements PubServerMeterApi {
     @Inject
     public CacheableMetrics(PubServerMeterApi pubServerMeterApi) {
         this.meterApi = pubServerMeterApi;
-    }
-    @Override
-    public Counter invalidBeaconPixelEventsCount() {
-        return (Counter) map.computeIfAbsent(Objects.hash("invalidBeaconPixelEventsCount"),
-                k -> meterApi.invalidBeaconPixelEventsCount());
-    }
-
-    @Override
-    public Counter beaconPixelEventsCount() {
-        return (Counter) map.computeIfAbsent(Objects.hash("beaconPixelEventsCount"),
-                k -> meterApi.beaconPixelEventsCount());
-    }
-
-    @Override
-    public Counter bridgeSvcCallCount() {
-        return (Counter) map.computeIfAbsent(Objects.hash("bridgeSvcCallCount"),
-                k -> meterApi.bridgeSvcCallCount());
-    }
-
-    @Override
-    public Counter bridgeSvcCallFailedCount() {
-        return (Counter) map.computeIfAbsent(Objects.hash("bridgeSvcCallFailedCount"),
-                k -> meterApi.bridgeSvcCallFailedCount());
-    }
-
-    @Override
-    public Counter bridgeSvcSuccessCount() {
-        return (Counter) map.computeIfAbsent(Objects.hash("bridgeSvcSuccessCount"),
-                k -> meterApi.bridgeSvcSuccessCount());
-    }
-
-    @Override
-    public Counter bridgeSvcRequestCount() {
-        return (Counter) map.computeIfAbsent(Objects.hash("bridgeSvcRequestCount"),
-                k -> meterApi.bridgeSvcRequestCount());
-    }
-
-    @Override
-    public Counter bridgeSvcFailedResponseCount() {
-        return (Counter) map.computeIfAbsent(Objects.hash("bridgeSvcFailedResponseCount"),
-                k -> meterApi.bridgeSvcFailedResponseCount());
-    }
-
-    @Override
-    public Counter bridgeSvcSuccessResponseCount() {
-        return (Counter) map.computeIfAbsent(Objects.hash("bridgeSvcSuccessResponseCount"),
-                k -> meterApi.bridgeSvcSuccessResponseCount());
-    }
-
-    @Override
-    public Value eventQueueValue() {
-        return (Value) map.computeIfAbsent(Objects.hash("eventQueueValue"),
-                k -> meterApi.eventQueueValue());
     }
 
     @Override
@@ -131,87 +77,6 @@ public class CacheableMetrics implements PubServerMeterApi {
     public Sampler vastCallProcessingTime() {
         return (Sampler) map.computeIfAbsent(Objects.hash("vastCallProcessingTime"),
                 k -> meterApi.vastCallProcessingTime());
-    }
-
-    @Override
-    public Counter userstoreNRTRequestEventCountByAppId(Integer appId) {
-        return (Counter) map.computeIfAbsent(Objects.hash("userstoreNRTRequestEventCountByAppId"),
-                k -> meterApi.userstoreNRTRequestEventCountByAppId(appId));
-    }
-
-    @Override
-    public Counter userstoreNRTInvalidRequestCount() {
-        return (Counter) map.computeIfAbsent(Objects.hash("userstoreNRTInvalidRequestCount"),
-                k -> meterApi.userstoreNRTInvalidRequestCount());
-    }
-
-    @Override
-    public Counter userStoreNRTUpdateFailureCount(String exception, Integer appId) {
-        return (Counter) map.computeIfAbsent(Objects.hash("userStoreNRTUpdateFailureCount"),
-                k -> meterApi.userStoreNRTUpdateFailureCount(exception, appId));
-    }
-
-    /**
-     * Grpc Event Tracking counters
-     */
-    @Override
-    public Counter grpcTrackingSvcCallCount(String env) {
-        return (Counter) map.computeIfAbsent(Objects.hash("grpcTrackingSvcCallCount", env),
-                k -> meterApi.grpcTrackingSvcCallCount(env));
-    }
-
-    @Override
-    public Counter grpcTrackingSvcSuccessCallCount(String env) {
-        return (Counter) map.computeIfAbsent(Objects.hash("grpcTrackingSvcSuccessCallCount", env),
-                k -> meterApi.grpcTrackingSvcSuccessCallCount(env));
-    }
-
-    @Override
-    public Counter grpcTrackingSvcFailedCallCount(String env) {
-        return (Counter) map.computeIfAbsent(Objects.hash("grpcTrackingSvcFailedCallCount", env),
-                k -> meterApi.grpcTrackingSvcFailedCallCount(env));
-    }
-
-    @Override
-    public Counter grpcTrackingSvcExceptionResponseCallCount(String env) {
-        return (Counter) map.computeIfAbsent(Objects.hash("grpcTrackingSvcExceptionResponseCallCount", env),
-                k -> meterApi.grpcTrackingSvcExceptionResponseCallCount(env));
-    }
-
-    @Override
-    public Counter grpcTrackingSvcNullResponseCallCount(String env) {
-        return (Counter) map.computeIfAbsent(Objects.hash("grpcTrackingSvcNullResponseCallCount", env),
-                k -> meterApi.grpcTrackingSvcNullResponseCallCount(env));
-    }
-
-    @Override
-    public Counter grpcTrackingCallCount(String apiName, String apiVersion, String env) {
-        return (Counter) map.computeIfAbsent(Objects.hash("grpcTrackingCallCount", apiName, apiVersion, env),
-                k -> meterApi.grpcTrackingCallCount(apiName, apiVersion, env));
-    }
-
-    @Override
-    public Counter grpcTrackingSuccessCallCount(String apiName, String apiVersion, String env) {
-        return (Counter) map.computeIfAbsent(Objects.hash("grpcTrackingSuccessCallCount", apiName, apiVersion, env),
-                k -> meterApi.grpcTrackingSuccessCallCount(apiName, apiVersion, env));
-    }
-
-    @Override
-    public Counter grpcTrackingFailedCallCount(String apiName, String apiVersion, String env) {
-        return (Counter) map.computeIfAbsent(Objects.hash("grpcTrackingFailedCallCount", apiName, apiVersion, env),
-                k -> meterApi.grpcTrackingFailedCallCount(apiName, apiVersion, env));
-    }
-
-    @Override
-    public Counter grpcTrackingExceptionResponseCallCount(String apiName, String apiVersion, String env) {
-        return (Counter) map.computeIfAbsent(Objects.hash("grpcTrackingExceptionResponseCallCount", apiName, apiVersion, env),
-                k -> meterApi.grpcTrackingExceptionResponseCallCount(apiName, apiVersion, env));
-    }
-
-    @Override
-    public Counter grpcTrackingNullResponseCallCount(String apiName, String apiVersion, String env) {
-        return (Counter) map.computeIfAbsent(Objects.hash("grpcTrackingNullResponseCallCount", apiName, apiVersion, env),
-                k -> meterApi.grpcTrackingNullResponseCallCount(apiName, apiVersion, env));
     }
 
     @Override

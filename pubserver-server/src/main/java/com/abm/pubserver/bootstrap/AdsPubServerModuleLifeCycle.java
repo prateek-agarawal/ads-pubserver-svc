@@ -1,11 +1,9 @@
 package com.abm.pubserver.bootstrap;
 
-import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.config.AdsPubServerConfig;
-import com.abm.pubserver.exception.BeaconBootstrapException;
+import com.abm.pubserver.exception.PubServerBootstrapException;
 import com.abm.pubserver.meters.DataDogMeterLogger;
 import com.abm.pubserver.scheduler.PubServerScheduler;
-import com.abm.pubserver.scheduler.service.BeaconConfigRefreshService;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
 import com.king.metrics.logging.MeterLoggerRegistry;
 import com.king.metrics.metering.MeterDeclaration;
@@ -26,24 +24,19 @@ import java.net.InetAddress;
 public class AdsPubServerModuleLifeCycle implements ModuleLifeCycle {
 
     private final PubServerScheduler beaconScheduler;
-    private final BeaconConfigRefreshService beaconConfigRefreshService;
     private final MediationConfigRefreshService mediationConfigRefreshService;
-    private final PubServerEventTracker pubServerEventTracker;
     private final AdsPubServerConfig adsPubServerConfig;
     private final MeterLoggerRegistry meterLoggerRegistry;
     private final MeterTaskScheduler meterTaskScheduler;
     private final StatsDClient statsDClient;
 
     @Inject
-    public AdsPubServerModuleLifeCycle(PubServerScheduler beaconScheduler, BeaconConfigRefreshService beaconConfigRefreshService,
-                                       MediationConfigRefreshService mediationConfigRefreshService,
-                                       PubServerEventTracker pubServerEventTracker, StaticConfig config,
+    public AdsPubServerModuleLifeCycle(PubServerScheduler beaconScheduler,
+                                       MediationConfigRefreshService mediationConfigRefreshService, StaticConfig config,
                                        MeterLoggerRegistry meterLoggerRegistry, MeterTaskScheduler meterTaskScheduler,
                                        StatsDClient statsDClient) {
         this.beaconScheduler = beaconScheduler;
-        this.beaconConfigRefreshService = beaconConfigRefreshService;
         this.mediationConfigRefreshService = mediationConfigRefreshService;
-        this.pubServerEventTracker = pubServerEventTracker;
         this.meterLoggerRegistry = meterLoggerRegistry;
         this.meterTaskScheduler = meterTaskScheduler;
         this.statsDClient = statsDClient;
@@ -56,9 +49,6 @@ public class AdsPubServerModuleLifeCycle implements ModuleLifeCycle {
 
         try {
             if(adsPubServerConfig.isSchedulerOn()){
-                if (adsPubServerConfig.isBeaconConfSchedulerOn()) {
-                    beaconConfigRefreshService.refreshBeaconConfigView(); //For Bootstrapping
-                }
                 if (adsPubServerConfig.isMedConfSchedulerOn()) {
                     mediationConfigRefreshService.refreshAppSetupView(); //For Bootstrapping
                     mediationConfigRefreshService.refreshNetworkView();
@@ -78,10 +68,8 @@ public class AdsPubServerModuleLifeCycle implements ModuleLifeCycle {
 
             meterLoggerRegistry.register(new DataDogMeterLogger(statsDClient, meterTaskScheduler, envTag, hostNameTag));
 
-            // Starting Bridge Beacon Tracker
-            pubServerEventTracker.startQueueProcessor();
         } catch (Exception e) {
-            throw new BeaconBootstrapException("BootStrap Failed", e);
+            throw new PubServerBootstrapException("BootStrap Failed", e);
         }
         return Signals.raised(AdsPubServerModule.class);
     }
@@ -89,7 +77,6 @@ public class AdsPubServerModuleLifeCycle implements ModuleLifeCycle {
     @Override
     public void stop() {
         log.info("Shutting Down Bridge pubserver Tracker...");
-        pubServerEventTracker.stopQueueProcessor();
     }
 
 }

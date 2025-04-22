@@ -1,10 +1,8 @@
 package com.abm.pubserver.scheduler;
 
 import com.abm.pubserver.config.AdsPubServerConfig;
-import com.abm.pubserver.scheduler.job.BeaconConfigSchedulerJob;
 import com.abm.pubserver.scheduler.job.MediationConfigSchedulerJob;
 import com.abm.pubserver.scheduler.job.SpannerEvictionSchedulerJob;
-import com.abm.pubserver.scheduler.service.BeaconConfigRefreshService;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
 import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
 import com.king.pflight.config.StaticConfig;
@@ -31,13 +29,6 @@ public class PubServerScheduler {
 
     private AdsPubServerConfig adsPubServerConfig;
 
-    private BeaconConfigRefreshService beaconConfigRefreshService;
-    public static final String BEACON_CONFIG_JOB_NAME = "ads-beacon-job";
-    public static final String BEACON_CONFIG_TRIGGER = "ads-beacon-trigger";
-    public static final String BEACON_CONFIG_GROUP = "adspubserver-bc";
-    public static final String BEACON_CONFIG_REFRESH_SERVICE_KEY = "bc-refresh";
-    private static final JobKey BEACON_CONFIG_JOB_KEY = new JobKey(BEACON_CONFIG_JOB_NAME, BEACON_CONFIG_GROUP);
-
     private MediationConfigRefreshService mediationConfigRefreshService;
     public static final String MEDCONF_JOB_NAME = "ads-mc-job";
     public static final String MEDCONF_TRIGGER = "ads-mc-trigger";
@@ -55,11 +46,9 @@ public class PubServerScheduler {
     private Scheduler scheduler;
 
     @Inject
-    public PubServerScheduler(BeaconConfigRefreshService beaconConfigRefreshService,
-                              MediationConfigRefreshService mediationConfigRefreshService,
+    public PubServerScheduler(MediationConfigRefreshService mediationConfigRefreshService,
                               SpannerRepository spannerRepository,
                               StaticConfig staticConfig) throws SchedulerException {
-        this.beaconConfigRefreshService = beaconConfigRefreshService;
         this.mediationConfigRefreshService =  mediationConfigRefreshService;
         this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);
 
@@ -96,11 +85,6 @@ public class PubServerScheduler {
     }
 
     public void run() throws SchedulerException {
-
-        //TODO refactor + clean up + remove constants
-        doSchedule("Beacon Config", BEACON_CONFIG_JOB_KEY, this.adsPubServerConfig.isBeaconConfSchedulerOn(),
-                this.adsPubServerConfig.getBeaconConfCronExpression(), BeaconConfigSchedulerJob.class, BEACON_CONFIG_TRIGGER,
-                BEACON_CONFIG_GROUP, BEACON_CONFIG_REFRESH_SERVICE_KEY, this.beaconConfigRefreshService);
 
         doSchedule("Mediation Config", MEDCONF_JOB_KEY, this.adsPubServerConfig.isMedConfSchedulerOn(),
                 this.adsPubServerConfig.getMedConfCronExpression(), MediationConfigSchedulerJob.class, MEDCONF_TRIGGER,

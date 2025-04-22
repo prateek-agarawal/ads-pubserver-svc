@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
 import java.nio.ByteBuffer;
 import java.util.concurrent.CompletableFuture;
 
-import static com.abm.pubserver.config.BidMetaStorage.BIGTABLE;
 import static com.abm.pubserver.config.BidMetaStorage.SPANNER;
 import static com.abm.pubserver.util.TestHelper.mockMetrics;
 import static org.mockito.ArgumentMatchers.eq;
@@ -38,7 +37,6 @@ public class AdmResourceTest {
         this.mockSpannerRepository = new SpannerRepositoryMock();
 
         AdsPubServerConfig adsPubServerConfig = mock(AdsPubServerConfig.class);
-        when(adsPubServerConfig.getReadBidMetaFrom()).thenReturn(new BidMetaStorage[]{SPANNER, BIGTABLE});
 
         StaticConfig staticConfig = mock(StaticConfig.class);
         when(staticConfig.get(eq("adspubserver"), eq(AdsPubServerConfig.class))).thenReturn(adsPubServerConfig);

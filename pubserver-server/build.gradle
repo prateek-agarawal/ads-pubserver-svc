@@ -80,22 +80,16 @@ dependencies {
     implementation "com.king.constants:king-constants:$kingConstantsVersion"
     implementation "com.king.constants:events:$kingConstantsVersion"
 
-    // Bridge Service
-    implementation "com.abm.mediation.bridge:bridge-api:2.10.0"
-
     implementation 'net.logstash.logback:logstash-logback-encoder:6.4'
     implementation 'com.sun.xml.bind:jaxb-impl:2.3.6'
     implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8'
 
-    //Userstore Client
-    implementation 'com.abm.userstore:userstore-client:1.0.32'
     implementation 'com.abm.grpc.common:ads-grpc-common:0.4.5'
     implementation 'com.abm.dit-shared:protobuf-utils:0.0.0-proto-utils'
     implementation 'com.abm.dit-shared:configs:0.0.0'
 
     // gRPC event tracking
     implementation "com.abm.ads.event.tracking:ads-event-tracking-client:$eventTrackingClientVersion"
-    implementation "com.abm.ads.event.tracking:event-data:$eventTrackingClientVersion"
 
     if (os.isMacOsX()) {
         if (System.getProperty("os.arch") == "aarch64") {

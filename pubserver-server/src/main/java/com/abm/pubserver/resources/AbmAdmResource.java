@@ -22,8 +22,8 @@ import static com.abm.pubserver.constants.Constants.EMPTY_QUERY_PARAMS;
 
 /**
  * This class provides an API endpoint to fetch abm format ADM for ABM Player.
- * URL format: https://ams.king.com/pserver/v1/abm_adm?aid=${AID}&nid=${NID}&bid=${BID}&idx=${IDX}
  */
+// URL format: https://ams.king.com/pserver/v1/abm_adm?aid=${AID}&nid=${NID}&bid=${BID}&idx=${IDX}
 @Slf4j
 @Path("/v1/abm_adm")
 @Produces(MediaType.APPLICATION_JSON)

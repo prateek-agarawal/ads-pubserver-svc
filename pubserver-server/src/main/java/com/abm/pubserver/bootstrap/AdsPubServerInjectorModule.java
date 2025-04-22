@@ -13,19 +13,12 @@ import com.abm.mediation.redis.RedisClientFactory;
 import com.abm.mediation.redis.RedisClientFactoryImpl;
 import com.abm.mediation.redis.RedisManager;
 import com.abm.mediation.redis.RedisManagerImpl;
-import com.abm.pubserver.bridgesvc.BridgeClientManager;
-import com.abm.pubserver.bridgesvc.BridgeClientManagerImpl;
-import com.abm.pubserver.bridgesvc.EventTrackingUtil;
-import com.abm.pubserver.bridgesvc.PubServerEventTracker;
 import com.abm.pubserver.cache.AppSetupCache;
-import com.abm.pubserver.cache.BeaconCache;
 import com.abm.pubserver.cache.CacheFacade;
 import com.abm.pubserver.cache.CacheFacadeImpl;
 import com.abm.pubserver.cache.NetworkCache;
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.DatadogConfig;
-import com.abm.pubserver.downloader.BeaconConfigDownloader;
-import com.abm.pubserver.downloader.BeaconConfigDownloaderImpl;
 import com.abm.pubserver.downloader.MediationConfigDownloader;
 import com.abm.pubserver.downloader.MediationConfigDownloaderImpl;
 import com.abm.pubserver.meters.CacheableMetrics;
@@ -33,12 +26,8 @@ import com.abm.pubserver.meters.PubServerMeterApi;
 import com.abm.pubserver.net.AsyncHttpFetcherProvider;
 import com.abm.pubserver.net.KingHttpClientAsyncHttpFetcherProvider;
 import com.abm.pubserver.scheduler.PubServerScheduler;
-import com.abm.pubserver.scheduler.service.BeaconConfigRefreshService;
-import com.abm.pubserver.scheduler.service.BeaconConfigRefreshServiceImpl;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshService;
 import com.abm.pubserver.scheduler.service.MediationConfigRefreshServiceImpl;
-import com.abm.pubserver.service.UserstoreService;
-import com.abm.pubserver.tracking.TrackingGrpcClientManager;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.abm.ssp.common.data.config.SpannerConfig;
 import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
@@ -83,8 +72,6 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         //Uncomment only for M1 Macs in local.
         //System.setProperty("io.lettuce.core.kqueue", "false");
 
-        bind(BeaconConfigRefreshService.class).to(BeaconConfigRefreshServiceImpl.class).in(Singleton.class);
-        bind(BeaconConfigDownloader.class).to(BeaconConfigDownloaderImpl.class).in(Singleton.class);
         bind(MediationConfigRefreshService.class).to(MediationConfigRefreshServiceImpl.class).in(Singleton.class);
         bind(MediationConfigDownloader.class).to(MediationConfigDownloaderImpl.class).in(Singleton.class);
         bind(PubServerScheduler.class).in(Singleton.class);
@@ -92,16 +79,11 @@ public class AdsPubServerInjectorModule extends AbstractModule {
 
         bind(BidCache.class).to(BidCacheImpl.class).in(Singleton.class);
         bind(BidCacheV2.class).to(BidCacheImplV2.class).in(Singleton.class);
-        bind(BeaconCache.class).in(Singleton.class);
         bind(AppSetupCache.class).in(Singleton.class);
         bind(NetworkCache.class).in(Singleton.class);
         bind(CacheFacade.class).to(CacheFacadeImpl.class).in(Singleton.class);
 
         bind(DistributedLock.class).to(DistributedLockImpl.class).in(Singleton.class);
-
-        bind(PubServerEventTracker.class).in(Singleton.class);
-        bind(BridgeClientManager.class).to(BridgeClientManagerImpl.class).in(Singleton.class);
-        bind(EventTrackingUtil.class).in(Singleton.class);
 
         bind(AsyncHttpFetcherProvider.class).to(KingHttpClientAsyncHttpFetcherProvider.class).in(Singleton.class);
 
@@ -110,11 +92,6 @@ public class AdsPubServerInjectorModule extends AbstractModule {
         bind(RedisManager.class).to(RedisManagerImpl.class).in(Singleton.class);
         bind(RedisClientFactory.class).to(RedisClientFactoryImpl.class).in(Singleton.class);
         bind(CacheManager.class).to(CacheManagerImpl.class).in(Singleton.class);
-
-        bind(UserstoreService.class).in(Singleton.class);
-
-        // Grpc tracking manager
-        bind(TrackingGrpcClientManager.class).in(Singleton.class);
     }
 
     private String getGCSPathIdentifier(String environment) {

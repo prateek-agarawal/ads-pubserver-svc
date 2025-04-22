@@ -23,8 +23,8 @@ import static com.abm.pubserver.resources.VastResource.decodeBuffer;
 
 /**
  * This class provides an API endpoint to fetch adm for a AdMob and ABM Flight.
- * URL format: https://ams.king.com/pserver/v1/adm?key=${BID_CACHE_KEY}&aid=${AUCTION_ID}&nid=${NETWORK_ID}&idx=${INDEX}
  */
+//  URL format: https://ams.king.com/pserver/v1/adm?key=${BID_CACHE_KEY}&aid=${AUCTION_ID}&nid=${NETWORK_ID}&idx=${INDEX};
 @Slf4j
 @Path("/v1/adm")
 @Produces(MediaType.TEXT_PLAIN)
