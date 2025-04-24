@@ -84,18 +84,18 @@ public class AdmResource {
 
     private CompletableFuture<ByteBuffer> loadFromSpanner(Long auctionId, Integer networkId) {
         long startTime = System.nanoTime();
-        metrics.spannerOperationCount(networkId.toString(), "read", "read").incr();
+        metrics.spannerOperationCount(networkId.toString(), "read", "read", ADM_API_METER_NAME).incr();
         return spannerRepository.getBidMeta(auctionId, networkId).handle((bidMeta, ex) -> {
             metrics.spannerOperationProcessingTime(networkId.toString(), "read").sample(System.nanoTime() - startTime);
             if (bidMeta != null) {
-                metrics.spannerOperationCount(networkId.toString(), "read", "success").incr();
+                metrics.spannerOperationCount(networkId.toString(), "read", "success", ADM_API_METER_NAME).incr();
                 return bidMeta.getAdm();
             }
             if (ex != null) {
                 if (ex instanceof TimeoutException) {
-                    metrics.spannerOperationCount(networkId.toString(), "read", "timeout").incr();
+                    metrics.spannerOperationCount(networkId.toString(), "read", "timeout", ADM_API_METER_NAME).incr();
                 } else {
-                    metrics.spannerOperationCount(networkId.toString(), "read", "failed").incr();
+                    metrics.spannerOperationCount(networkId.toString(), "read", "failed", ADM_API_METER_NAME).incr();
                 }
             }
             return null;
@@ -104,18 +104,18 @@ public class AdmResource {
 
     private CompletableFuture<ByteBuffer> loadFromSpannerByIndex(Long auctionId, Integer networkId, Integer index) {
         long startTime = System.nanoTime();
-        metrics.spannerOperationCount(networkId.toString(), "read", "read").incr();
+        metrics.spannerOperationCount(networkId.toString(), "read", "read", ADM_API_METER_NAME).incr();
         return spannerRepository.getBidMetaByIndex(auctionId, networkId, index).handle((bidMeta, ex) -> {
             metrics.spannerOperationProcessingTime(networkId.toString(), "read").sample(System.nanoTime() - startTime);
             if (bidMeta != null) {
-                metrics.spannerOperationCount(networkId.toString(), "read", "success").incr();
+                metrics.spannerOperationCount(networkId.toString(), "read", "success", ADM_API_METER_NAME).incr();
                 return bidMeta.getAdm();
             }
             if (ex != null) {
                 if (ex instanceof TimeoutException) {
-                    metrics.spannerOperationCount(networkId.toString(), "read", "timeout").incr();
+                    metrics.spannerOperationCount(networkId.toString(), "read", "timeout", ADM_API_METER_NAME).incr();
                 } else {
-                    metrics.spannerOperationCount(networkId.toString(), "read", "failed").incr();
+                    metrics.spannerOperationCount(networkId.toString(), "read", "failed", ADM_API_METER_NAME).incr();
                 }
             }
             return null;

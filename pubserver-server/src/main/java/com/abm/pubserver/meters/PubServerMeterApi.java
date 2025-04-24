@@ -29,7 +29,7 @@ public interface PubServerMeterApi {
 
     Sampler vastCallProcessingTime();
 
-    Counter spannerOperationCount(@Name("network") String networkName, @Name("op") String operation, @Name("status") String status);
+    Counter spannerOperationCount(@Name("network") String networkName, @Name("op") String operation, @Name("status") String status, @Name("sourceApi") String sourceApi);
 
     Sampler spannerOperationProcessingTime(@Name("network") String network, @Name("op") String operation);
 

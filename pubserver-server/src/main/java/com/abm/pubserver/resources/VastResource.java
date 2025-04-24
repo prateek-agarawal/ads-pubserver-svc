@@ -232,9 +232,9 @@ public class VastResource {
                 future = future.thenCompose(bidMeta -> {
                     if (bidMeta == null) {
                         long startTime = System.nanoTime();
-                        metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "read").incr();
+                        metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "read", VAST_API_METER_NAME).incr();
                         return spannerRepository.getBidMeta(bid.getAuctionId(), bid.getNetworkId()).handle((result, ex) -> {
-                            metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "success").incr();
+                            metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "success", VAST_API_METER_NAME).incr();
                             metrics.spannerOperationProcessingTime(bid.getNetworkId().toString(), "read").sample(System.nanoTime() - startTime);
                             return result;
                         });
@@ -258,9 +258,9 @@ public class VastResource {
                 future = future.thenCompose(bidMeta -> {
                     if (bidMeta == null) {
                         long startTime = System.nanoTime();
-                        metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "read").incr();
+                        metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "read", VAST_API_METER_NAME).incr();
                         return spannerRepository.getBidMetaByIndex(bid.getAuctionId(), bid.getNetworkId(), bid.getIndex()).handle((result, ex) -> {
-                            metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "success").incr();
+                            metrics.spannerOperationCount(bid.getNetworkId().toString(), "read", "success", VAST_API_METER_NAME).incr();
                             metrics.spannerOperationProcessingTime(bid.getNetworkId().toString(), "read").sample(System.nanoTime() - startTime);
                             return result;
                         });

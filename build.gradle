@@ -34,7 +34,7 @@ ext {
     pFlightVersion = '15.8.0'
     lombokVersion = '1.18.30'
     kingConstantsVersion = '10.1550.0'
-    abmSspCommonsVersion = '1.38.0'
+    abmSspCommonsVersion = '1.41.0'
     eventTrackingClientVersion = '0.0.36'
     ddJavaAgentVersion = '1.42.2'
 }

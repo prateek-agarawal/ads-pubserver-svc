@@ -113,15 +113,15 @@ public class AbmAdmResource {
 
     private CompletableFuture<String> loadFromSpanner(Long auctionId) {
         long startTime = System.nanoTime();
-        metrics.spannerOperationCount("abm_adm", "read", "read").incr();
+        metrics.spannerOperationCount("abm_adm", "read", "read", ABM_ADM_API).incr();
         return spannerRepository.getAbmFormatAdm(auctionId).handle((abmFormatAdm, ex) -> {
             metrics.spannerOperationProcessingTime("abm_adm", "read").sample(System.nanoTime() - startTime);
             if (abmFormatAdm != null) {
-                metrics.spannerOperationCount("abm_adm", "read", "success").incr();
+                metrics.spannerOperationCount("abm_adm", "read", "success", ABM_ADM_API).incr();
                 return abmFormatAdm;
             }
             if (ex != null) {
-                metrics.spannerOperationCount("abm_adm", "read", "failed").incr();
+                metrics.spannerOperationCount("abm_adm", "read", "failed", ABM_ADM_API).incr();
             }
             return null;
         });

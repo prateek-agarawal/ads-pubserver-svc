@@ -83,7 +83,7 @@ public class VastResourceTest {
         when(mockCacheableMetrics.vastFailedResponseCount(anyInt(), anyInt(), anyString())).thenReturn(mockCounter);
         when(mockCacheableMetrics.vastSuccessResponseCount(anyInt(), anyInt())).thenReturn(mockCounter);
         when(mockCacheableMetrics.vastRequestCount(anyInt(), anyInt())).thenReturn(mockCounter);
-        when(mockCacheableMetrics.spannerOperationCount(anyString(), anyString(), anyString())).thenReturn(mockCounter);
+        when(mockCacheableMetrics.spannerOperationCount(anyString(), anyString(), anyString(), anyString())).thenReturn(mockCounter);
         when(mockCacheableMetrics.spannerOperationProcessingTime(anyString(), anyString())).thenReturn(mockSampler);
         when(mockCacheableMetrics.vastCallProcessingTime()).thenReturn(mockSampler);
 

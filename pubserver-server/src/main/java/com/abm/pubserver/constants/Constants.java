@@ -34,6 +34,7 @@ public final class Constants {
     public static final String PUBLISHER_APP_ID = "publisher_app_id";
     public static final String VAST_API_METER_NAME = "vast_api";
     public static final String ADM_API_METER_NAME = "adm_api";
+    public static final String MEDIA_API_METER_NAME = "media_api";
     public static final String ABM_ADM_API = "abm_adm";
     public static final String VAST_TAG_URI = "vast_tag_uri";
     public static final String EMPTY_QUERY_PARAMS = "empty_query_params";

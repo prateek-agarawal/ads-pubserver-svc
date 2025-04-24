@@ -80,9 +80,9 @@ public class CacheableMetrics implements PubServerMeterApi {
     }
 
     @Override
-    public Counter spannerOperationCount(String networkName, String operation, String status) {
-        return (Counter) map.computeIfAbsent(Objects.hash("spannerOperationCount", networkName, operation, status),
-                k -> meterApi.spannerOperationCount(networkName, operation, status));
+    public Counter spannerOperationCount(String networkName, String operation, String status, String sourceApi) {
+        return (Counter) map.computeIfAbsent(Objects.hash("spannerOperationCount", networkName, operation, status, sourceApi),
+                k -> meterApi.spannerOperationCount(networkName, operation, status, sourceApi));
     }
 
     @Override
