@@ -6,8 +6,8 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.king.gradle:gradle-java-plugins:12.+'
-        classpath 'com.king.buildtools:buildtools-gradle-plugin:14.+'
+        classpath 'com.king.gradle:gradle-java-plugins:12.31.0'
+        classpath 'com.king.buildtools:buildtools-gradle-plugin:19.9.0'
     }
 }
 
