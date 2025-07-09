@@ -4,6 +4,15 @@
 
 Please include a summary of the change and which issue is fixed.
 
+#### Fusion Environment (FE)
+This project has been onboarded to FE, for any question regarding FE please reach to our new [GPT helper](https://chatgpt.com/g/g-6855f233134c81919b7b074934cc97dc-fusion-environment-helper)
+
+:warning: Replace `<env-id>` with the desired id for your FE
+```
+fusion-ssp-backend.id: <env-id>
+fusion-ssp-backend.test-params.TEST_GROUPS: "pubserver_svc"
+```
+
 ### Issue # (Jira)
 
 ----
