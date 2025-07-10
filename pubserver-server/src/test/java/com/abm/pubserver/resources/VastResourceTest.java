@@ -45,8 +45,6 @@ public class VastResourceTest {
     CacheFacade mockCacheFacade;
     TimeProvider mockTimeProvider;
     AsyncHttpFetcherProvider mockAsyncHttpFetcherProvider;
-    private DefaultHttpConfig httpConfig;
-    private AdsPubServerConfig adsPubServerConfig;
     CacheableMetrics mockCacheableMetrics;
     BidRepository mockBidRepository;
     SpannerRepository mockSpannerRepository;
@@ -90,7 +88,7 @@ public class VastResourceTest {
         when(mockTimeProvider.getCurrentTimeNanos()).thenReturn(System.nanoTime());
 
 
-        this.vastResource = new VastResource(mockBidCache, mockBidCacheV2, mockCacheFacade,
+        this.vastResource = new VastResource(mockBidCacheV2, mockCacheFacade,
                 mockCacheableMetrics, mockTimeProvider,
                 mockBidRepository,
                 mockSpannerRepository,
@@ -322,14 +320,14 @@ public class VastResourceTest {
         /* Setup Mock Objects */
         when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(bidFuture);
         when(mockCacheFacade.getNetworkById(AMAZON_NETWORK_ID)).thenReturn(TestHelper.buildNetworkResult(AMAZON_NETWORK_ID, "Amazon"));
-        when(mockSpannerRepository.getBidMeta(123456, 4)).thenReturn(bidMetaFuture);
+        when(mockSpannerRepository.getBidMetaByIndex(123456, 4, 1)).thenReturn(bidMetaFuture);
 
         /* Execute Test */
         CompletableFuture<String> vastFuture = this.vastResource.getVast("test-amazon-bid-key");
         String result = vastFuture.get();
 
         /* Assert Test Results */
-        verify(this.mockSpannerRepository, times(1)).getBidMeta(anyLong(), anyInt());
+        verify(this.mockSpannerRepository, times(1)).getBidMetaByIndex(anyLong(), anyInt(), anyInt());
         assertTrue(result.contains("https://c.amazon-adsystem.com/eu/e/msdk/vast?b=JCswinVBmMVJOKIjXtVFNc8AAAGQ3FhJDgMAAA-qBgBhcHNfbHR0bF9iaWQxICBhcHNfdHhuX2ltcDEgICB6YBbr&ps=mVp4"));
         assertTrue(result.contains("&rnd=")); //inserted cacheBuster
     }

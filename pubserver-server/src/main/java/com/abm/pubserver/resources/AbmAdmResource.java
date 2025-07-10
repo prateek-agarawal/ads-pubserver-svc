@@ -1,6 +1,5 @@
 package com.abm.pubserver.resources;
 
-import com.abm.auction.bid.cache.BidCache;
 import com.abm.auction.bid.cache.BidCacheV2;
 import com.abm.auction.bid.model.BidCacheKey;
 import com.abm.pubserver.meters.CacheableMetrics;
@@ -28,18 +27,15 @@ import static com.abm.pubserver.constants.Constants.EMPTY_QUERY_PARAMS;
 @Path("/v1/abm_adm")
 @Produces(MediaType.APPLICATION_JSON)
 public class AbmAdmResource {
-
-    private final BidCache bidCache;
     private final BidCacheV2 bidCacheV2;
     private final CacheableMetrics metrics;
     private final SpannerRepository spannerRepository;
 
     @Inject
     public AbmAdmResource(CacheableMetrics metrics,
-                          BidCache bidCache, BidCacheV2 bidCacheV2,
+                          BidCacheV2 bidCacheV2,
                           SpannerRepository spannerRepository) {
         this.metrics = metrics;
-        this.bidCache = bidCache;
         this.bidCacheV2 = bidCacheV2;
         this.spannerRepository = spannerRepository;
     }
@@ -54,36 +50,7 @@ public class AbmAdmResource {
             return CompletableFuture.completedFuture("");
         }
         BidCacheKey bidCacheKey = new BidCacheKey(bidCacheKeyStr);
-
-        if (index != -1) {
-            return abmAdmByIndex(auctionId, networkId, bidCacheKey, index);
-        }
-        return abmAdm(auctionId, networkId, bidCacheKey);
-    }
-
-    private CompletableFuture<String> abmAdm(Long auctionId, Integer networkId, BidCacheKey bidCacheKey) {
-        return bidCache.getBid(bidCacheKey).thenCombineAsync(loadFromSpanner(auctionId), (bid, abmFormatAdm) -> {
-            if (abmFormatAdm != null) {
-                log.debug("Retrieved abm format from spanner: {}", abmFormatAdm);
-                if (bid != null) {
-                    bid.setLoaded(true);
-                    if (bid.getExpireTimestamp() - System.currentTimeMillis() < 5000) {
-                        bid.setExpireTimestamp(bid.getExpireTimestamp() + 5000);
-                    }
-                    bidCache.setBid(bidCacheKey, bid);
-                }
-                return abmFormatAdm + "\0";
-            }
-            metrics.failResponseCount("null_abm_adm", networkId, null).incr();
-            log.error("Null abm format for auctionId: {}, bidCacheKey:{} and networkId:{}", auctionId, bidCacheKey.getKey(), networkId);
-            return "";
-        }).exceptionally(ex -> {
-            if (ex != null) {
-                metrics.failResponseCount(ABM_ADM_API, networkId, null).incr();
-                log.error("Error getting abm format, auctionId:{}, bidCacheKey:{}", auctionId, bidCacheKey, ex);
-            }
-            return "";
-        });
+        return abmAdmByIndex(auctionId, networkId, bidCacheKey, index);
     }
 
     private CompletableFuture<String> abmAdmByIndex(Long auctionId, Integer networkId, BidCacheKey bidCacheKey, Integer index) {
@@ -100,7 +67,7 @@ public class AbmAdmResource {
                 return abmFormatAdm + "\0";
             }
             metrics.failResponseCount("null_abm_adm", networkId, null).incr();
-            log.error("Null abm format for auctionId: {}, bidCacheKey:{} and networkId:{}", auctionId, bidCacheKey.getKey(), networkId);
+            log.debug("Null abm format for auctionId: {}, bidCacheKey:{} and networkId:{}", auctionId, bidCacheKey.getKey(), networkId);
             return "";
         }).exceptionally(ex -> {
             if (ex != null) {

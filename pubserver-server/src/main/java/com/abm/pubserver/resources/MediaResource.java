@@ -68,7 +68,7 @@ public class MediaResource {
                     return decodedAdm;
                 } else {
                     metrics.failResponseCount("null_bid_meta", networkId, null).incr();
-                    log.error("Null bidMeta for {} {} {}", auctionId, networkId, index);
+                    log.debug("Null bidMeta for {} {} {}", auctionId, networkId, index);
                 }
                 if (ex != null) {
                     metrics.failResponseCount(MEDIA_API_METER_NAME, networkId, null).incr();

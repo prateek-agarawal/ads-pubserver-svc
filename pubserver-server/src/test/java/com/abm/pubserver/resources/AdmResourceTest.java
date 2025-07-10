@@ -1,14 +1,11 @@
 package com.abm.pubserver.resources;
 
 import com.abm.pubserver.config.AdsPubServerConfig;
-import com.abm.pubserver.config.BidMetaStorage;
 import com.abm.pubserver.meters.CacheableMetrics;
 import com.abm.pubserver.mock.SpannerRepositoryMock;
 import com.abm.ssp.common.data.bigtable.BidMeta;
 import com.abm.ssp.common.data.bigtable.repository.BidRepository;
-import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
 import com.king.pflight.config.StaticConfig;
-import org.checkerframework.checker.units.qual.A;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import java.nio.ByteBuffer;
 import java.util.concurrent.CompletableFuture;
 
-import static com.abm.pubserver.config.BidMetaStorage.SPANNER;
 import static com.abm.pubserver.util.TestHelper.mockMetrics;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -41,7 +37,7 @@ public class AdmResourceTest {
         StaticConfig staticConfig = mock(StaticConfig.class);
         when(staticConfig.get(eq("adspubserver"), eq(AdsPubServerConfig.class))).thenReturn(adsPubServerConfig);
 
-        this.admResource = new AdmResource(mockCacheableMetrics, mockBidRepository, mockSpannerRepository, staticConfig);
+        this.admResource = new AdmResource(mockCacheableMetrics, mockSpannerRepository);
     }
 
     @Test
@@ -60,9 +56,10 @@ public class AdmResourceTest {
         BidMeta bidMeta = new BidMeta();
         bidMeta.setAuctionId(123L);
         bidMeta.setNetworkId(10);
+        bidMeta.setIndex(1);
         bidMeta.setAdm(ByteBuffer.wrap("test-value".getBytes()));
         when(mockBidRepository.getBidMeta(eq("test-key"))).thenReturn(CompletableFuture.completedFuture(null));
-        mockSpannerRepository.saveBidMeta(bidMeta);
+        mockSpannerRepository.saveBidMetaWithIndex(bidMeta);
 
         String result = admResource.getAdm("test-key", 123L, 10, null).get();
         mockSpannerRepository.bidMetaMap.remove("123,10");
@@ -74,8 +71,9 @@ public class AdmResourceTest {
         BidMeta bidMeta = new BidMeta();
         bidMeta.setAuctionId(123L);
         bidMeta.setNetworkId(10);
+        bidMeta.setIndex(1);
         bidMeta.setAdm(ByteBuffer.wrap("test-value".getBytes()));
-        mockSpannerRepository.saveBidMeta(bidMeta);
+        mockSpannerRepository.saveBidMetaWithIndex(bidMeta);
         when(mockBidRepository.getBidMeta(eq("test-key"))).thenReturn(CompletableFuture.completedFuture(null));
 
         String result = admResource.getAdm(null, 123L, 10, null).get();
