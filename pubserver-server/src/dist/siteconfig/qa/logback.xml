@@ -1,4 +1,5 @@
 <configuration scan="true" scanPeriod="60 seconds">
+    <variable name="ABM_ADM_RESOURCE_LOG_LEVEL" value="${ABM_ADM_RESOURCE_LOG_LEVEL:-ERROR}"/>
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
 
         <encoder class="net.logstash.logback.encoder.LogstashEncoder">
@@ -16,6 +17,7 @@
     <logger name="org.apache" level="warn" />
     <logger name="io.lettuce" level="error"/>
     <logger name="io.netty" level="error"/>
+    <logger name="com.abm.pubserver.resources.AbmAdmResource" level="${ABM_ADM_RESOURCE_LOG_LEVEL}"/>
 
     <!-- root logger -->
     <root level="${ROOT_LOG_LEVEL:-DEBUG}">
