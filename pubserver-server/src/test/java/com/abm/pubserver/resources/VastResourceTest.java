@@ -1,6 +1,5 @@
 package com.abm.pubserver.resources;
 
-import com.abm.auction.bid.cache.BidCache;
 import com.abm.auction.bid.cache.BidCacheV2;
 import com.abm.auction.bid.model.Bid;
 import com.abm.auction.bid.model.BidCacheKey;
@@ -24,15 +23,28 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.ByteBuffer;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import static com.abm.pubserver.config.BidMetaStorage.SPANNER;
-import static com.abm.pubserver.constants.Constants.*;
+import static com.abm.pubserver.constants.Constants.AMAZON_NETWORK_ID;
+import static com.abm.pubserver.constants.Constants.IAB_EMPTY_VAST_RESPONSE;
+import static com.abm.pubserver.constants.Constants.MICROSOFT_NETWORK_ID;
+import static com.abm.pubserver.constants.Constants.PANGLE_NETWORK_ID;
+import static com.abm.pubserver.constants.Constants.SMARTCLIP_NETWORK_ID;
+import static com.abm.pubserver.constants.Constants.VAST_API_METER_NAME;
 import static com.abm.pubserver.util.TestHelper.getCommonBidExtKv;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.mockito.internal.verification.VerificationModeFactory.times;
 
 public class VastResourceTest {
@@ -40,8 +52,7 @@ public class VastResourceTest {
     private static final String PANGLE_MINIMUM_PRICE = "pamp";
     private static final String BID_PART = "BidPart";
 
-    BidCache mockBidCache;
-    BidCacheV2 mockBidCacheV2;
+    BidCacheV2 mockBidCache;
     CacheFacade mockCacheFacade;
     TimeProvider mockTimeProvider;
     AsyncHttpFetcherProvider mockAsyncHttpFetcherProvider;
@@ -59,8 +70,7 @@ public class VastResourceTest {
     public void setUp() {
 
         /* Setup Mock Objects */
-        this.mockBidCache = mock(BidCache.class);
-        this.mockBidCacheV2 = mock(BidCacheV2.class);
+        this.mockBidCache = mock(BidCacheV2.class);
         this.mockCacheFacade = mock(CacheFacade.class);
         this.mockTimeProvider = mock(TimeProvider.class);
         this.mockAsyncHttpFetcherProvider = mock(AsyncHttpFetcherProvider.class);
@@ -88,7 +98,7 @@ public class VastResourceTest {
         when(mockTimeProvider.getCurrentTimeNanos()).thenReturn(System.nanoTime());
 
 
-        this.vastResource = new VastResource(mockBidCacheV2, mockCacheFacade,
+        this.vastResource = new VastResource(mockBidCache, mockCacheFacade,
                 mockCacheableMetrics, mockTimeProvider,
                 mockBidRepository,
                 mockSpannerRepository,
@@ -102,10 +112,10 @@ public class VastResourceTest {
         /* Setup Test Data */
         HashMap<String, BidKeyValue> bidExtKv = getCommonBidExtKv();
         bidExtKv.put(PANGLE_MINIMUM_PRICE, new BidKeyValue(PANGLE_MINIMUM_PRICE, "1.25"));
-        CompletableFuture<Bid> bidFuture = CompletableFuture.completedFuture(TestHelper.buildBid(PANGLE_NETWORK_ID, "Pangle", bidExtKv, false));
+        CompletableFuture<Collection<Bid>> bidFuture = CompletableFuture.completedFuture(List.of(TestHelper.buildBid(PANGLE_NETWORK_ID, "Pangle", bidExtKv, false)));
 
         /* Setup Mock Objects */
-        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(bidFuture);
+        when(mockBidCache.getBids(any(BidCacheKey.class))).thenReturn(bidFuture);
         when(mockCacheFacade.getNetworkById(PANGLE_NETWORK_ID)).thenReturn(TestHelper.buildNetworkResult(PANGLE_NETWORK_ID, "Pangle"));
         when(mockBidRepository.getVast(anyString())).thenReturn(TestHelper.getTestVast());
 
@@ -127,7 +137,7 @@ public class VastResourceTest {
         /* Setup Test Data */
 
         /* Setup Mock Objects */
-        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockBidCache.getBids(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
         when(mockCacheFacade.getNetworkById(PANGLE_NETWORK_ID)).thenReturn(TestHelper.buildNetworkResult(PANGLE_NETWORK_ID, "Pangle"));
         when(mockBidRepository.getVast(anyString())).thenReturn(TestHelper.getEmptyVast());
 
@@ -150,7 +160,7 @@ public class VastResourceTest {
         /* Setup Test Data */
 
         /* Setup Mock Objects */
-        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockBidCache.getBids(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
         when(mockCacheFacade.getNetworkById(PANGLE_NETWORK_ID)).thenReturn(TestHelper.buildNetworkResult(PANGLE_NETWORK_ID, "Pangle"));
 
         /* Execute Test */
@@ -171,10 +181,10 @@ public class VastResourceTest {
         /* Setup Test Data */
         HashMap<String, BidKeyValue> bidExtKv = getCommonBidExtKv();
         bidExtKv.put(BID_PART, new BidKeyValue(BID_PART, "ms"));
-        CompletableFuture<Bid> bidFuture = CompletableFuture.completedFuture(TestHelper.buildBid(MICROSOFT_NETWORK_ID, "Microsoft", bidExtKv, false));
+        CompletableFuture<Collection<Bid>> bidFuture = CompletableFuture.completedFuture(List.of(TestHelper.buildBid(MICROSOFT_NETWORK_ID, "Microsoft", bidExtKv, false)));
 
         /* Setup Mock Objects */
-        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(bidFuture);
+        when(mockBidCache.getBids(any(BidCacheKey.class))).thenReturn(bidFuture);
         when(mockCacheFacade.getNetworkById(MICROSOFT_NETWORK_ID)).thenReturn(TestHelper.buildNetworkResult(MICROSOFT_NETWORK_ID, "Microsoft"));
         when(mockBidRepository.getVast(anyString())).thenReturn(TestHelper.getTestVast());
 
@@ -196,7 +206,7 @@ public class VastResourceTest {
         /* Setup Test Data */
 
         /* Setup Mock Objects */
-        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockBidCache.getBids(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
         when(mockCacheFacade.getNetworkById(MICROSOFT_NETWORK_ID)).thenReturn(TestHelper.buildNetworkResult(MICROSOFT_NETWORK_ID, "Microsoft"));
         when(mockBidRepository.getVast(anyString())).thenReturn(TestHelper.getEmptyVast());
 
@@ -219,7 +229,7 @@ public class VastResourceTest {
         /* Setup Test Data */
 
         /* Setup Mock Objects */
-        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockBidCache.getBids(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
         when(mockCacheFacade.getNetworkById(MICROSOFT_NETWORK_ID)).thenReturn(TestHelper.buildNetworkResult(MICROSOFT_NETWORK_ID, "Microsoft"));
 
         /* Execute Test */
@@ -240,10 +250,10 @@ public class VastResourceTest {
         /* Setup Test Data */
         HashMap<String, BidKeyValue> bidExtKv = getCommonBidExtKv();
         bidExtKv.put(BID_PART, new BidKeyValue(BID_PART, "sc"));
-        CompletableFuture<Bid> bidFuture = CompletableFuture.completedFuture(TestHelper.buildBid(SMARTCLIP_NETWORK_ID, "Smartclip", bidExtKv, false));
+        CompletableFuture<Collection<Bid>> bidFuture = CompletableFuture.completedFuture(List.of(TestHelper.buildBid(SMARTCLIP_NETWORK_ID, "Smartclip", bidExtKv, false)));
 
         /* Setup Mock Objects */
-        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(bidFuture);
+        when(mockBidCache.getBids(any(BidCacheKey.class))).thenReturn(bidFuture);
         when(mockCacheFacade.getNetworkById(SMARTCLIP_NETWORK_ID)).thenReturn(TestHelper.buildNetworkResult(SMARTCLIP_NETWORK_ID, "Smartclip"));
         when(mockBidRepository.getVast(anyString())).thenReturn(TestHelper.getTestVast());
 
@@ -265,7 +275,7 @@ public class VastResourceTest {
         /* Setup Test Data */
 
         /* Setup Mock Objects */
-        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockBidCache.getBids(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
         when(mockCacheFacade.getNetworkById(SMARTCLIP_NETWORK_ID)).thenReturn(TestHelper.buildNetworkResult(SMARTCLIP_NETWORK_ID, "Smartclip"));
         when(mockBidRepository.getVast(anyString())).thenReturn(TestHelper.getEmptyVast());
 
@@ -288,7 +298,7 @@ public class VastResourceTest {
         /* Setup Test Data */
 
         /* Setup Mock Objects */
-        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
+        when(mockBidCache.getBids(any(BidCacheKey.class))).thenReturn(CompletableFuture.completedFuture(null));
         when(mockCacheFacade.getNetworkById(SMARTCLIP_NETWORK_ID)).thenReturn(TestHelper.buildNetworkResult(SMARTCLIP_NETWORK_ID, "Smartclip"));
 
         /* Execute Test */
@@ -310,7 +320,7 @@ public class VastResourceTest {
         bidExtKv.put("amznregion", new BidKeyValue("amznregion", "us-west-1"));
         bidExtKv.put("amzn_vid", new BidKeyValue("amzn_vid", "IvcFsK8h9vc0zuAmQJBuuBYAAAFwEk2wVQMAAA-qBlH9qnE"));
         bidExtKv.put("amznslots", new BidKeyValue("amznslots", "mVp129"));
-        CompletableFuture<Bid> bidFuture = CompletableFuture.completedFuture(TestHelper.buildBid(AMAZON_NETWORK_ID, "Amazon", bidExtKv, true));
+        CompletableFuture<Collection<Bid>> bidFuture = CompletableFuture.completedFuture(List.of(TestHelper.buildBid(AMAZON_NETWORK_ID, "Amazon", bidExtKv, true)));
         BidMeta bidMeta = new BidMeta();
         bidMeta.setNetworkId(AMAZON_NETWORK_ID);
         ByteBuffer byteBuffer = ByteBuffer.wrap(TestHelper.getAmazonVast().getBytes());
@@ -318,7 +328,7 @@ public class VastResourceTest {
         CompletableFuture<BidMeta> bidMetaFuture = CompletableFuture.completedFuture(bidMeta);
 
         /* Setup Mock Objects */
-        when(mockBidCache.getBid(any(BidCacheKey.class))).thenReturn(bidFuture);
+        when(mockBidCache.getBids(any(BidCacheKey.class))).thenReturn(bidFuture);
         when(mockCacheFacade.getNetworkById(AMAZON_NETWORK_ID)).thenReturn(TestHelper.buildNetworkResult(AMAZON_NETWORK_ID, "Amazon"));
         when(mockSpannerRepository.getBidMetaByIndex(123456, 4, 1)).thenReturn(bidMetaFuture);
 
