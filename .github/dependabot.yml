@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Enable version updates for gradle
+  - package-ecosystem: "gradle"
+    # Look for gradle config files in the 'root' directory
+    directory: "/"
+    open-pull-requests-limit: 10
+    rebase-strategy: "auto"
+    schedule:
+      interval: "weekly"

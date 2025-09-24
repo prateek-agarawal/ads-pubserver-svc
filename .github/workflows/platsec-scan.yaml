@@ -1,0 +1,23 @@
+name: Platform Security Scan
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+jobs:
+  SAST:
+    runs-on: platsec
+
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      repository-projects: write
+      checks: write
+
+    steps:
+      - name: Platform Security Static Code Analysis
+        uses: Platform-Security/platsec-scan-action@main
+        with:
+          skip_sonar_scan: true
