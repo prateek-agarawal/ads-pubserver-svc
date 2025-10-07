@@ -9,14 +9,12 @@ import com.king.metrics.logging.MeterLoggerRegistry;
 import com.king.metrics.metering.MeterDeclaration;
 import com.king.metrics.util.MeterTaskScheduler;
 import com.king.pflight.bootstrap.application.ModuleLifeCycle;
-import com.king.pflight.bootstrap.signals.Signal;
-import com.king.pflight.bootstrap.signals.Signals;
 import com.king.pflight.config.StaticConfig;
 import com.timgroup.statsd.StatsDClient;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
-import javax.inject.Singleton;
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import java.net.InetAddress;
 
 @Slf4j
@@ -44,7 +42,7 @@ public class AdsPubServerModuleLifeCycle implements ModuleLifeCycle {
     }
 
     @Override
-    public Signal start() {
+    public void start() {
         log.info("Bootstrap to start service....");
 
         try {
@@ -71,7 +69,7 @@ public class AdsPubServerModuleLifeCycle implements ModuleLifeCycle {
         } catch (Exception e) {
             throw new PubServerBootstrapException("BootStrap Failed", e);
         }
-        return Signals.raised(AdsPubServerModule.class);
+        System.setProperty("SYSTEM_READY", Boolean.TRUE.toString());
     }
 
     @Override

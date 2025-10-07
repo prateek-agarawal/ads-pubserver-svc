@@ -17,7 +17,6 @@ import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
 import com.king.metrics.metering.Counter;
 import com.king.metrics.metering.Sampler;
 import com.king.pflight.config.StaticConfig;
-import com.king.pflight.core.util.TimeProvider;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,7 +53,6 @@ public class VastResourceTest {
 
     BidCacheV2 mockBidCache;
     CacheFacade mockCacheFacade;
-    TimeProvider mockTimeProvider;
     AsyncHttpFetcherProvider mockAsyncHttpFetcherProvider;
     CacheableMetrics mockCacheableMetrics;
     BidRepository mockBidRepository;
@@ -72,7 +70,6 @@ public class VastResourceTest {
         /* Setup Mock Objects */
         this.mockBidCache = mock(BidCacheV2.class);
         this.mockCacheFacade = mock(CacheFacade.class);
-        this.mockTimeProvider = mock(TimeProvider.class);
         this.mockAsyncHttpFetcherProvider = mock(AsyncHttpFetcherProvider.class);
         this.mockCacheableMetrics = mock(CacheableMetrics.class);
         this.mockBidRepository = mock(BidRepository.class);
@@ -95,11 +92,8 @@ public class VastResourceTest {
         when(mockCacheableMetrics.spannerOperationProcessingTime(anyString(), anyString())).thenReturn(mockSampler);
         when(mockCacheableMetrics.vastCallProcessingTime()).thenReturn(mockSampler);
 
-        when(mockTimeProvider.getCurrentTimeNanos()).thenReturn(System.nanoTime());
-
-
         this.vastResource = new VastResource(mockBidCache, mockCacheFacade,
-                mockCacheableMetrics, mockTimeProvider,
+                mockCacheableMetrics,
                 mockBidRepository,
                 mockSpannerRepository,
                 mockStaticConfig);

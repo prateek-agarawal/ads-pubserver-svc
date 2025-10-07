@@ -5,7 +5,7 @@ import com.king.pflight.config.StaticConfig;
 import com.king.pflight.core.executor.ExecutorManager;
 import com.king.platform.net.http.HttpClient;
 
-import javax.inject.Inject;
+import com.google.inject.Inject;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;

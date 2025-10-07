@@ -3,7 +3,7 @@ package com.abm.pubserver.cache;
 import com.abm.mediation.view.AppSetupResult;
 import com.abm.mediation.view.NetworkResult;
 
-import javax.inject.Inject;
+import com.google.inject.Inject;
 
 public class CacheFacadeImpl implements CacheFacade {
 

@@ -70,11 +70,7 @@ dependencies {
 
     implementation 'org.apache.commons:commons-lang3:3.12.0'
     implementation 'com.google.cloud:google-cloud-storage:2.6.0'
-    implementation ("com.google.inject:guice") {
-        version {
-            strictly "5.1.0"
-        }
-    }
+    implementation "com.google.inject:guice"
     implementation 'com.king.pflight:pflight-http-json-rpc-api'
     implementation 'com.king.servero:servero-api'
     implementation 'com.king.metrics:king-metrics-shared'
@@ -92,6 +88,8 @@ dependencies {
     implementation 'com.abm.dit-shared:protobuf-utils:0.0.0-proto-utils'
     implementation 'com.abm.dit-shared:configs:0.0.0'
 
+    implementation 'jakarta.ws.rs:jakarta.ws.rs-api:4.0.0'
+
     // gRPC event tracking
     implementation "com.abm.ads.event.tracking:ads-event-tracking-client:$eventTrackingClientVersion"
 
@@ -104,7 +102,6 @@ dependencies {
     }
 
     runtimeOnly 'com.king.pflight:pflight-core'
-    runtimeOnly 'com.king.pflight:pflight-http-server-netty'
     runtimeOnly 'com.king.pflight:pflight-cache'
     runtimeOnly 'com.king.pflight:pflight-http-rest'
     runtimeOnly 'com.king.pflight:pflight-json-jackson'

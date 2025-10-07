@@ -13,7 +13,7 @@ import com.google.inject.name.Named;
 import com.king.pflight.config.StaticConfig;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
+import com.google.inject.Inject;
 import java.io.IOException;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;

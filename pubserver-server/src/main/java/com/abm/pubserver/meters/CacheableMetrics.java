@@ -4,7 +4,7 @@ import com.king.metrics.metering.Counter;
 import com.king.metrics.metering.Meter;
 import com.king.metrics.metering.Sampler;
 
-import javax.inject.Inject;
+import com.google.inject.Inject;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;

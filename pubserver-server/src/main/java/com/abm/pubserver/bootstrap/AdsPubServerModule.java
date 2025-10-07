@@ -14,14 +14,16 @@ import com.king.pflight.config.StaticConfig;
 import com.king.pflight.http.client.bootstrap.HttpClientModule;
 import com.king.pflight.http.client.bootstrap.HttpClientModuleConfiguration;
 import com.king.pflight.http.rest.bootstrap.HttpRestModule;
+import com.king.pflight.http.server.bootstrap.HttpServerConfiguration;
 import com.king.pflight.http.server.bootstrap.HttpServerModule;
 import com.king.pflight.service.bootstrap.KingServiceModule;
 import com.king.pflight.http.server.bootstrap.HttpServerModuleConfiguration;
 import com.king.pflight.http.rest.bootstrap.HttpRestModuleConfiguration;
 import com.king.pflight.service.bootstrap.KingServiceModuleConfiguration;
-import com.king.constants.KingApp;
 
 import com.abm.pubserver.AdsPubServer;
+
+import java.util.Optional;
 
 @DependsOn({
     HttpRestModule.class,
@@ -58,7 +60,7 @@ public class AdsPubServerModule implements EmptyConfigurationModule {
     }
 
     private void configureCoreModule(CoreModuleConfiguration coreModuleConfiguration) {
-        coreModuleConfiguration.kingApp(KingApp.ADSBEACONSERVER)
+        coreModuleConfiguration
                 .metrics().meterStoreRefresh(TimeScale.SECOND);
     }
 
@@ -70,7 +72,11 @@ public class AdsPubServerModule implements EmptyConfigurationModule {
     private void configureHttpServer(HttpServerModuleConfiguration configuration) {
         configuration
                 .external()
-                .addFilter(new GzipFilter(new DefaultMimeTypeResolver(), true), "/*")
+                .options(httpServerOptions ->
+                            httpServerOptions
+                            .setCompressionLevel(8)
+                            .setCompressionSupported(true)
+                        )
                 .port(ADS_PUB_SERVER_CONFIG.getExternalPort());
     }
 

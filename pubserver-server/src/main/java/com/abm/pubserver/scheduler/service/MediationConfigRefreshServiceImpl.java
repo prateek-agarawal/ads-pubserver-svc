@@ -9,7 +9,7 @@ import com.abm.mediation.view.AppSetupResult;
 import com.abm.mediation.view.AppSetupView;
 import lombok.extern.slf4j.Slf4j;
 
-import javax.inject.Inject;
+import com.google.inject.Inject;
 import java.util.Map;
 
 @Slf4j

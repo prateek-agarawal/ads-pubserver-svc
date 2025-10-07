@@ -18,7 +18,7 @@ import org.quartz.Trigger;
 import org.quartz.TriggerBuilder;
 import org.quartz.impl.StdSchedulerFactory;
 
-import javax.inject.Inject;
+import com.google.inject.Inject;
 
 /*
  * (c) abm.com Ltd 2020

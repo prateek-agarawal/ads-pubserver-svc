@@ -1,7 +1,5 @@
 package com.abm.pubserver.config;
 
-import com.google.common.base.Strings;
-import com.king.pflight.bootstrap.Environment;
 
 /**
  * Configuration for deployment of Beacon Server in given environment.
@@ -83,14 +81,6 @@ public class AdsPubServerConfig {
 
     public BidMetaStorage[] getReadBidMetaFrom() {
         return readBidMetaFrom;
-    }
-
-    public Environment getParsedEnvironment() {
-        if (!Strings.isNullOrEmpty(getEnvironment())) {
-            return Environment.valueOf(getEnvironment().toUpperCase());
-        } else {
-            return null;
-        }
     }
 
 }

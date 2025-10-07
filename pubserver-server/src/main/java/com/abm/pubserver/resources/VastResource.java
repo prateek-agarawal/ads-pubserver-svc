@@ -13,22 +13,22 @@ import com.abm.ssp.common.data.bigtable.repository.BidRepository;
 import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
 import com.fasterxml.jackson.core.io.CharTypes;
 import com.king.pflight.config.StaticConfig;
-import com.king.pflight.core.util.TimeProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 
-import javax.inject.Inject;
-import javax.ws.rs.GET;
-import javax.ws.rs.Path;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.MediaType;
+import com.google.inject.Inject;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
 import javax.xml.bind.annotation.XmlAccessType;
 import javax.xml.bind.annotation.XmlAccessorType;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
+import java.time.InstantSource;
 import java.util.concurrent.CompletableFuture;
 
 import static com.abm.pubserver.constants.Constants.ADM;
@@ -55,7 +55,6 @@ public class VastResource {
 
     private BidCacheV2 bidCacheV2;
     private CacheFacade cacheFacade;
-    private TimeProvider timeProvider;
     private DefaultHttpConfig httpConfig;
     private AdsPubServerConfig adsPubServerConfig;
     private final CacheableMetrics metrics;
@@ -66,14 +65,12 @@ public class VastResource {
     public VastResource(BidCacheV2 bidCacheV2,
                         CacheFacade cacheFacade,
                         CacheableMetrics metrics,
-                        TimeProvider timeProvider,
                         BidRepository bidRepository,
                         SpannerRepository spannerRepository,
                         StaticConfig staticConfig) {
         this.metrics = metrics;
         this.bidCacheV2 = bidCacheV2;
         this.cacheFacade = cacheFacade;
-        this.timeProvider = timeProvider;
         this.bidRepository = bidRepository;
         this.spannerRepository = spannerRepository;
         this.adsPubServerConfig = staticConfig.get("adspubserver", AdsPubServerConfig.class);
@@ -87,7 +84,7 @@ public class VastResource {
 
         metrics.apiRequestCount(VAST_API_METER_NAME, null, null).incr();
 
-        long vastCallStart = timeProvider.getCurrentTimeNanos();
+        long vastCallStart = InstantSource.system().millis();
 
         BidCacheKey bidCacheKey;
 
@@ -154,7 +151,7 @@ public class VastResource {
                     }
                     bidCacheV2.setBidWithExpire(bidCacheKey, bid, CONTEXT_PUBSERVER);
                 }
-                long vastCallEnd = (timeProvider.getCurrentTimeNanos() - vastCallStart) / 1000000; // convert nanos to millisecond
+                long vastCallEnd = (InstantSource.system().millis() - vastCallStart);
                 metrics.vastCallProcessingTime().sample(vastCallEnd);
                 if (vastCallEnd > adsPubServerConfig.getVastProcessingOutlierTimeout()) {
                     metrics.vastProcessingTimeoutOutliers(networkId, publisherAppId, INTERNAL_TIMEOUT_ERROR).incr();
