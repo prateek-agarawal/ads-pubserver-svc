@@ -4,6 +4,7 @@ import com.abm.ssp.common.data.bigtable.BidMeta;
 import com.abm.ssp.common.data.spanner.repository.SpannerRepository;
 
 import java.nio.ByteBuffer;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,6 +14,8 @@ public class SpannerRepositoryMock implements SpannerRepository {
 
     public final Map<String, BidMeta> bidMetaMap = new HashMap<>();
     public final Map<Long, String> abmFormatBidMap = new HashMap<>();
+    public final Map<Long, Map<String, String>> admMap = new HashMap<>();
+
 
     @Override
     public CompletableFuture<Void> saveBidMetaListWithIndex(List<BidMeta> bidMetaList) {
@@ -47,6 +50,16 @@ public class SpannerRepositoryMock implements SpannerRepository {
         return CompletableFuture.completedFuture(abmFormatBidMap.get(auctionId));
     }
 
+    @Override
+    public CompletableFuture<Void> saveAdm(long auctionId, String mediationRequestId, long coreUserId, String columnName, String adm) {
+        admMap.computeIfAbsent(auctionId, k -> new HashMap<>()).put(columnName, adm);
+        return CompletableFuture.completedFuture(null);
+    }
+
+    @Override
+    public CompletableFuture<String> getAdm(long auctionId, String columnName) {
+        return CompletableFuture.completedFuture(admMap.getOrDefault(auctionId, Collections.emptyMap()).get(columnName));
+    }
 
 
     @Override

@@ -36,6 +36,7 @@ public final class Constants {
     public static final String ADM_API_METER_NAME = "adm_api";
     public static final String MEDIA_API_METER_NAME = "media_api";
     public static final String ABM_ADM_API = "abm_adm";
+    public static final String PD_ADM_API = "pd_adm";
     public static final String VAST_TAG_URI = "vast_tag_uri";
     public static final String EMPTY_QUERY_PARAMS = "empty_query_params";
     public static final String MOCK_VAST_TAG_URI = "mock_vast_tag_uri";
