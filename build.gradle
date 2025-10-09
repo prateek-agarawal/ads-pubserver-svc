@@ -31,7 +31,7 @@ apply plugin: 'org.sonarqube'
 def allTestCoverageFile = "$buildDir/jacoco/allTestCoverage.exec"
 
 ext {
-    pFlightVersion = '17.4.4'
+    pFlightVersion = '17.13.4'
     lombokVersion = '1.18.30'
     kingConstantsVersion = '10.1550.0'
     abmSspCommonsVersion = '1.46.0'

@@ -2,8 +2,6 @@ package com.abm.pubserver.bootstrap;
 
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.CoreHttpClientConfig;
-import com.king.core.servero.http.DefaultMimeTypeResolver;
-import com.king.core.servero.http.GzipFilter;
 import com.king.metrics.util.TimeScale;
 import com.king.pflight.bootstrap.application.Application;
 import com.king.pflight.bootstrap.application.DependsOn;
@@ -14,7 +12,6 @@ import com.king.pflight.config.StaticConfig;
 import com.king.pflight.http.client.bootstrap.HttpClientModule;
 import com.king.pflight.http.client.bootstrap.HttpClientModuleConfiguration;
 import com.king.pflight.http.rest.bootstrap.HttpRestModule;
-import com.king.pflight.http.server.bootstrap.HttpServerConfiguration;
 import com.king.pflight.http.server.bootstrap.HttpServerModule;
 import com.king.pflight.service.bootstrap.KingServiceModule;
 import com.king.pflight.http.server.bootstrap.HttpServerModuleConfiguration;
@@ -22,8 +19,6 @@ import com.king.pflight.http.rest.bootstrap.HttpRestModuleConfiguration;
 import com.king.pflight.service.bootstrap.KingServiceModuleConfiguration;
 
 import com.abm.pubserver.AdsPubServer;
-
-import java.util.Optional;
 
 @DependsOn({
     HttpRestModule.class,
@@ -90,6 +85,7 @@ public class AdsPubServerModule implements EmptyConfigurationModule {
         configuration
             .external()
             .application("")
+                .disableCorsFilter()
             .packages("com.abm.pubserver.resources");
     }
 
