@@ -2,6 +2,7 @@ package com.abm.pubserver.bootstrap;
 
 import com.abm.pubserver.config.AdsPubServerConfig;
 import com.abm.pubserver.config.CoreHttpClientConfig;
+import com.abm.pubserver.resources.CorsFilter;
 import com.king.metrics.util.TimeScale;
 import com.king.pflight.bootstrap.application.Application;
 import com.king.pflight.bootstrap.application.DependsOn;
@@ -85,6 +86,7 @@ public class AdsPubServerModule implements EmptyConfigurationModule {
         configuration
             .external()
             .application("")
+                .register(CorsFilter.class)
                 .disableCorsFilter()
             .packages("com.abm.pubserver.resources");
     }
