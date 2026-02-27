@@ -6,7 +6,7 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.king.gradle:gradle-java-plugins:12.31.0'
+        classpath 'com.king.gradle:gradle-java-plugins:12.34.0'
         classpath 'com.king.buildtools:buildtools-gradle-plugin:19.9.0'
     }
 }
@@ -32,7 +32,7 @@ def allTestCoverageFile = "$buildDir/jacoco/allTestCoverage.exec"
 
 ext {
     pFlightVersion = '17.13.4'
-    lombokVersion = '1.18.30'
+    lombokVersion = '1.18.42'
     kingConstantsVersion = '10.1550.0'
     abmSspCommonsVersion = '1.51.0'
     eventTrackingClientVersion = '0.0.36'
@@ -68,7 +68,7 @@ allprojects {
         targetCompatibility = JavaVersion.VERSION_21
 
         dependencies {
-            implementation "io.grpc:grpc-netty:1.67.1"
+            implementation "io.grpc:grpc-netty:1.76.0"
             implementation platform("com.king.pflight:pflight-bom:$pFlightVersion"){
                 exclude group: 'com.king.shared.king-events', module: 'king-events-api'
             }
@@ -83,7 +83,7 @@ allprojects {
             annotationProcessor "org.projectlombok:lombok:$lombokVersion"
 
             testImplementation "org.junit.jupiter:junit-jupiter"
-            testImplementation "org.mockito:mockito-core:5.14.0"
+            testImplementation "org.mockito:mockito-core:5.20.0"
 
             implementation "org.glassfish.jersey.core:jersey-server:2.40"
              implementation "com.datadoghq:dd-java-agent:$ddJavaAgentVersion"

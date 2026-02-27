@@ -42,6 +42,7 @@ import com.king.metrics.metering.MeterApiResolver;
 import com.king.pflight.bootstrap.application.ApplicationConfiguration;
 import com.king.pflight.config.StaticConfig;
 import com.timgroup.statsd.NonBlockingStatsDClient;
+import com.timgroup.statsd.NonBlockingStatsDClientBuilder;
 import com.timgroup.statsd.StatsDClient;
 import io.grpc.netty.NettyChannelBuilder;
 import io.netty.channel.EventLoopGroup;
@@ -52,6 +53,7 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.util.NettyRuntime;
 import io.netty.util.concurrent.DefaultThreadFactory;
+import io.opentelemetry.api.OpenTelemetry;
 import lombok.extern.slf4j.Slf4j;
 import org.threeten.bp.Duration;
 
@@ -59,7 +61,7 @@ import java.util.Map;
 import java.util.concurrent.ThreadFactory;
 
 @Slf4j
-@ApplicationConfiguration(module = AdsPubServerModule.class)
+@ApplicationConfiguration(module = AdsPubServerModule.class, override = true)
 public class AdsPubServerInjectorModule extends AbstractModule {
 
     private final AdsPubServerConfig adsPubServerConfig;
@@ -128,8 +130,19 @@ public class AdsPubServerInjectorModule extends AbstractModule {
             port = 0;
         }
         log.debug("statsd hostname {}", hostName);
-        return new NonBlockingStatsDClient(datadogConfig.getPrefix(), hostName, port,
-                datadogConfig.getConstantTags(), datadogConfig.getErrorHandler());
+        NonBlockingStatsDClientBuilder builder = new NonBlockingStatsDClientBuilder();
+        builder.hostname(hostName);
+        builder.port(port);
+        builder.constantTags(datadogConfig.getConstantTags());
+        builder.errorHandler(datadogConfig.getErrorHandler());
+        builder.prefix(datadogConfig.getPrefix());
+        return builder.build();
+    }
+
+    @Provides
+    @Singleton
+    public OpenTelemetry provideOpenTelemetry() {
+        return OpenTelemetry.noop();
     }
 
     @Provides

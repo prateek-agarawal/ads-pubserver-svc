@@ -7,14 +7,14 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.king.gradle:gradle-java-plugins:11.+'
-        classpath 'com.king.buildtools:buildtools-gradle-plugin:14.+'
+        classpath 'com.king.gradle:gradle-java-plugins:12.+'
+        classpath 'com.king.buildtools:buildtools-gradle-plugin:19.+'
     }
 }
 plugins {
     id 'java-library'
     id 'com.king.gradle.application'
-    id "com.google.osdetector" version "1.7.0"
+    id "com.google.osdetector" version "1.7.3"
 }
 
 import org.gradle.internal.os.OperatingSystem
@@ -69,7 +69,7 @@ dependencies {
     }
 
     implementation 'org.apache.commons:commons-lang3:3.12.0'
-    implementation 'com.google.cloud:google-cloud-storage:2.6.0'
+    implementation 'com.google.cloud:google-cloud-storage:2.58.1'
     implementation "com.google.inject:guice"
     implementation 'com.king.pflight:pflight-http-json-rpc-api'
     implementation 'com.king.servero:servero-api'
@@ -80,7 +80,7 @@ dependencies {
     implementation "com.king.constants:king-constants:$kingConstantsVersion"
     implementation "com.king.constants:events:$kingConstantsVersion"
 
-    implementation 'net.logstash.logback:logstash-logback-encoder:6.4'
+    implementation 'net.logstash.logback:logstash-logback-encoder:8.1'
     implementation 'com.sun.xml.bind:jaxb-impl:2.3.6'
     implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jdk8'
 
@@ -109,7 +109,7 @@ dependencies {
 
     runtimeOnly 'ch.qos.logback:logback-classic:1.2.3'
 
-    implementation group: 'com.datadoghq', name: 'java-dogstatsd-client', version: '2.13.0'
+    implementation group: 'com.datadoghq', name: 'java-dogstatsd-client', version: '4.4.5'
 
     integrationTestImplementation 'com.king.pflight:pflight-test-integration'
     integrationTestImplementation 'com.king.pflight:pflight-test-utils'
